@@ -58,4 +58,32 @@ if (STAGE === 'resubmit') {
   const s2 = await api('GET', `/v1/reviewSubmissions/${SUB}?include=items`);
   out.after = s2.data ? { state: s2.data.attributes.state, items: s2.included?.map(i=>({id:i.id,state:i.attributes.state})) } : s2;
 }
+if (STAGE === 'v101' && rd) {
+  const NEWV = '1.0.1', BUILD = '114';
+  const bl = await api('GET', `/v1/builds?filter[app]=${APP}&filter[version]=${BUILD}&filter[preReleaseVersion.version]=${NEWV}`);
+  const build = bl.data?.[0]; out.build = build ? { id: build.id, state: build.attributes.processingState } : bl;
+  const vs = await api('GET', `/v1/apps/${APP}/appStoreVersions?filter[versionString]=${NEWV}`);
+  let nv = vs.data?.[0];
+  if (!nv) { const c = await api('POST', '/v1/appStoreVersions', { data: { type: 'appStoreVersions', attributes: { platform: 'IOS', versionString: NEWV, releaseType: 'AFTER_APPROVAL' }, relationships: { app: { data: { type: 'apps', id: APP } } } } }); out.createVersion = c.error ? c : 'ok'; nv = c.data; }
+  out.newVersion = nv && { id: nv.id, state: nv.attributes.appStoreState };
+  if (nv && build?.attributes?.processingState === 'VALID' && ['PREPARE_FOR_SUBMISSION','DEVELOPER_REJECTED','REJECTED'].includes(nv.attributes.appStoreState)) {
+    out.attach = await api('PATCH', `/v1/appStoreVersions/${nv.id}/relationships/build`, { data: { type: 'builds', id: build.id } });
+    const locs = await api('GET', `/v1/appStoreVersions/${nv.id}/appStoreVersionLocalizations`);
+    out.locs = [];
+    for (const l of locs.data || []) { const r = await api('PATCH', `/v1/appStoreVersionLocalizations/${l.id}`, { data: { type: 'appStoreVersionLocalizations', id: l.id, attributes: { whatsNew: 'A brand-new Smash Yard app icon.' } } }); out.locs.push(l.attributes.locale + ':' + (r.error ? JSON.stringify(r.detail) : 'ok')); }
+    const o = rd.attributes;
+    const attrs = { contactFirstName: o.contactFirstName, contactLastName: o.contactLastName, contactPhone: o.contactPhone, contactEmail: o.contactEmail, demoAccountRequired: false, notes: (o.notes || '').replace(', $2.99)', ')') };
+    const cur = (await api('GET', `/v1/appStoreVersions/${nv.id}/appStoreReviewDetail`)).data;
+    const c = cur ? await api('PATCH', `/v1/appStoreReviewDetails/${cur.id}`, { data: { type: 'appStoreReviewDetails', id: cur.id, attributes: attrs } })
+                  : await api('POST', '/v1/appStoreReviewDetails', { data: { type: 'appStoreReviewDetails', attributes: attrs, relationships: { appStoreVersion: { data: { type: 'appStoreVersions', id: nv.id } } } } });
+    out.reviewDetail = c.error ? c : 'ok';
+    const sub = await api('POST', '/v1/reviewSubmissions', { data: { type: 'reviewSubmissions', attributes: { platform: 'IOS' }, relationships: { app: { data: { type: 'apps', id: APP } } } } });
+    out.sub = sub.error ? sub : sub.data.id;
+    if (sub.data) {
+      const it = await api('POST', '/v1/reviewSubmissionItems', { data: { type: 'reviewSubmissionItems', relationships: { reviewSubmission: { data: { type: 'reviewSubmissions', id: sub.data.id } }, appStoreVersion: { data: { type: 'appStoreVersions', id: nv.id } } } } });
+      out.item = it.error ? it : 'ok';
+      if (!it.error) { const s2 = await api('PATCH', `/v1/reviewSubmissions/${sub.data.id}`, { data: { type: 'reviewSubmissions', id: sub.data.id, attributes: { submitted: true } } }); out.submitted = s2.error ? s2 : s2.data.attributes.state; }
+    }
+  }
+}
 console.log(JSON.stringify(out, null, 2));
