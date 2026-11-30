@@ -1,7 +1,7 @@
 {
   "name": "smash-yard-app",
   "private": true,
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Smash Yard store apps (Android and iPhone) for BIRCO, Inc. Capacitor shell around Cohen's game.",
   "scripts": {
     "build": "node build-native.mjs",
