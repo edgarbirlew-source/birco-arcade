@@ -1,11 +1,11 @@
 {
   "name": "smash-yard-app",
   "private": true,
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Smash Yard store apps (Android and iPhone) for BIRCO, Inc. Capacitor shell around Cohen's game.",
   "scripts": {
     "build": "node build-native.mjs",
-    "assets": "capacitor-assets generate --iconBackgroundColor '#241a63' --iconBackgroundColorDark '#241a63' --splashBackgroundColor '#241a63' --splashBackgroundColorDark '#241a63'"
+    "assets": "capacitor-assets generate --iconBackgroundColor '#251b61' --iconBackgroundColorDark '#251b61' --splashBackgroundColor '#251b61' --splashBackgroundColorDark '#251b61'"
   },
   "dependencies": {
     "@capacitor/android": "8.5.3",
