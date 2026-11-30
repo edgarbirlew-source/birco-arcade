@@ -86,4 +86,9 @@ if (STAGE === 'v101' && rd) {
     }
   }
 }
+try {
+  const v1 = await api('GET', `/v1/appStoreVersions/39b8d2ef-a6c4-4eee-88c4-5acedbddfa22`);
+  const s1 = await api('GET', `/v1/reviewSubmissions/9bde6889-4ed8-4c73-a6ad-789ce8529e48`);
+  out.v101 = { versionState: v1?.data?.attributes?.appStoreState || v1?.data?.attributes?.appVersionState, submissionState: s1?.data?.attributes?.state };
+} catch (e) { out.v101 = { error: String(e).slice(0, 300) }; }
 console.log(JSON.stringify(out, null, 2));
