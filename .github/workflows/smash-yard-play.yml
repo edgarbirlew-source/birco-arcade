@@ -1,0 +1,23 @@
+name: Smash Yard Google Play API
+# Google Play Developer API for Smash Yard (listing icon, production release). Mode in store/PLAY_MODE.txt.
+on:
+  push:
+    branches: [sy-play]
+jobs:
+  play:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      PLAY_SERVICE_ACCOUNT_JSON: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '22' }
+      - run: mkdir -p /tmp/st && node store/play-sy.mjs > /tmp/st/RESULT.json 2>&1 || true
+      - if: always()
+        run: |
+          date -u > /tmp/st/RUN.txt
+          cd /tmp/st && git init -q && git checkout -q -b sy-play-out
+          git -c user.name=bot -c user.email=bot@users.noreply.github.com add . && git -c user.name=bot -c user.email=bot@users.noreply.github.com commit -qm out
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" sy-play-out
