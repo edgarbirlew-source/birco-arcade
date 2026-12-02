@@ -1,0 +1,20 @@
+# AGENTS.md — BIRCO Arcade
+Installable web game by BIRCO, Inc. (static site, GitHub Pages) plus Capacitor phone apps. Repo is PUBLIC: never commit secrets or the upload key.
+
+## Stack / deploy
+- Static site; live at https://edgarbirlew-source.github.io/birco-arcade/ served from `gh-pages`. Publish: `git push origin main main:gh-pages`.
+- Any file change: bump `VERSION` in `sw.js` so installed copies update.
+- `app/` wraps the game in Capacitor 8 (app ID `com.birco.arcade.drive`; store name from `app/capacitor.config.json`).
+- GitHub Actions: Android workflow (unsigned bundle + test APK to `app-builds`; Play bundle signed with BIRCO upload key kept outside the repo); iPhone workflow compiles, and uploads to TestFlight once `ASC_KEY_ID`, `ASC_ISSUER_ID`, `ASC_KEY_P8`, `APPLE_TEAM_ID` secrets exist.
+- Online VS: 4-letter room codes, up to 4 players, WebRTC via public PeerJS (`lib/peerjs.min.js` 1.5.4).
+
+## Folders
+- `shared/birco-games.json` = the ONE list of BIRCO games + latest Recon episode (store links, age rating, kids-safe flag, stores live). `shared/birco-more.js` = shared "More from BIRCO" module.
+- `smash-yard/`, `store/` (App Store listing from files), `ci/static-check.sh`, `pontimax-assistant/`.
+
+## Hard constraints (BIRCO-wide, set by Edgar)
+- Master rulebook: BIRCO Rules of Engagement, Drive file rules_of_engagement.md in the BIRCO shared drive (newest version governs).
+- AI calls use Sonnet or Haiku only; never Opus or Fable. Each app uses its own Anthropic key.
+- No secrets in git; env var NAMES only. Drive work goes through the BIRCO shared drive only.
+- New coding task = new branch from latest remote default branch; keep diffs to the job; never force-push.
+- Heads merge and deploy their own PRs in order and keep a rollback (Edgar, 2026-11-26).
