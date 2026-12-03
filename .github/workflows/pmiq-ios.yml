@@ -9,7 +9,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ['pontimax-assistant/app/**', .github/workflows/pmiq-ios.yml]
+    paths: ['pontimax-assistant/app/**', '!pontimax-assistant/app/scripts/**', '!pontimax-assistant/app/store-assets/**', .github/workflows/pmiq-ios.yml]
 
 permissions:
   contents: write
