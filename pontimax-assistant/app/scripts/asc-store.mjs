@@ -79,8 +79,20 @@ async function subscriptions() {
   }
   await probe();
 }
+async function detail() {
+  const id = await appId();
+  for (const b of (await api('GET', `/v1/builds?filter[app]=${id}&sort=-uploadedDate&limit=4&include=preReleaseVersion`)).data) console.log('build', b.attributes.version, 'prerelease', b.relationships?.preReleaseVersion?.data?.id);
+  const pre = await all(`/v1/preReleaseVersions?filter[app]=${id}&limit=10`); for (const p of pre) console.log('preRelease', p.id, p.attributes.version, p.attributes.platform);
+  for (const g of await all(`/v1/apps/${id}/subscriptionGroups`)) for (const s of await all(`/v1/subscriptionGroups/${g.id}/subscriptions`)) {
+    console.log('sub', s.attributes.productId, s.attributes.state);
+    for (const [k, path] of [['reviewScreenshot', `/v1/subscriptions/${s.id}/appStoreReviewScreenshot`], ['promotedPurchase', `/v1/subscriptions/${s.id}/promotedPurchase`], ['prices', `/v1/subscriptions/${s.id}/prices?limit=3`], ['intro', `/v1/subscriptions/${s.id}/introductoryOffers`], ['availability', `/v1/subscriptions/${s.id}/subscriptionAvailability`], ['localizations', `/v1/subscriptions/${s.id}/subscriptionLocalizations`]]) {
+      const r = await api('GET', path, null, [404]).catch((e) => ({ status: 'ERR ' + e.message })); console.log('  ', k, r.status, Array.isArray(r.data) ? r.data.length + ' items' : r.data ? 'present ' + (r.data.attributes?.fileName || '') + (r.data.attributes?.assetDeliveryState?.state || '') : 'none');
+    }
+  }
+}
+
 const cmd = process.argv[2];
-const CMDS = { probe, subscriptions };
+const CMDS = { probe, subscriptions, detail };
 if (import.meta.url === `file://${process.argv[1]}`) {
   if (!CMDS[cmd]) { console.error('usage: probe | subscriptions'); process.exit(2); }
   try { await CMDS[cmd](...process.argv.slice(3)); } catch (e) { console.error('ERROR', e.message); process.exit(1); }
