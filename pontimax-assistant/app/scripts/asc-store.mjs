@@ -144,8 +144,22 @@ async function submit() {
   await probe();
 }
 
+async function resubmit() {
+  const id = await appId();
+  const list = await all(`/v1/apps/${id}/reviewSubmissions?limit=20`);
+  for (const r of list.filter((x) => x.attributes.state === 'WAITING_FOR_REVIEW')) await step('cancel ' + r.id, () => api('PATCH', `/v1/reviewSubmissions/${r.id}`, { data: { type: 'reviewSubmissions', id: r.id, attributes: { canceled: true } } }));
+  await sleep(10000);
+  const v = (await all(`/v1/apps/${id}/appStoreVersions?limit=10`)).find((x) => x.attributes.platform === 'IOS' && !['READY_FOR_SALE', 'REMOVED_FROM_SALE'].includes(x.attributes.appStoreState)); console.log('version', v.attributes.versionString, v.attributes.appStoreState);
+  const draft = (await all(`/v1/apps/${id}/reviewSubmissions?limit=20`)).find((x) => x.attributes.state === 'READY_FOR_REVIEW'); if (!draft) throw new Error('no draft submission');
+  const items = await all(`/v1/reviewSubmissions/${draft.id}/items`); console.log('draft', draft.id, 'items', items.length);
+  await step('add version', () => api('POST', '/v1/reviewSubmissionItems', { data: { type: 'reviewSubmissionItems', relationships: { reviewSubmission: { data: { type: 'reviewSubmissions', id: draft.id } }, appStoreVersion: { data: { type: 'appStoreVersions', id: v.id } } } } }));
+  console.log('items now', (await all(`/v1/reviewSubmissions/${draft.id}/items`)).length);
+  await api('PATCH', `/v1/reviewSubmissions/${draft.id}`, { data: { type: 'reviewSubmissions', id: draft.id, attributes: { submitted: true } } }); console.log('SUBMITTED');
+  await probe();
+}
+
 const cmd = process.argv[2];
-const CMDS = { probe, subscriptions, detail, shot, prep, submit };
+const CMDS = { probe, subscriptions, detail, shot, prep, submit, resubmit };
 if (import.meta.url === `file://${process.argv[1]}`) {
   if (!CMDS[cmd]) { console.error('usage: probe | subscriptions | detail | shot | prep | submit'); process.exit(2); }
   try { await CMDS[cmd](...process.argv.slice(3)); } catch (e) { console.error('ERROR', e.message); process.exit(1); }
