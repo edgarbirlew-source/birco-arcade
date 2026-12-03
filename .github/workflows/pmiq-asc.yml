@@ -1,0 +1,35 @@
+name: PM Assistant IQ App Store Connect
+
+# Runs one App Store Connect task for PM Assistant IQ with the existing ASC_* secrets (never printed).
+# Tasks: probe (read-only), subscriptions (create the two subscriptions, prices, free trial), submit (attach the build and send it to review).
+on:
+  workflow_dispatch:
+    inputs:
+      task:
+        description: probe, subscriptions or submit
+        required: true
+        default: probe
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pmiq-asc
+  cancel-in-progress: false
+
+jobs:
+  asc:
+    runs-on: ubuntu-latest
+    env:
+      ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+      ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+      ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+      APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+      TASK: ${{ inputs.task }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '22' }
+      - name: Run the task
+        working-directory: pontimax-assistant/app
+        run: node scripts/asc-store.mjs "$TASK"
