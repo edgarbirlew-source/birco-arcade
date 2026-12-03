@@ -11,7 +11,7 @@ on:
         default: probe
 
 permissions:
-  contents: read
+  contents: write
 
 concurrency:
   group: pmiq-asc
@@ -32,4 +32,11 @@ jobs:
         with: { node-version: '22' }
       - name: Run the task
         working-directory: pontimax-assistant/app
-        run: node scripts/asc-store.mjs "$TASK"
+        run: node scripts/asc-store.mjs "$TASK" 2>&1 | tee "$RUNNER_TEMP/asc.log"; exit ${PIPESTATUS[0]}
+      - name: Write the log to the pmiq-asc-status branch (no secrets are printed)
+        if: always()
+        run: |
+          OUT=$RUNNER_TEMP/status; mkdir -p "$OUT"; cp "$RUNNER_TEMP/asc.log" "$OUT/LOG.txt" 2>/dev/null || echo "no log" > "$OUT/LOG.txt"
+          echo "task $TASK result ${{ job.status }} run $GITHUB_RUN_ID" >> "$OUT/LOG.txt"
+          cd "$OUT" && git init -q -b pmiq-asc-status && git add . && git -c user.name=pmiq-ci -c user.email=pmiq-ci@users.noreply.github.com commit -qm "asc $TASK ${{ job.status }}" \
+            && git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${GITHUB_REPOSITORY}.git" pmiq-asc-status
