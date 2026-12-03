@@ -158,8 +158,15 @@ async function resubmit() {
   await probe();
 }
 
+async function attached() {
+  const id = await appId();
+  const v = (await all(`/v1/apps/${id}/appStoreVersions?limit=10`)).find((x) => x.attributes.platform === 'IOS' && !['READY_FOR_SALE', 'REMOVED_FROM_SALE'].includes(x.attributes.appStoreState));
+  const b = await api('GET', `/v1/appStoreVersions/${v.id}/build`, null, [404]); console.log('version', v.attributes.versionString, v.attributes.appStoreState, 'attached build', b.data ? b.data.attributes.version : 'none');
+  for (const r of await all(`/v1/apps/${id}/reviewSubmissions?limit=5`)) { const it = await all(`/v1/reviewSubmissions/${r.id}/items`); console.log('submission', r.id, r.attributes.state, 'items', it.map((i) => i.attributes.state).join(',')); }
+}
+
 const cmd = process.argv[2];
-const CMDS = { probe, subscriptions, detail, shot, prep, submit, resubmit };
+const CMDS = { probe, subscriptions, detail, shot, prep, submit, resubmit, attached };
 if (import.meta.url === `file://${process.argv[1]}`) {
   if (!CMDS[cmd]) { console.error('usage: probe | subscriptions | detail | shot | prep | submit'); process.exit(2); }
   try { await CMDS[cmd](...process.argv.slice(3)); } catch (e) { console.error('ERROR', e.message); process.exit(1); }
