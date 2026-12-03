@@ -1,5 +1,6 @@
 // App Store Connect store tasks for PM Assistant IQ (no npm packages). Reads ASC_KEY_ID, ASC_ISSUER_ID, ASC_KEY_P8 from the environment; never prints them.
 //   node scripts/asc-store.mjs probe          read-only: app, versions, builds, subscriptions, submissions
+//   node scripts/asc-store.mjs subscriptions  make the subscription group, monthly + yearly subscriptions, prices, 7-day free trial (safe to run again)
 import { createSign, createPrivateKey } from 'node:crypto';
 
 const { ASC_KEY_ID, ASC_ISSUER_ID, ASC_KEY_P8 } = process.env;
@@ -34,9 +35,53 @@ async function probe() {
   try { for (const r of await all(`/v1/apps/${id}/reviewSubmissions?limit=10`)) console.log('reviewSubmission', r.id, r.attributes.state, r.attributes.platform, r.attributes.submittedDate || ''); } catch (e) { console.log('reviewSubmissions', e.message); }
   try { const ag = await all('/v1/appStoreVersionLocalizations?limit=1'); } catch {}
 }
+
+const PRODUCTS = [
+  { productId: 'pontimax_assistant_iq_monthly', name: 'PM Assistant IQ Monthly', period: 'ONE_MONTH', price: '29.0' },
+  { productId: 'pontimax_assistant_iq_yearly', name: 'PM Assistant IQ Yearly', period: 'ONE_YEAR', price: '290.0' },
+];
+const DESC = 'Your private hub for up to 10 people';
+const step = async (label, fn) => { try { const r = await fn(); console.log('ok  ', label); return r; } catch (e) { console.log('FAIL', label, '->', e.message); return null; } };
+async function subscriptions() {
+  const id = await appId();
+  let groups = await all(`/v1/apps/${id}/subscriptionGroups`), g = groups.find((x) => x.attributes.referenceName === 'PM Assistant IQ');
+  if (!g) g = (await api('POST', '/v1/subscriptionGroups', { data: { type: 'subscriptionGroups', attributes: { referenceName: 'PM Assistant IQ' }, relationships: { app: { data: { type: 'apps', id } } } } })).data;
+  console.log('group', g.id);
+  const gl = await all(`/v1/subscriptionGroups/${g.id}/subscriptionGroupLocalizations`);
+  if (!gl.some((x) => x.attributes.locale === 'en-US')) await step('group localization', () => api('POST', '/v1/subscriptionGroupLocalizations', { data: { type: 'subscriptionGroupLocalizations', attributes: { name: 'PM Assistant IQ', customAppName: 'PM Assistant IQ', locale: 'en-US' }, relationships: { subscriptionGroup: { data: { type: 'subscriptionGroups', id: g.id } } } } }));
+  const terr = (await all('/v1/territories?limit=200')).map((t) => t.id); console.log('territories', terr.length);
+  const have = await all(`/v1/subscriptionGroups/${g.id}/subscriptions`);
+  for (const P of PRODUCTS) {
+    let sub = have.find((x) => x.attributes.productId === P.productId);
+    if (!sub) sub = (await api('POST', '/v1/subscriptions', { data: { type: 'subscriptions', attributes: { name: P.name, productId: P.productId, subscriptionPeriod: P.period, familySharable: false, groupLevel: 1,
+      reviewNote: 'Subscription for one private PM Assistant IQ hub (up to 10 people). The app shows Apple\'s own price on the Billing screen. Sign in with the reviewer account in the App Review notes, open the menu, then Billing.' },
+      relationships: { group: { data: { type: 'subscriptionGroups', id: g.id } } } } })).data;
+    console.log('subscription', P.productId, sub.id, sub.attributes.state);
+    const loc = await all(`/v1/subscriptions/${sub.id}/subscriptionLocalizations`);
+    if (!loc.some((x) => x.attributes.locale === 'en-US')) await step(P.productId + ' localization', () => api('POST', '/v1/subscriptionLocalizations', { data: { type: 'subscriptionLocalizations', attributes: { name: P.name, description: DESC, locale: 'en-US' }, relationships: { subscription: { data: { type: 'subscriptions', id: sub.id } } } } }));
+    // price: base territory first, then Apple's equalized prices for every other territory
+    const existing = await all(`/v1/subscriptions/${sub.id}/prices?limit=200`);
+    if (existing.length < 10) {
+      const pp = await all(`/v1/subscriptions/${sub.id}/pricePoints?filter[territory]=USA&limit=200`);
+      const base = pp.find((x) => Number(x.attributes.customerPrice) === Number(P.price)); if (!base) { console.log('FAIL no USA price point for', P.price); continue; }
+      const setPrice = (ppId, t) => api('POST', '/v1/subscriptionPrices', { data: { type: 'subscriptionPrices', attributes: { preserveCurrentPrice: false }, relationships: { subscription: { data: { type: 'subscriptions', id: sub.id } }, subscriptionPricePoint: { data: { type: 'subscriptionPricePoints', id: ppId } }, territory: { data: { type: 'territories', id: t } } } } });
+      await step(P.productId + ' USA price ' + P.price, () => setPrice(base.id, 'USA'));
+      let eq = []; try { eq = await all(`/v1/subscriptionPricePoints/${base.id}/equalizations?limit=200&include=territory`); } catch (e) { console.log('FAIL equalizations', e.message); }
+      let done = 0, bad = 0;
+      for (const e of eq) { const t = e.relationships?.territory?.data?.id; if (!t || t === 'USA') continue; try { await setPrice(e.id, t); done++; } catch (er) { bad++; if (bad < 4) console.log('FAIL price', t, er.message); } }
+      console.log(P.productId, 'prices set in', done, 'other territories,', bad, 'failed');
+    } else console.log(P.productId, 'already has', existing.length, 'prices');
+    const av = await api('GET', `/v1/subscriptions/${sub.id}/subscriptionAvailability`, null, [404]);
+    if (av.status === 404 || !av.data) await step(P.productId + ' availability', () => api('POST', '/v1/subscriptionAvailabilities', { data: { type: 'subscriptionAvailabilities', attributes: { availableInNewTerritories: true }, relationships: { subscription: { data: { type: 'subscriptions', id: sub.id } }, availableTerritories: { data: terr.map((t) => ({ type: 'territories', id: t })) } } } }));
+    const io = await all(`/v1/subscriptions/${sub.id}/introductoryOffers`);
+    if (!io.length) await step(P.productId + ' 7-day free trial', () => api('POST', '/v1/subscriptionIntroductoryOffers', { data: { type: 'subscriptionIntroductoryOffers', attributes: { duration: 'ONE_WEEK', offerMode: 'FREE_TRIAL', numberOfPeriods: 1 }, relationships: { subscription: { data: { type: 'subscriptions', id: sub.id } } } } }));
+    else console.log(P.productId, 'trial offers', io.length);
+  }
+  await probe();
+}
 const cmd = process.argv[2];
-const CMDS = { probe };
+const CMDS = { probe, subscriptions };
 if (import.meta.url === `file://${process.argv[1]}`) {
-  if (!CMDS[cmd]) { console.error('usage: probe'); process.exit(2); }
+  if (!CMDS[cmd]) { console.error('usage: probe | subscriptions'); process.exit(2); }
   try { await CMDS[cmd](...process.argv.slice(3)); } catch (e) { console.error('ERROR', e.message); process.exit(1); }
 }
