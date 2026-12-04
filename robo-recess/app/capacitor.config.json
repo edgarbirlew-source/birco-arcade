@@ -1,0 +1,13 @@
+{
+  "appId": "com.birco.roborecess",
+  "appName": "Robo Recess",
+  "webDir": "www",
+  "backgroundColor": "#2b2840",
+  "android": { "backgroundColor": "#2b2840", "allowMixedContent": false },
+  "ios": { "backgroundColor": "#2b2840", "contentInset": "never" },
+  "plugins": {
+    "SplashScreen": { "launchAutoHide": false, "backgroundColor": "#2b2840", "showSpinner": false },
+    "StatusBar": { "overlaysWebView": true },
+    "SystemBars": { "insetsHandling": "css" }
+  }
+}
