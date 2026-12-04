@@ -7,7 +7,7 @@ import { build } from 'esbuild';
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import sharp from 'sharp'; // comes with @capacitor/assets
 
-const BASE = (process.env.RR_BASE || 'https://roborecess.com/').replace(/\/?$/, '/');
+const BASE = (process.env.RR_BASE || 'https://roborecess.com/robo-recess/').replace(/\/?$/, '/');
 const ART = ['logo.png', 'sprites.webp', 'icon-192.png', 'icon-512.png',
   ...['red-cap', 'pink-buns', 'purple-ponytail', 'blue-headband', 'green-braid', 'blue-sidepart'].map((k) => `heroes/${k}.webp`)];
 async function file(name) {
