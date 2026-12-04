@@ -45,6 +45,7 @@ jobs:
               node store/asc-listing.mjs $D/listing-iphone.json /tmp/iph 2>&1 | tee -a /tmp/log.txt
               node store/asc-listing.mjs $D/listing-ipad.json /tmp/ipd 2>&1 | tee -a /tmp/log.txt ;;
             setup) node $D/extra.mjs setup /tmp/shots/iphone/7-paywall.png 2>&1 | tee -a /tmp/log.txt ;;
+            age) node $D/extra.mjs age 2>&1 | tee -a /tmp/log.txt ;;
             submit) node $D/extra.mjs submit 2>&1 | tee -a /tmp/log.txt ;;
             *) echo "unknown mode $MODE" | tee -a /tmp/log.txt; exit 2 ;;
           esac
