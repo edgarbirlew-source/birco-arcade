@@ -1,0 +1,58 @@
+name: Robo Recess App Store
+
+# Robo Recess App Store Connect work through the ASC API (no browser needed except the App Privacy form).
+#   listing: text, subtitle, category and iPhone + iPad screenshots (from the rr-store-shots branch)
+#   setup:   privacy URL, content rights, age rating + Kids 6-8, review notes, free price, territories,
+#            IAP review screenshot, attach the newest build
+#   submit:  Full Game IAP + version sent to App Review
+# Each run writes its log to the rr-appstore-status branch (LOG.txt).
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: listing, setup or submit
+        required: true
+        default: listing
+
+concurrency:
+  group: rr-appstore
+  cancel-in-progress: false
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+      ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+      ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+      MODE: ${{ inputs.mode }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '22' }
+      - name: Get screenshots
+        run: git clone -q --depth 1 -b rr-store-shots "https://github.com/${{ github.repository }}" /tmp/shots
+      - name: Run
+        run: |
+          set -o pipefail
+          D=robo-recess/app/store/ios
+          case "$MODE" in
+            listing)
+              mkdir -p /tmp/iph /tmp/ipd
+              cp /tmp/shots/iphone/[1-6]-*.png /tmp/iph/ && cp /tmp/shots/ipad/[1-6]-*.png /tmp/ipd/
+              node store/asc-listing.mjs $D/listing-iphone.json /tmp/iph 2>&1 | tee -a /tmp/log.txt
+              node store/asc-listing.mjs $D/listing-ipad.json /tmp/ipd 2>&1 | tee -a /tmp/log.txt ;;
+            setup) node $D/extra.mjs setup /tmp/shots/iphone/7-paywall.png 2>&1 | tee -a /tmp/log.txt ;;
+            submit) node $D/extra.mjs submit 2>&1 | tee -a /tmp/log.txt ;;
+            *) echo "unknown mode $MODE" | tee -a /tmp/log.txt; exit 2 ;;
+          esac
+      - name: Write status branch
+        if: always()
+        run: |
+          mkdir -p /tmp/st && cp /tmp/log.txt /tmp/st/LOG.txt 2>/dev/null || echo "no log" > /tmp/st/LOG.txt
+          echo "mode $MODE run ${{ github.run_id }} result ${{ job.status }}" >> /tmp/st/LOG.txt
+          cd /tmp/st && git init -q && git checkout -q -b rr-appstore-status
+          git -c user.name=bot -c user.email=bot@users.noreply.github.com add . && git -c user.name=bot -c user.email=bot@users.noreply.github.com commit -qm status
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" rr-appstore-status
