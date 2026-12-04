@@ -35,6 +35,7 @@ console.log('IAP', iap?.id, iap?.attributes.state);
 const mode = process.argv[2];
 if (mode === 'setup') {
   const infos = (await api('GET', `/v1/apps/${app.id}/appInfos`)).data; const info = infos[0];
+  await step('version string 1.0.0 (matches the build)', () => ver.attributes.versionString === '1.0.0' ? 'already' : patch('appStoreVersions', ver.id, { versionString: '1.0.0' }));
   await step('privacy policy URL', async () => {
     const loc = (await api('GET', `/v1/appInfos/${info.id}/appInfoLocalizations`)).data.find((l) => l.attributes.locale === 'en-US');
     await patch('appInfoLocalizations', loc.id, { privacyPolicyUrl: 'https://roborecess.com/privacy' });
