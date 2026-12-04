@@ -33,14 +33,15 @@ console.log('Version', ver?.id, ver?.attributes.versionString, ver?.attributes.a
 const iap = (await api('GET', `/v1/apps/${app.id}/inAppPurchasesV2?filter[productId]=${PRODUCT}`)).data[0];
 console.log('IAP', iap?.id, iap?.attributes.state);
 const mode = process.argv[2];
-if (mode === 'setup') {
+if (mode === 'setup' || mode === 'age') {
   const infos = (await api('GET', `/v1/apps/${app.id}/appInfos`)).data; const info = infos[0];
   await step('version string 1.0.0 (matches the build)', () => ver.attributes.versionString === '1.0.0' ? 'already' : patch('appStoreVersions', ver.id, { versionString: '1.0.0' }));
-  await step('privacy policy URL', async () => {
+  const only = mode === 'age';
+  if (!only) await step('privacy policy URL', async () => {
     const loc = (await api('GET', `/v1/appInfos/${info.id}/appInfoLocalizations`)).data.find((l) => l.attributes.locale === 'en-US');
     await patch('appInfoLocalizations', loc.id, { privacyPolicyUrl: 'https://roborecess.com/privacy' });
   });
-  await step('content rights', () => patch('apps', app.id, { contentRightsDeclaration: 'DOES_NOT_USE_THIRD_PARTY_CONTENT' }));
+  if (!only) await step('content rights', () => patch('apps', app.id, { contentRightsDeclaration: 'DOES_NOT_USE_THIRD_PARTY_CONTENT' }));
   await step('age rating + Kids 6-8', async () => {
     const ard = (await api('GET', `/v1/appInfos/${info.id}/ageRatingDeclaration`)).data;
     const A = { alcoholTobaccoOrDrugUseOrReferences: 'NONE', contests: 'NONE', gamblingSimulated: 'NONE', horrorOrFearThemes: 'NONE',
@@ -48,7 +49,7 @@ if (mode === 'setup') {
       sexualContentGraphicAndNudity: 'NONE', sexualContentOrNudity: 'NONE', violenceCartoonOrFantasy: 'INFREQUENT_OR_MILD',
       violenceRealistic: 'NONE', violenceRealisticProlongedGraphicOrSadistic: 'NONE', gambling: false, unrestrictedWebAccess: false,
       kidsAgeBand: 'SIX_TO_EIGHT', lootBox: false, messagingAndChat: false, parentalControls: false, ageAssurance: false,
-      userGeneratedContent: false, advertising: false, healthOrWellnessTopics: false, gunsOrOtherWeapons: 'NONE' };
+      userGeneratedContent: false, advertising: false, healthOrWellnessTopics: false, gunsOrOtherWeapons: 'NONE', socialMedia: false };
     try { await patch('ageRatingDeclarations', ard.id, A); return 'all fields'; }
     catch (e) {
       console.log('  full set refused:', e.message);
@@ -57,7 +58,7 @@ if (mode === 'setup') {
       return 'set ' + done.join(',');
     }
   });
-  await step('review details', async () => {
+  if (!only) await step('review details', async () => {
     let contact = null;
     for (const a of (await api('GET', '/v1/apps?limit=50')).data) {
       if (a.id === app.id || contact) continue;
@@ -77,7 +78,7 @@ The app has no ads, no analytics, no accounts, no chat and collects no data. It 
     else await api('POST', '/v1/appStoreReviewDetails', { data: { type: 'appStoreReviewDetails', attributes: attrs, relationships: { appStoreVersion: { data: { type: 'appStoreVersions', id: ver.id } } } } });
     return contact?.contactPhone ? 'phone copied from another BIRCO app' : 'NO PHONE FOUND';
   });
-  await step('free price', async () => {
+  if (!only) await step('free price', async () => {
     const pts = (await api('GET', `/v1/apps/${app.id}/appPricePoints?filter[territory]=USA&limit=10`)).data;
     const free = pts.find((p) => Number(p.attributes.customerPrice) === 0);
     await api('POST', '/v1/appPriceSchedules', { data: { type: 'appPriceSchedules', relationships: {
@@ -85,7 +86,7 @@ The app has no ads, no analytics, no accounts, no chat and collects no data. It 
       manualPrices: { data: [{ type: 'appPrices', id: '${p0}' }] } } },
       included: [{ type: 'appPrices', id: '${p0}', attributes: { startDate: null }, relationships: { appPricePoint: { data: { type: 'appPricePoints', id: free.id } } } }] });
   });
-  await step('all territories', async () => {
+  if (!only) await step('all territories', async () => {
     const terr = []; let next = '/v1/territories?limit=200';
     while (next) { const j = await api('GET', next); terr.push(...j.data); next = j.links?.next ? j.links.next.replace('https://api.appstoreconnect.apple.com', '') : null; }
     await api('POST', '/v2/appAvailabilities', { data: { type: 'appAvailabilities', attributes: { availableInNewTerritories: true },
@@ -94,7 +95,7 @@ The app has no ads, no analytics, no accounts, no chat and collects no data. It 
         relationships: { territory: { data: { type: 'territories', id: t.id } } } })) });
     return terr.length + ' territories';
   });
-  if (process.argv[3]) await step('IAP review screenshot', async () => {
+  if (!only && process.argv[3]) await step('IAP review screenshot', async () => {
     const buf = readFileSync(process.argv[3]);
     const s = (await api('POST', '/v1/inAppPurchaseAppStoreReviewScreenshots', { data: { type: 'inAppPurchaseAppStoreReviewScreenshots',
       attributes: { fileName: 'paywall.png', fileSize: buf.length }, relationships: { inAppPurchaseV2: { data: { type: 'inAppPurchases', id: iap.id } } } } })).data;
@@ -105,7 +106,7 @@ The app has no ads, no analytics, no accounts, no chat and collects no data. It 
     }
     await patch('inAppPurchaseAppStoreReviewScreenshots', s.id, { uploaded: true, sourceFileChecksum: createHash('md5').update(buf).digest('hex') });
   });
-  await step('attach newest build', async () => {
+  if (!only) await step('attach newest build', async () => {
     const builds = (await api('GET', `/v1/builds?filter[app]=${app.id}&filter[processingState]=VALID&sort=-uploadedDate&limit=5`)).data;
     if (!builds.length) throw new Error('no processed build yet');
     await patch('appStoreVersions', ver.id, undefined, { build: { data: { type: 'builds', id: builds[0].id } } });
