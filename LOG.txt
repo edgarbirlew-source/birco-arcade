@@ -1,0 +1,32 @@
+App 6842779955
+Version 065bd13c-05b8-494e-b177-ed58289e971f 1.0.0 PREPARE_FOR_SUBMISSION
+IAP 6842780212 READY_TO_SUBMIT
+OK   version string 1.0.0 (matches the build) already
+  full set refused: PATCH /v1/ageRatingDeclarations/ca489bcb-1c18-4404-94fe-5c0c35b62ffb -> 409 ["The age range you chose does not match the app's rating."]
+  skip alcoholTobaccoOrDrugUseOrReferences PATCH /v1/ageRatingDeclarations/ca489bcb-1c18-4404-94fe-5c0c35b62ffb -> 409 ["You must provide a value for the attribute 'messagingAndChat' with this request","
+  skip contests PATCH /v1/ageRatingDeclarations/ca489bcb-1c18-4404-94fe-5c0c35b62ffb -> 409 ["You must provide a value for the attribute 'sexualContentGraphicAndNudity' with th
+  skip gamblingSimulated PATCH /v1/ageRatingDeclarations/ca489bcb-1c18-4404-94fe-5c0c35b62ffb -> 409 ["You must provide a value for the attribute 'medicalOrTreatmentInformation' with th
+  skip horrorOrFearThemes PATCH /v1/ageRatingDeclarations/ca489bcb-1c18-4404-94fe-5c0c35b62ffb -> 409 ["You must provide a value for the attribute 'violenceRealistic' with this request",
+  skip matureOrSuggestiveThemes PATCH /v1/ageRatingDeclarations/ca489bcb-1c18-4404-94fe-5c0c35b62ffb -> 409 ["You must provide a value for the attribute 'violenceCartoonOrFantasy' with this re
+  skip medicalOrTreatmentInformation PATCH /v1/ageRatingDeclarations/ca489bcb-1c18-4404-94fe-5c0c35b62ffb -> 409 ["You must provide a value for the attribute 'gunsOrOtherWeapons' with this request"
+  skip profanityOrCrudeHumor PATCH /v1/ageRatingDeclarations/ca489bcb-1c18-4404-94fe-5c0c35b62ffb -> 409 ["You must provide a value for the attribute 'gambling' with this request","You must
+  skip sexualContentGraphicAndNudity PATCH /v1/ageRatingDeclarations/ca489bcb-1c18-4404-94fe-5c0c35b62ffb -> 409 ["You must provide a value for the attribute 'violenceCartoonOrFantasy' with this re
+  skip sexualContentOrNudity PATCH /v1/ageRatingDeclarations/ca489bcb-1c18-4404-94fe-5c0c35b62ffb -> 409 ["You must provide a value for the attribute 'contests' with this request","You must
+  skip violenceCartoonOrFantasy PATCH /v1/ageRatingDeclarations/ca489bcb-1c18-4404-94fe-5c0c35b62ffb -> 409 ["You must provide a value for the attribute 'socialMedia' with this request","You m
+  skip violenceRealistic PATCH /v1/ageRatingDeclarations/ca489bcb-1c18-4404-94fe-5c0c35b62ffb -> 409 ["You must provide a value for the attribute 'unrestrictedWebAccess' with this reque
+  skip violenceRealisticProlongedGraphicOrSadistic PATCH /v1/ageRatingDeclarations/ca489bcb-1c18-4404-94fe-5c0c35b62ffb -> 409 ["You must provide a value for the attribute 'sexualContentOrNudity' with this reque
+  skip gambling PATCH /v1/ageRatingDeclarations/ca489bcb-1c18-4404-94fe-5c0c35b62ffb -> 409 ["You must provide a value for the attribute 'violenceCartoonOrFantasy' with this re
+  skip unrestrictedWebAccess PATCH /v1/ageRatingDeclarations/ca489bcb-1c18-4404-94fe-5c0c35b62ffb -> 409 ["You must provide a value for the attribute 'profanityOrCrudeHumor' with this reque
+  skip kidsAgeBand PATCH /v1/ageRatingDeclarations/ca489bcb-1c18-4404-94fe-5c0c35b62ffb -> 409 ["You must provide a value for the attribute 'profanityOrCrudeHumor' with this reque
+  skip lootBox PATCH /v1/ageRatingDeclarations/ca489bcb-1c18-4404-94fe-5c0c35b62ffb -> 409 ["You must provide a value for the attribute 'profanityOrCrudeHumor' with this reque
+  skip messagingAndChat PATCH /v1/ageRatingDeclarations/ca489bcb-1c18-4404-94fe-5c0c35b62ffb -> 409 ["You must provide a value for the attribute 'medicalOrTreatmentInformation' with th
+  skip parentalControls PATCH /v1/ageRatingDeclarations/ca489bcb-1c18-4404-94fe-5c0c35b62ffb -> 409 ["You must provide a value for the attribute 'gunsOrOtherWeapons' with this request"
+  skip ageAssurance PATCH /v1/ageRatingDeclarations/ca489bcb-1c18-4404-94fe-5c0c35b62ffb -> 409 ["You must provide a value for the attribute 'parentalControls' with this request","
+  skip userGeneratedContent PATCH /v1/ageRatingDeclarations/ca489bcb-1c18-4404-94fe-5c0c35b62ffb -> 409 ["You must provide a value for the attribute 'horrorOrFearThemes' with this request"
+  skip advertising PATCH /v1/ageRatingDeclarations/ca489bcb-1c18-4404-94fe-5c0c35b62ffb -> 409 ["You must provide a value for the attribute 'horrorOrFearThemes' with this request"
+  skip healthOrWellnessTopics PATCH /v1/ageRatingDeclarations/ca489bcb-1c18-4404-94fe-5c0c35b62ffb -> 409 ["You must provide a value for the attribute 'horrorOrFearThemes' with this request"
+  skip gunsOrOtherWeapons PATCH /v1/ageRatingDeclarations/ca489bcb-1c18-4404-94fe-5c0c35b62ffb -> 409 ["You must provide a value for the attribute 'horrorOrFearThemes' with this request"
+  skip socialMedia PATCH /v1/ageRatingDeclarations/ca489bcb-1c18-4404-94fe-5c0c35b62ffb -> 409 ["You must provide a value for the attribute 'contests' with this request","You must
+OK   age rating + Kids 6-8 set 
+DONE
+mode age run 47267031923 result success
