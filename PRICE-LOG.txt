@@ -1,0 +1,7 @@
+App 6842779955 Robo Recess: Math Adventure
+In-app purchase 6842780212 Full Game MISSING_METADATA
+Price before: unknown (GET /v1/inAppPurchasePriceSchedules/6842780212/manualPrices?include=inAppPurchasePricePoint,territory&limit=50 -> 404 ["There is no resource of type 'inAppPurchasePriceSchedules' with id '6842780212'"])
+US price point 1.99 eyJzIjoiNjg0Mjc4MDIxMiIsInQiOiJVU0EiLCJwIjoiMTAwMjMifQ
+Price schedule set: US base 1.99 starting now
+Price after: USA 1.99 from now
+run 47265236968 result success
