@@ -1,0 +1,62 @@
+name: Robo Recess Android
+
+# Builds the Robo Recess Android bundle (.aab) from robo-recess/app (Capacitor around the Robo Recess web game).
+# The bundle is built UNSIGNED and pushed with a test APK to the rr-android-builds branch.
+# It is signed with the Robo Recess upload key (Robo Recess project files, signing/, never in git) before Play.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: rr-android
+  cancel-in-progress: false
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '21' }
+      - uses: actions/setup-node@v4
+        with: { node-version: '22' }
+      - name: Make the Android project
+        env:
+          RR_BASE: ${{ vars.RR_BASE }}
+        working-directory: robo-recess/app
+        run: |
+          npm install --no-audit --no-fund
+          npm run build
+          npx cap add android
+          npm run assets -- --android
+          npx cap sync android
+      - name: Set version
+        working-directory: robo-recess/app/android
+        run: |
+          NAME=$(node -p "require('../package.json').version")
+          CODE=$((100 + ${{ github.run_number }}))
+          sed -i "s/versionCode 1$/versionCode $CODE/; s/versionName \"1.0\"/versionName \"$NAME\"/" app/build.gradle
+          grep -n "versionCode\|versionName" app/build.gradle
+          grep -q "com.android.vending.BILLING" app/src/main/AndroidManifest.xml ../node_modules/@capgo/native-purchases/android/src/main/AndroidManifest.xml && echo "billing permission present" || echo "WARNING: billing permission not found"
+          # phones play sideways (Edgar 2026-12-03)
+          sed -i 's#<activity#<activity android:screenOrientation="userLandscape"#' app/src/main/AndroidManifest.xml
+          grep -n "screenOrientation" app/src/main/AndroidManifest.xml
+          echo "VERSION_LABEL=$NAME-$CODE" >> "$GITHUB_ENV"
+      - name: Build
+        working-directory: robo-recess/app/android
+        run: ./gradlew --no-daemon bundleRelease assembleDebug
+      - name: Publish build files to the rr-android-builds branch
+        run: |
+          OUT=$RUNNER_TEMP/out; mkdir -p "$OUT"
+          cp robo-recess/app/android/app/build/outputs/bundle/release/app-release.aab "$OUT/robo-recess-unsigned.aab"
+          cp robo-recess/app/android/app/build/outputs/apk/debug/app-debug.apk "$OUT/robo-recess-test.apk"
+          printf 'version %s\ncommit %s\nbranch %s\nrun %s\n' "$VERSION_LABEL" "$GITHUB_SHA" "$GITHUB_REF_NAME" "$GITHUB_RUN_ID" > "$OUT/BUILD.txt"
+          cd "$OUT" && git init -q -b rr-android-builds && git add . \
+            && git -c user.name=rr-ci -c user.email=rr-ci@users.noreply.github.com commit -qm "Robo Recess Android $VERSION_LABEL" \
+            && git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${GITHUB_REPOSITORY}.git" rr-android-builds
