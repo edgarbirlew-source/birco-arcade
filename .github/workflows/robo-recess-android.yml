@@ -1,8 +1,8 @@
 name: Robo Recess Android
 
 # Builds the Robo Recess Android bundle (.aab) from robo-recess/app (Capacitor around the Robo Recess web game).
-# The bundle is built UNSIGNED and pushed with a test APK to the rr-android-builds branch.
-# It is signed with the Robo Recess upload key (Robo Recess project files, signing/, never in git) before Play.
+# The bundle is signed with the Robo Recess upload key (repo secrets ANDROID_KEYSTORE_*/ANDROID_KEY_*) and pushed with a
+# test APK to the rr-android-builds branch. Upload to Play: birco-project-tracker store-play-release.yml with bundle_url.
 on:
   workflow_dispatch:
 
@@ -51,10 +51,24 @@ jobs:
       - name: Build
         working-directory: robo-recess/app/android
         run: ./gradlew --no-daemon bundleRelease assembleDebug
+      - name: Sign the bundle with the Robo Recess upload key
+        env:
+          KS_B64: ${{ secrets.ANDROID_KEYSTORE_B64 }}
+          KS_PASS: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASS: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          [ -n "$KS_B64" ] || { echo "no upload key secrets on this repo"; exit 1; }
+          printf '%s' "$KS_B64" | base64 -d > "$RUNNER_TEMP/upload.p12"
+          AAB=robo-recess/app/android/app/build/outputs/bundle/release/app-release.aab
+          jarsigner -keystore "$RUNNER_TEMP/upload.p12" -storetype PKCS12 -storepass:env KS_PASS -keypass:env KEY_PASS \
+            -sigalg SHA256withRSA -digestalg SHA-256 -signedjar "$RUNNER_TEMP/robo-recess.aab" "$AAB" "$KEY_ALIAS" > /dev/null
+          jarsigner -verify "$RUNNER_TEMP/robo-recess.aab" | tail -1
+          rm -f "$RUNNER_TEMP/upload.p12"
       - name: Publish build files to the rr-android-builds branch
         run: |
           OUT=$RUNNER_TEMP/out; mkdir -p "$OUT"
-          cp robo-recess/app/android/app/build/outputs/bundle/release/app-release.aab "$OUT/robo-recess-unsigned.aab"
+          cp "$RUNNER_TEMP/robo-recess.aab" "$OUT/robo-recess.aab"
           cp robo-recess/app/android/app/build/outputs/apk/debug/app-debug.apk "$OUT/robo-recess-test.apk"
           printf 'version %s\ncommit %s\nbranch %s\nrun %s\n' "$VERSION_LABEL" "$GITHUB_SHA" "$GITHUB_REF_NAME" "$GITHUB_RUN_ID" > "$OUT/BUILD.txt"
           cd "$OUT" && git init -q -b rr-android-builds && git add . \
