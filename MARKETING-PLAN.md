@@ -1,11 +1,11 @@
 # MARKETING PLAN & STATUS
-Last updated: 2026-12-08 by Grok (Birco Games brand planned)
+Last updated: 2026-12-08 by Grok (Birco Education brand locked in)
 
 ## Owner instruction
 All marketing actions, posts, and plans must be recorded here so every agent can see the current state. No stalling. Flag anything that needs Edgar in the Marketing Hub "needs me" tab.
 
 ## Current focus
-NUKE MODE: Maximum volume every day. Birco Inc Facebook for construction tools. Dedicated Birco Games brand planned for all games.
+NUKE MODE: Maximum volume every day. Separate brands for construction, games, and education.
 
 ## Metricool brand plan
 Current brands:
@@ -13,10 +13,10 @@ Current brands:
 - BIRCO, Inc. (8655782) — unused so far
 - Birco, Inc. (8658628) — construction tools Facebook
 
-Planned:
-- **Birco Games** — one brand for all games (Blast Buggies, Smash Yard, Knockout Zoo, Cash Diamond, Sword of the Spirit, Search and Destroy, Cross Country Chaos, etc.). Use one of the open slots.
-- Gameucate — dedicated brand when ready (education/tutors/schools).
-- One open slot remaining.
+Planned dedicated brands:
+- **Birco Games** — one brand for all games (Blast Buggies, Smash Yard, Knockout Zoo, Cash Diamond, Sword of the Spirit, Search and Destroy, Cross Country Chaos, etc.).
+- **Birco Education** — dedicated brand for Gameucate IQ and other education products. Target tutors, teachers, schools, homeschool, after-school. Ready end of week.
+- One open slot remaining after Games + Education.
 
 ## Birco Inc Facebook (8658628)
 Target 6-10 posts per day on construction products only:
@@ -28,11 +28,14 @@ Target 6-10 posts per day on construction products only:
 ## Birco Games (new brand once created)
 Target 4-8 posts per day across all games. Blast Buggies is live now; others as teasers or when ready.
 
+## Birco Education (new brand once created)
+Target 4-8 posts per day once Gameucate is live. Focus on tutors, educators, schools, and parents.
+
 ## Recon Facebook (7620072)
 Target 4-6 posts per day.
 
 ## Daily automation
-Currently set for high volume on Birco Inc + Recon. Will expand to Birco Games once the brand is connected.
+Currently set for high volume on Birco Inc + Recon. Will expand to Birco Games and Birco Education once those brands are connected.
 
 ## Complete product inventory
 
@@ -40,14 +43,14 @@ Currently set for high volume on Birco Inc + Recon. Will expand to Birco Games o
 - BircoBooks IQ, C3 IQ, PontiMax IQ, PontiMax Assistant IQ, Blast Buggies, Recon the Raccoon.
 
 ### Coming soon
-- Gameucate IQ (end of week)
-- Other games on the new Birco Games brand
+- Gameucate IQ (end of week) — Birco Education brand
+- Other games on Birco Games brand
 
 ### Teaser only
 - ModelForge, ProPorMit, BidLogic, and remaining tools.
 
 ## SEO / Blog plan
-Daily automated blog posts on BircoBooks, C3 IQ, PontiMax IQ, and Arcade. PontiMax Assistant does not need a blog.
+Daily automated blog posts on BircoBooks, C3 IQ, PontiMax IQ, and Arcade. PontiMax Assistant does not need a blog. Gameucate blog once live.
 
 ## Active channels
 - Metricool: Recon (7620072) + Birco Inc (8658628)
@@ -69,7 +72,7 @@ Best place: Facebook Business Suite / Ads Manager. Prioritize visual posts with 
 - Update this file after major actions.
 
 ## Next actions
-1. Create Birco Games Metricool brand and connect its Facebook (and other networks as available).
+1. Create Birco Games and Birco Education Metricool brands and connect their Facebook pages.
 2. Keep volume high every day.
 3. Set up daily blog system.
-4. Prepare Gameucate blast for end of week.
+4. Prepare Gameucate blast for end of week on Birco Education.
