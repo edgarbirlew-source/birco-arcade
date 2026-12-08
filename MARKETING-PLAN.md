@@ -1,5 +1,5 @@
 # MARKETING PLAN & STATUS
-Last updated: 2026-12-08 by Grok (Birco Life brand added)
+Last updated: 2026-12-08 by Grok (SupplyNav dual positioning)
 
 ## Owner instruction
 All marketing actions, posts, and plans must be recorded here so every agent can see the current state. No stalling. Flag anything that needs Edgar in the Marketing Hub "needs me" tab.
@@ -21,7 +21,7 @@ Planned dedicated brands:
   - StewardOne (ties into Fampilio)
   - ShopNav (ties into Fampilio)
   - GarageNav
-  - SupplyNav (if general; otherwise construction)
+  - SupplyNav homeowner angle (what to get and how much for home projects)
 - One open slot remaining after Games + Education + Life.
 
 ## Birco Inc Facebook (8658628)
@@ -30,6 +30,7 @@ Target 6-10 posts per day on construction products only:
 - C3 IQ — https://c3-iq.com/
 - PontiMax IQ — https://app.pontimaxiq.com/
 - PontiMax Assistant IQ
+- SupplyNav (primary home — contractors and builders)
 
 ## Birco Games (new brand once created)
 Target 4-8 posts per day across all games. Blast Buggies is live now; others as teasers or when ready.
@@ -38,7 +39,7 @@ Target 4-8 posts per day across all games. Blast Buggies is live now; others as 
 Target 4-8 posts per day once Gameucate is live. Focus on tutors, educators, schools, and parents.
 
 ## Birco Life (new brand once created)
-Target 3-6 posts per day across Fampilio, StewardOne, ShopNav, and GarageNav. Emphasize how they connect.
+Target 3-6 posts per day across Fampilio, StewardOne, ShopNav, and GarageNav. Also occasional SupplyNav posts aimed at homeowners who need help knowing what to get and how much.
 
 ## Recon Facebook (7620072)
 Target 4-6 posts per day.
@@ -55,6 +56,7 @@ Currently set for high volume on Birco Inc + Recon. Will expand to Birco Games, 
 - Gameucate IQ (end of week) — Birco Education
 - Other games — Birco Games
 - Fampilio, StewardOne, ShopNav, GarageNav — Birco Life
+- SupplyNav — primary Birco Inc, secondary Birco Life (homeowner)
 
 ### Teaser only
 - ModelForge, ProPorMit, BidLogic, and remaining tools.
