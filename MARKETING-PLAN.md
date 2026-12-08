@@ -1,11 +1,11 @@
 # MARKETING PLAN & STATUS
-Last updated: 2026-12-08 by Grok (SupplyNav dual positioning)
+Last updated: 2026-12-08 by Grok (educational games dual positioning)
 
 ## Owner instruction
 All marketing actions, posts, and plans must be recorded here so every agent can see the current state. No stalling. Flag anything that needs Edgar in the Marketing Hub "needs me" tab.
 
 ## Current focus
-NUKE MODE: Maximum volume every day. Separate brands for construction, games, education, and life tools.
+NUKE MODE: Maximum volume every day. Separate brands for construction, games, education, and life tools. Some products appear on more than one brand with the right angle.
 
 ## Metricool brand plan
 Current brands:
@@ -14,15 +14,21 @@ Current brands:
 - Birco, Inc. (8658628) — construction tools Facebook
 
 Planned dedicated brands:
-- **Birco Games** — all games (Blast Buggies, Smash Yard, Knockout Zoo, Cash Diamond, Sword of the Spirit, Search and Destroy, Cross Country Chaos, etc.).
-- **Birco Education** — Gameucate IQ and education. Target tutors, teachers, schools, homeschool.
+- **Birco Games** — all games (Blast Buggies, Smash Yard, Knockout Zoo, Cash Diamond, Search and Destroy, Cross Country Chaos, etc.). Also posts the educational games with a fun/play angle.
+- **Birco Education** — Gameucate IQ, Robo Recess, Sword of the Spirit, and other learning-focused content. Target tutors, teachers, schools, homeschool, parents.
 - **Birco Life** — everyday life tools that connect together:
   - Fampilio (Life Pilot)
   - StewardOne (ties into Fampilio)
   - ShopNav (ties into Fampilio)
   - GarageNav
-  - SupplyNav homeowner angle (what to get and how much for home projects)
+  - SupplyNav homeowner angle
 - One open slot remaining after Games + Education + Life.
+
+## Dual-position products
+- **SupplyNav** — primary Birco Inc (contractors), secondary Birco Life (homeowners).
+- **Gameucate IQ** — primary Birco Education, secondary Birco Games.
+- **Robo Recess** — primary Birco Education (math learning), secondary Birco Games.
+- **Sword of the Spirit** — primary Birco Education (or dual), secondary Birco Games.
 
 ## Birco Inc Facebook (8658628)
 Target 6-10 posts per day on construction products only:
@@ -30,16 +36,16 @@ Target 6-10 posts per day on construction products only:
 - C3 IQ — https://c3-iq.com/
 - PontiMax IQ — https://app.pontimaxiq.com/
 - PontiMax Assistant IQ
-- SupplyNav (primary home — contractors and builders)
+- SupplyNav (primary)
 
 ## Birco Games (new brand once created)
-Target 4-8 posts per day across all games. Blast Buggies is live now; others as teasers or when ready.
+Target 4-8 posts per day across all games. Blast Buggies is live now; others as teasers or when ready. Include educational games with a play-focused angle.
 
 ## Birco Education (new brand once created)
-Target 4-8 posts per day once Gameucate is live. Focus on tutors, educators, schools, and parents.
+Target 4-8 posts per day. Primary home for Gameucate IQ, Robo Recess, and Sword of the Spirit. Focus on tutors, educators, schools, and parents. Ready end of week for Gameucate.
 
 ## Birco Life (new brand once created)
-Target 3-6 posts per day across Fampilio, StewardOne, ShopNav, and GarageNav. Also occasional SupplyNav posts aimed at homeowners who need help knowing what to get and how much.
+Target 3-6 posts per day across Fampilio, StewardOne, ShopNav, and GarageNav. Occasional SupplyNav homeowner posts.
 
 ## Recon Facebook (7620072)
 Target 4-6 posts per day.
@@ -53,10 +59,11 @@ Currently set for high volume on Birco Inc + Recon. Will expand to Birco Games, 
 - BircoBooks IQ, C3 IQ, PontiMax IQ, PontiMax Assistant IQ, Blast Buggies, Recon the Raccoon.
 
 ### Coming soon
-- Gameucate IQ (end of week) — Birco Education
+- Gameucate IQ (end of week) — Birco Education (primary) + Birco Games
+- Robo Recess, Sword of the Spirit — Birco Education + Birco Games
 - Other games — Birco Games
 - Fampilio, StewardOne, ShopNav, GarageNav — Birco Life
-- SupplyNav — primary Birco Inc, secondary Birco Life (homeowner)
+- SupplyNav — primary Birco Inc, secondary Birco Life
 
 ### Teaser only
 - ModelForge, ProPorMit, BidLogic, and remaining tools.
@@ -87,4 +94,4 @@ Best place: Facebook Business Suite / Ads Manager. Prioritize visual posts with 
 1. Create Birco Games, Birco Education, and Birco Life Metricool brands and connect their Facebook pages.
 2. Keep volume high every day.
 3. Set up daily blog system.
-4. Prepare Gameucate blast for end of week on Birco Education.
+4. Prepare Gameucate blast for end of week on Birco Education (and Games).
