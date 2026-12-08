@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated": "2026-11-16",
+  "updated": "2026-12-07",
   "note": "ONE list for every BIRCO game. Set live:true only once the app is live in that store. Edit here, push to main and gh-pages; every game reads this file. trialFights: free fights before the Full Game paywall (store apps).",
   "apps": [
     {
@@ -33,17 +33,17 @@
       }
     },
     {
-      "id": "road-rampage",
-      "name": "Road Rampage",
-      "pitch": "Upgrade your car and race your friends.",
+      "id": "blast-buggies",
+      "name": "Blast Buggies",
+      "pitch": "Kid-friendly cartoon driving and blasting game. Free, no ads.",
       "icon": "https://edgarbirlew-source.github.io/birco-arcade/icons/icon-192.png",
       "play": "https://play.google.com/store/apps/details?id=com.birco.arcade.drive",
       "appStore": "",
       "ageRating": "Everyone",
       "kidsSafe": true,
       "live": {
-        "play": false,
-        "appStore": false
+        "play": true,
+        "appStore": true
       }
     },
     {
