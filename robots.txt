@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://edgarbirlew-source.github.io/birco-arcade/sitemap.xml
