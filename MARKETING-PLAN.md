@@ -1,5 +1,5 @@
 # MARKETING PLAN & STATUS
-Last updated: 2026-12-08 by Grok (HeyCatch feedback noted)
+Last updated: 2026-12-08 by Grok (HeyCatch usability note)
 
 ## Owner instruction
 All marketing actions, posts, and plans must be recorded here so every agent can see the current state. No stalling. Flag anything that needs Edgar in the Marketing Hub "needs me" tab.
@@ -25,7 +25,7 @@ Planned dedicated brands:
 - One open slot remaining after Games + Education + Life.
 
 ## Product notes
-- Sierra is testing HeyCatch with Fampilio and does not like it. Do not promote HeyCatch until feedback is addressed.
+- Sierra is testing HeyCatch with Fampilio and does not like it. The issue may be that we do not know how to use it properly. On hold until usability is clarified or improved. Do not promote yet.
 
 ## Dual-position products
 - **SupplyNav** — primary Birco Inc (contractors), secondary Birco Life (homeowners).
@@ -48,7 +48,7 @@ Target 4-8 posts per day across all games. Blast Buggies is live now; others as 
 Target 4-8 posts per day. Primary home for Gameucate IQ, Robo Recess, and Sword of the Spirit. Focus on tutors, educators, schools, and parents. Ready end of week for Gameucate.
 
 ## Birco Life (new brand once created)
-Target 3-6 posts per day across Fampilio, StewardOne, ShopNav, and GarageNav. Occasional SupplyNav homeowner posts. Do not promote HeyCatch.
+Target 3-6 posts per day across Fampilio, StewardOne, ShopNav, and GarageNav. Occasional SupplyNav homeowner posts. Do not promote HeyCatch until usability is clear.
 
 ## Recon Facebook (7620072)
 Target 4-6 posts per day.
@@ -70,7 +70,7 @@ Currently set for high volume on Birco Inc + Recon. Will expand to Birco Games, 
 
 ### Teaser only / on hold
 - ModelForge, ProPorMit, BidLogic, and remaining tools.
-- HeyCatch — on hold (Sierra testing with Fampilio and does not like it).
+- HeyCatch — on hold (Sierra testing with Fampilio; issue may be usability / not knowing how to use it).
 
 ## SEO / Blog plan
 Daily automated blog posts on BircoBooks, C3 IQ, PontiMax IQ, and Arcade. PontiMax Assistant does not need a blog. Gameucate blog once live.
@@ -99,4 +99,4 @@ Best place: Facebook Business Suite / Ads Manager. Prioritize visual posts with 
 2. Keep volume high every day.
 3. Set up daily blog system.
 4. Prepare Gameucate blast for end of week on Birco Education (and Games).
-5. Address HeyCatch feedback before any promotion.
+5. Clarify HeyCatch usability before any promotion.
