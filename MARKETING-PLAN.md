@@ -1,5 +1,5 @@
 # MARKETING PLAN & STATUS
-Last updated: 2026-12-08 by Grok (full product list by brand)
+Last updated: 2026-12-08 by Grok (product name corrections + full games list)
 
 ## Owner instruction
 All marketing actions, posts, and plans must be recorded here so every agent can see the current state. No stalling. Flag anything that needs Edgar in the Marketing Hub "needs me" tab.
@@ -15,41 +15,50 @@ Products that don’t fit a specialty brand:
 - Perceptifx
 - Liberty Protocol products
 - Agent Hub / internal tools (teaser only)
+- Marketing Hub (not completed — more to come)
 - Any other platform, protocol, AI, or 3D tools
 
 ### 2. Birco Construction
 - BircoBooks IQ — https://bircobooks.com/
 - C3 IQ — https://c3-iq.com/
 - PontiMax IQ — https://app.pontimaxiq.com/
-- PontiMax Assistant IQ
+- PontiMax Assistant IQ (same as Birco Tracker / Birco Project Tracker — they do the same things)
 - SupplyNav (primary — contractors)
 - BidLogic IQ
 - ProPorMit IQ
 - KeyStrata IQ
-- Birco Project Tracker (if promoted)
 
 ### 3. Birco Games
-- Blast Buggies (live on Google Play + App Store + PWA)
+Games site: https://games-web-production-95f31d2a.up.railway.app/
+
+- Blast Buggies (live on Google Play + App Store + PWA) — formerly Search and Destroy
+- Cash Diamond (already released) — formerly Baseball Game
+- Cross Country Chaos — formerly Car Game
 - Smash Yard
 - Knockout Zoo
-- Cash Diamond
-- Search and Destroy
-- Cross Country Chaos
-- Car Game
-- Basketball Game
-- Baseball Game
-- Dress-Up Game
-- Birco Learning Game (play angle)
-- Robo Recess (secondary / play angle)
 - Sword of the Spirit (secondary / play angle)
-- Gameucate IQ (secondary / play angle)
+- Robo Recess (secondary / play angle)
+- Gameucate IQ (secondary / play angle) — formerly Birco Learning Game
+- Knoxen: Solar Flare
+- Bubble Bot vs. Piggies
+- Soy's Mall Patrol
+- Cube Strike
+- Splat Arena
+- Recon the Raccoon (game)
+- Recon Jr.
+- Recon Forest Trail (7-9)
+- Recon Expedition (10-12)
+- Recon Jungle Ruins (working title)
+- Dress-Up Game
+- Basketball Game
+- Other games as listed on the games site
 
 ### 4. Birco Education
-- Gameucate IQ (primary)
+- Gameucate IQ (primary) — formerly Birco Learning Game
 - Robo Recess (primary — math)
 - Sword of the Spirit (primary)
-- Birco Learning Game (primary)
 - Recon the Raccoon educational content (cross-promo)
+- Recon Jr., Recon Forest Trail, Recon Expedition, Recon Jungle Ruins (educational angle)
 
 ### 5. Birco Life
 - Fampilio (Life Pilot)
@@ -57,7 +66,6 @@ Products that don’t fit a specialty brand:
 - ShopNav (ties into Fampilio)
 - GarageNav
 - SupplyNav (secondary — homeowners: what to get and how much)
-- HeyCatch (on hold — usability)
 
 Existing brands:
 - recon.the.racoon (7620072) — stays separate for the cartoon
@@ -65,14 +73,18 @@ Existing brands:
 - Birco, Inc. (8658628) — currently construction Facebook
 
 ## Product notes
-- Sierra is testing HeyCatch with Fampilio and does not like it. Issue may be usability. On hold — do not promote yet.
+- Marketing Hub is not completed. More to come.
+- Birco Tracker / Birco Project Tracker is the same product as PontiMax Assistant IQ. They do the same things (auto email replies, task lists from email/text/transcripts, auto calendar events).
+- Game name corrections applied: Baseball Game = Cash Diamond (released), Car Game = Cross Country Chaos, Search and Destroy = Blast Buggies (released), Birco Learning Game = Gameucate.
+- Full games list taken from https://games-web-production-95f31d2a.up.railway.app/ including all Recon games.
+- HeyCatch is not listed as a product to promote. Removed from active lists.
 
 ## Dual-position products
 - **SupplyNav** — primary Birco Construction, secondary Birco Life.
 - **Gameucate IQ** — primary Birco Education, secondary Birco Games.
 - **Robo Recess** — primary Birco Education, secondary Birco Games.
 - **Sword of the Spirit** — primary Birco Education, secondary Birco Games.
-- **Birco Learning Game** — primary Birco Education, secondary Birco Games.
+- **Recon games** — primary Birco Games, secondary Birco Education.
 
 ## Posting targets once brands are connected
 - Birco Construction: 6-10 posts/day
@@ -91,7 +103,7 @@ Daily automated blog posts on BircoBooks, C3 IQ, PontiMax IQ, and Arcade. PontiM
 ## Active channels
 - Metricool: Recon (7620072) + current Birco Inc (8658628)
 - YouTube + TikTok (Recon)
-- Marketing Hub
+- Marketing Hub (incomplete)
 - Google Drive
 - GitHub Pages
 
@@ -106,10 +118,10 @@ Best place: Facebook Business Suite / Ads Manager. Prioritize visual posts with 
 - High volume. Visuals preferred. No Recon raccoon on non-Recon product promos.
 - No false availability claims.
 - Update this file after major actions.
+- Do not re-ask about product names already corrected here.
 
 ## Next actions
 1. Create / connect the 5 brands in Metricool and send blogIds.
 2. Keep volume high every day.
 3. Set up daily blog system.
 4. Prepare Gameucate blast for end of week.
-5. Clarify HeyCatch usability before any promotion.
