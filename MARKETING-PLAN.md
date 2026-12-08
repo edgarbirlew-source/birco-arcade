@@ -1,80 +1,79 @@
 # MARKETING PLAN & STATUS
-Last updated: 2026-12-07 by Grok (Blast Buggies page updated)
+Last updated: 2026-12-08 by Grok (Birco Inc volume increase)
 
 ## Owner instruction
 All marketing actions, posts, and plans must be recorded here so every agent can see the current state. No stalling. Flag anything that needs Edgar in the Marketing Hub "needs me" tab.
 
 ## Current focus
-Blast every ready product through its proper channels. Optimize SEO on every public surface. Tease the rest. Full portfolio coverage.
+Blast every ready product through its proper channels. Birco Inc Facebook gets higher volume because it hosts multiple construction products. Optimize SEO. Tease the rest.
 
-## Complete product inventory (from all GitHub repos + software hub)
+## Birco Inc Facebook posting rule (blogId 8658628)
+Target 4-6 posts per day rotating across the ready products:
+- BircoBooks IQ — https://bircobooks.com/
+- C3 IQ — https://c3-iq.com/
+- PontiMax IQ — https://app.pontimaxiq.com/
+- PontiMax Assistant
+- Blast Buggies — https://edgarbirlew-source.github.io/birco-arcade/
 
-### Games & Education (ready or near-ready)
-- **Recon the Raccoon** — educational cartoon. Markets: parents, kids, educators, homeschool. Channels: YouTube, TikTok, Facebook (Metricool 7620072). Already live. Season 2 finale end of week. Christmas character series coming.
-- **Blast Buggies** (formerly Road Rampage) — live PWA + Google Play + App Store. Kid-friendly cartoon driving and blasting game. Markets: kids, parents. Channel: https://edgarbirlew-source.github.io/birco-arcade/
-- **Smash Yard** — backyard brawler. Markets: kids 9+. Store apps ready.
-- **Knockout Zoo, Cash Diamond, Sword of the Spirit, Search and Destroy** — arcade games. Markets: kids/family. Teaser or store when live.
-- **Gameucate IQ** (birco-learning-game) — all-ages learning game (PreK–college, Math Garden / Equation Sprint). Markets: tutors, teachers, schools, homeschool, after-school. Ready end of this week. Blast hard once live.
-- **Robo Recess** — side-scrolling math game for kids. Markets: educators, parents.
-- **Basketball / Baseball / Dress-up games** — kid character games. Markets: kids/parents. Teaser until ready.
-- **Cross Country Chaos** (car-game) — racing using ModelForge assets. Teaser only.
+Future Metricool brands planned:
+- Gameucate (dedicated brand when ready)
+- Cross Country Chaos (dedicated brand)
+- One open spot still undecided
 
-### Construction & Business Software
-- **BircoBooks IQ** — accounting/ledger. Markets: contractors, small businesses. Live: https://bircobooks.com/
-- **PontiMax IQ + Assistant** — construction project. Markets: GCs, project managers.
-- **BidLogic IQ** — bidding/estimating. Markets: estimators, contractors. Teaser.
-- **ProPorMit IQ** — plan/permit/floorplan. Markets: architects, builders. Teaser.
-- **C3 IQ** — construction coordination. Markets: contractors.
-- **KeyStrata IQ** — strata/property. Markets: property managers.
-- **SupplyNav** — supply chain. Markets: contractors.
-- **ModelForge** — 3D modeling & asset platform. Markets: game devs, architects, product designers. Teaser.
+## Recon Facebook (blogId 7620072)
+2-3 posts per day focused on episodes and educational content.
 
-### Other apps
-- ShopNav (grocery), GarageNav (car parts), StewardOne, Fampilio (Life Pilot), LibertyHub, Perceptifx, BircoHub, Marketing Hub, Software Hub.
+## Complete product inventory
 
-### Brand
-BIRCO, Inc. — construction tools + educational games + Recon + Gameucate.
+### Games & Education
+- **Recon the Raccoon** — live. YouTube, TikTok, Facebook 7620072.
+- **Blast Buggies** — live PWA + Google Play + App Store.
+- **Gameucate IQ** — ready end of week. Tutors, educators, schools. Dedicated Metricool brand planned.
+- **Cross Country Chaos** — teaser. Dedicated Metricool brand planned.
+- Smash Yard, Knockout Zoo, and others — teaser or store when live.
 
-## Marketing methods by category
-- **Kids/Education**: short promo clips, character posts, cross-promo from Recon, parent/teacher Facebook groups, YouTube/TikTok, school/tutor outreach once Gameucate is live.
-- **Construction/Business**: benefit-focused posts (time saved, money tracked, bids won), LinkedIn-style professional tone on Birco Inc Facebook, email where available, SEO landing pages.
-- **Games**: play-now links, screenshots, short gameplay clips, store badges when live.
-- **Teasers**: “Coming soon” with one clear benefit, no false availability.
+### Construction & Business (ready to promote on Birco Inc now)
+- **BircoBooks IQ** — accounting/ledger. Live: https://bircobooks.com/
+- **C3 IQ** — construction coordination. Live: https://c3-iq.com/
+- **PontiMax IQ** — project management. Live: https://app.pontimaxiq.com/
+- **PontiMax Assistant** — AI assistant for PontiMax.
+
+### Teaser only
+- ModelForge, ProPorMit, BidLogic, KeyStrata, SupplyNav, and remaining tools.
 
 ## Active channels
-- Metricool: Recon Facebook (7620072) + Birco Inc Facebook (8658628)
-- YouTube + TikTok (Recon already active)
+- Metricool: Recon FB (7620072) + Birco Inc FB (8658628)
+- YouTube + TikTok (Recon)
 - Marketing Hub
-- Google Drive (assets)
-- GitHub Pages (Arcade + root)
+- Google Drive
+- GitHub Pages
 
-## SEO status & actions (updated 2026-12-07)
-DONE on Arcade:
-- index.html: title, description, Open Graph, Twitter cards, canonical, JSON-LD updated to Blast Buggies (mentions Google Play + App Store)
-- shared/birco-games.json: renamed to Blast Buggies, live.play and live.appStore set to true
-- sitemap.xml and robots.txt added
+## SEO status
+Arcade page updated to Blast Buggies (title, meta, OG, JSON-LD). sitemap + robots.txt added. Root landing page and other product pages still needed.
 
-Still to do:
-- Root landing page linking all live products
-- Product-specific pages / meta for other live sites (BircoBooks, etc.)
+## Current scheduled posts (as of 2026-12-08)
+Birco Inc FB:
+- 11:00 ET — general teaser
+- 12:00 ET — Blast Buggies (with image)
+- 13:00 ET — BircoBooks IQ
+- 15:00 ET — C3 IQ
+- 16:30 ET — PontiMax IQ
+- 18:00 ET — PontiMax Assistant
 
-## Current scheduled posts (as of 2026-12-07 22:35 ET)
-- Recon FB 2026-12-08 10:00 ET (text-only intro)
-- Birco Inc FB 2026-12-08 11:00 ET (text-only teaser)
-- Birco Inc FB 2026-12-08 12:00 ET: Blast Buggies promo with image (no raccoon) + play link
-- Recon FB 2026-12-08 14:00 ET: new adventures post
-- Daily automation running.
+Recon FB:
+- 10:00 ET — intro
+- 14:00 ET — new adventures
+
+Daily automation updated to target 4-6 Birco Inc posts + 2-3 Recon posts.
 
 ## Rules
-- Full portfolio, every product.
-- Visuals preferred. No Recon raccoon in non-Recon product promos.
-- No false claims.
+- Birco Inc gets the highest volume (multiple products on one page).
+- Visuals preferred. No Recon raccoon on non-Recon product promos.
+- No false availability claims.
 - Update this file after major actions.
-- Gameucate, Season 2 finale, Christmas series: promote only when actually live.
 
-## Immediate next actions
-1. Root landing page with links to live products.
-2. More visual promos (Recon episodes from Drive, BircoBooks benefits).
-3. Teaser rotation for ModelForge / ProPorMit / BidLogic / Gameucate.
-4. Prepare Gameucate education blast for end of week.
-5. Keep this file as the single source of truth.
+## Next actions
+1. Root landing page.
+2. Visual upgrades for the construction product posts.
+3. Prepare Gameucate launch assets and education messaging.
+4. Keep this file current.
