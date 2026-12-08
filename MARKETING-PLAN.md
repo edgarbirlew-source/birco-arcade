@@ -24,6 +24,13 @@ Promote the full BIRCO portfolio. Push what is live hard. Tease what is not read
 
 - **BircoBooks IQ** and any other construction tools that are actually live and usable
 
+### Ready by end of this week (prepare hard, launch then)
+- **Gameucate** — very important
+  - Target audience: tutors, educators, schools, homeschool, after-school programs
+  - Not quite ready now. Will be ready by end of week.
+  - Blast it hard once live: education communities, teacher groups, tutor platforms, school decision-makers.
+  - Cross-promote with Recon (educational cartoon) and Arcade games.
+
 ### Teaser only (not ready — no availability claims)
 - ModelForge (core 3D modeling & asset platform)
 - ProPorMit (architecture / floorplan / design tool)
@@ -32,7 +39,7 @@ Promote the full BIRCO portfolio. Push what is live hard. Tease what is not read
 - Remaining construction softwares under BIRCO that are not yet live
 
 ### Brand
-- BIRCO, Inc. — ecosystem of construction tools + educational games + Recon
+- BIRCO, Inc. — ecosystem of construction tools + educational games + Recon + Gameucate
 
 ## Active channels
 - Metricool (Recon Facebook + Birco Inc Facebook)
@@ -45,13 +52,14 @@ Minimal across the board. Only the Arcade page has a basic title and description
 
 - Arcade / Road Rampage: basic meta only. No OG tags, structured data, sitemap, or robots.txt.
 - Root GitHub Pages: only app-ads.txt. No landing page.
-- No dedicated public pages yet for ModelForge, ProPorMit, BidLogic, BircoBooks, or a Recon landing page.
+- No dedicated public pages yet for ModelForge, ProPorMit, BidLogic, BircoBooks, Gameucate, or a Recon landing page.
 
 ### SEO next steps
 1. Improve Arcade page (OG tags, better meta, sitemap, robots.txt).
 2. Create a root landing page that links to all live products (Arcade, Recon YouTube/TikTok, BircoBooks if live).
-3. Add simple product pages or sections for the teaser products as they get closer.
-4. Record every change here.
+3. Prepare a Gameucate landing section / page for the end-of-week launch.
+4. Add simple product pages or sections for the other teaser products as they get closer.
+5. Record every change here.
 
 ## Current scheduled posts
 - Recon Facebook 2026-12-08 10:00 ET: text-only (upgrade with visuals).
@@ -64,11 +72,12 @@ Minimal across the board. Only the Arcade page has a basic title and description
 - Pull from Drive assets.
 - No false availability claims.
 - Update this file after major changes.
-- Christmas series and Season 2 finale: promote only after they are posted.
+- Christmas series, Season 2 finale, and Gameucate: promote only after they are actually ready / posted.
 
 ## Next actions
 1. Visual promos for existing Recon episodes.
 2. Rotation across Recon + Arcade games + any live construction tools.
 3. SEO upgrades starting with Arcade + root landing page.
 4. Teaser posts for ModelForge / ProPorMit / BidLogic / Cross Country Chaos.
-5. Keep this file current.
+5. Prepare Gameucate launch assets and education-targeted messaging for end of week.
+6. Keep this file current.
