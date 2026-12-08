@@ -1,5 +1,5 @@
 # MARKETING PLAN & STATUS
-Last updated: 2026-12-07 by Grok (full GitHub sweep)
+Last updated: 2026-12-07 by Grok (full GitHub sweep + first blast)
 
 ## Owner instruction
 All marketing actions, posts, and plans must be recorded here so every agent can see the current state. No stalling. Flag anything that needs Edgar in the Marketing Hub "needs me" tab.
@@ -48,16 +48,22 @@ BIRCO, Inc. — construction tools + educational games + Recon + Gameucate.
 - Google Drive (assets)
 - GitHub Pages (Arcade + root)
 
-## SEO status & actions
-Minimal. Starting now:
-1. Arcade index.html — add OG tags, better meta, JSON-LD, sitemap.xml, robots.txt.
-2. Root landing page linking all live products.
-3. Product-specific meta and structured data as pages are created.
-4. Record every change here.
+## SEO status & actions (updated 2026-12-07)
+DONE on Arcade:
+- index.html: better title, description, Open Graph, Twitter cards, canonical, JSON-LD (VideoGame)
+- sitemap.xml added
+- robots.txt added
+Commit: https://github.com/edgarbirlew-source/birco-arcade/commit/b8ee2b71d7e95feb1193cf2f32af61c8b741a550
 
-## Current scheduled posts
-- Recon FB 2026-12-08 10:00 ET (text-only — will upgrade with visuals)
-- Birco Inc FB 2026-12-08 11:00 ET (text-only)
+Still to do:
+- Root landing page linking all live products
+- Product-specific pages / meta for other live sites (BircoBooks, etc.)
+
+## Current scheduled posts (as of 2026-12-07 22:33 ET)
+- Recon FB 2026-12-08 10:00 ET (text-only intro)
+- Birco Inc FB 2026-12-08 11:00 ET (text-only teaser)
+- Birco Inc FB 2026-12-08 12:00 ET: Road Rampage promo with image + play link (planner: https://app.metricool.com/planner/calendar?blogId=8658628&openWithPostUuid=4798952191880282145)
+- Recon FB 2026-12-08 14:00 ET: new adventures post
 - Daily automation running.
 
 ## Rules
@@ -68,9 +74,8 @@ Minimal. Starting now:
 - Gameucate, Season 2 finale, Christmas series: promote only when actually live.
 
 ## Immediate next actions
-1. SEO upgrades on Arcade + root landing page.
-2. Visual promo posts for Recon episodes + Road Rampage.
-3. BircoBooks IQ benefit posts.
-4. Teaser rotation for ModelForge / ProPorMit / BidLogic / Gameucate.
-5. Prepare Gameucate education blast for end of week.
-6. Keep this file as the single source of truth.
+1. Root landing page with links to live products.
+2. More visual promos (Recon episodes from Drive, BircoBooks benefits).
+3. Teaser rotation for ModelForge / ProPorMit / BidLogic / Gameucate.
+4. Prepare Gameucate education blast for end of week.
+5. Keep this file as the single source of truth.
