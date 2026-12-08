@@ -1,11 +1,11 @@
 # MARKETING PLAN & STATUS
-Last updated: 2026-12-08 by Grok (HeyCatch usability note)
+Last updated: 2026-12-08 by Grok (Birco Software brand added)
 
 ## Owner instruction
 All marketing actions, posts, and plans must be recorded here so every agent can see the current state. No stalling. Flag anything that needs Edgar in the Marketing Hub "needs me" tab.
 
 ## Current focus
-NUKE MODE: Maximum volume every day. Separate brands for construction, games, education, and life tools. Some products appear on more than one brand with the right angle.
+NUKE MODE: Maximum volume every day. Separate brands for construction, games, education, life tools, and general software.
 
 ## Metricool brand plan
 Current brands:
@@ -22,7 +22,12 @@ Planned dedicated brands:
   - ShopNav (ties into Fampilio)
   - GarageNav
   - SupplyNav homeowner angle
-- One open slot remaining after Games + Education + Life.
+- **Birco Software** — general software products that don’t fit the other brands:
+  - ModelForge
+  - Perceptifx
+  - Liberty Protocol products
+  - Other platform / protocol / AI / 3D tools
+- This uses the remaining open Metricool brand slot.
 
 ## Product notes
 - Sierra is testing HeyCatch with Fampilio and does not like it. The issue may be that we do not know how to use it properly. On hold until usability is clarified or improved. Do not promote yet.
@@ -50,11 +55,14 @@ Target 4-8 posts per day. Primary home for Gameucate IQ, Robo Recess, and Sword 
 ## Birco Life (new brand once created)
 Target 3-6 posts per day across Fampilio, StewardOne, ShopNav, and GarageNav. Occasional SupplyNav homeowner posts. Do not promote HeyCatch until usability is clear.
 
+## Birco Software (new brand once created)
+Target 3-6 posts per day for ModelForge, Perceptifx, Liberty Protocol products, and other general software. Mostly teasers until products are ready.
+
 ## Recon Facebook (7620072)
 Target 4-6 posts per day.
 
 ## Daily automation
-Currently set for high volume on Birco Inc + Recon. Will expand to Birco Games, Birco Education, and Birco Life once those brands are connected.
+Currently set for high volume on Birco Inc + Recon. Will expand to Birco Games, Birco Education, Birco Life, and Birco Software once those brands are connected.
 
 ## Complete product inventory
 
@@ -67,9 +75,10 @@ Currently set for high volume on Birco Inc + Recon. Will expand to Birco Games, 
 - Other games — Birco Games
 - Fampilio, StewardOne, ShopNav, GarageNav — Birco Life
 - SupplyNav — primary Birco Inc, secondary Birco Life
+- ModelForge, Perceptifx, Liberty Protocol products — Birco Software
 
 ### Teaser only / on hold
-- ModelForge, ProPorMit, BidLogic, and remaining tools.
+- ProPorMit, BidLogic, and remaining tools.
 - HeyCatch — on hold (Sierra testing with Fampilio; issue may be usability / not knowing how to use it).
 
 ## SEO / Blog plan
@@ -95,7 +104,7 @@ Best place: Facebook Business Suite / Ads Manager. Prioritize visual posts with 
 - Update this file after major actions.
 
 ## Next actions
-1. Create Birco Games, Birco Education, and Birco Life Metricool brands and connect their Facebook pages.
+1. Create Birco Games, Birco Education, Birco Life, and Birco Software Metricool brands and connect their Facebook pages.
 2. Keep volume high every day.
 3. Set up daily blog system.
 4. Prepare Gameucate blast for end of week on Birco Education (and Games).
