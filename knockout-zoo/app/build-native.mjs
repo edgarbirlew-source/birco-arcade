@@ -12,7 +12,9 @@ const sharedDir = process.env.BIRCO_SHARED_DIR || 'birco-shared';
 if (!process.env.BIRCO_SHARED_DIR) {
   rmSync(sharedDir, { recursive: true, force: true }); mkdirSync(sharedDir, { recursive: true });
   mkdirSync(sharedDir + '/test', { recursive: true });
-  for (const f of ['birco-growth.js', 'promo.json', 'ads.json', 'birco-native-patch.mjs', 'test/banner.mjs']) {
+  const files = ['birco-growth.js', 'promo.json', 'ads.json', 'birco-native-patch.mjs'];
+  if (process.env.KOZ_BANNER_ADS === 'on') files.push('test/banner.mjs'); // the shared banner tests gate the switch
+  for (const f of files) {
     const r = await fetch(SHARED_URL + f); if (!r.ok) throw new Error('shared ' + f + ' ' + r.status);
     writeFileSync(sharedDir + '/' + f, await r.text());
   }
