@@ -22,5 +22,5 @@ Installable web game by BIRCO, Inc. (static site, GitHub Pages) plus Capacitor p
 ## Deployment & Railway
 - Host: NOT Railway. GitHub Pages from the `gh-pages` branch; publish with `git push origin main main:gh-pages`. Bump `VERSION` in `sw.js` on any change.
 - Smash Yard's online server deploys from the `smash-yard` repo (Railway), not from here.
-- No `railway.json`, Dockerfile or Procfile. Env var names: none (secrets only in GitHub Actions: ASC_KEY_ID, ASC_ISSUER_ID, ASC_KEY_P8, APPLE_TEAM_ID).
+- No `railway.json`, Dockerfile or Procfile. Env var names: none (secrets only in GitHub Actions: ASC_KEY_ID, ASC_ISSUER_ID, ASC_KEY_P8, APPLE_TEAM_ID, KIDOZ_PUBLISHER_ID, KIDOZ_SECURITY_TOKEN; repo variable BB_BANNER_ADS = Blast Buggies bottom banner switch, off unless `on`).
 - AI agents: after pushing, check deploy status via the host's CLI/API or GitHub commit checks; never invent deployment settings not listed here.
