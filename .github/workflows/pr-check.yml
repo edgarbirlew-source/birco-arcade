@@ -31,7 +31,7 @@ jobs:
         run: |
           set -euo pipefail
           shopt -s nullglob
-          files=(birco/*.js birco/native/*.js shared/*.js sw.js)
+          files=(birco/*.js birco/native/*.js shared/*.js sw.js tests/*.mjs)
           for f in "${files[@]}"; do
             echo "node --check $f"
             node --check "$f"
@@ -52,3 +52,10 @@ jobs:
           else
             echo "birco/native/test-monetize.mjs not on this branch yet; skipped"
           fi
+      - name: Banner ad tests (native banner logic)
+        run: node --test tests/banner-native.test.mjs
+      - name: Banner ad tests (no ad on any game screen, real page in Chromium)
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/pw && (cd /tmp/pw && npm i --no-save --no-audit --no-fund playwright@1 >/dev/null && npx playwright install --with-deps chromium >/dev/null)
+          NODE_PATH=/tmp/pw/node_modules node --test tests/banner-ads.test.mjs

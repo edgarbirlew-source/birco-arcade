@@ -7,6 +7,8 @@
 - App Store listing generated from repo files (#10-#12); CI: read-only PR check + static checks (#15-#17).
 - Smash Yard and Blast Buggies passed App Store review (per Apple emails, 2026-11-28).
 
+- Blast Buggies bottom banner ad (Kidoz kids network, Android, menus/results only) built and OFF behind `BB_BANNER_ADS`; tests in `tests/banner-*.test.mjs`; waiting on Edgar's approval of the privacy/consent draft (2026-12-12).
+
 ## Active bugs
 - None recorded in the repo.
 
