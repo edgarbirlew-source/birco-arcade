@@ -1249,10 +1249,11 @@ const _startVs=startVs;startVs=function(a,b){lastLevel=-1;lastVs=[a,b];_startVs(
 const KZF=(()=>{
   const store=!!(window.KZN&&KZN.native),FREE=5;let PRICE='$3.99';
   const full=()=>{try{return localStorage.getItem('koz_full')==='1';}catch(e){return false;}};
-  const grant=()=>{try{localStorage.setItem('koz_full','1');}catch(e){}if(document.getElementById('sMap').classList.contains('on'))buildMap();};
+  const grant=()=>{try{localStorage.setItem('koz_full','1');}catch(e){}if(document.getElementById('sMap').classList.contains('on'))buildMap();if(window.BircoGrowth&&BircoGrowth.banner)BircoGrowth.banner.refresh();};
   let sheet=null;
-  function close(){if(sheet){sheet.remove();sheet=null;}}
-  function sh(html,wire){close();sheet=document.createElement('div');sheet.className='kzsheet';sheet.innerHTML='<div class="kzcard">'+html+'</div>';document.body.appendChild(sheet);
+  const bnr=on=>{if(window.BircoGrowth&&BircoGrowth.banner)BircoGrowth.banner.overlay(on);};
+  function close(){if(sheet){sheet.remove();sheet=null;bnr(false);}}
+  function sh(html,wire){bnr(true);close();sheet=document.createElement('div');sheet.className='kzsheet';sheet.innerHTML='<div class="kzcard">'+html+'</div>';document.body.appendChild(sheet);
     const q=x=>sheet.querySelector(x);const x=q('[data-x]');if(x)x.onclick=close;if(wire)wire(q);}
   function offer(i,head){if(!store)return;
     if(full()){sh('<h2>FULL GAME</h2><p>All 17 fights are unlocked. Thanks for supporting Knockout Zoo!</p><p style="font-size:13px;color:var(--muted)">New phone? Sign in to the same '+KZN.store+' account and tap Restore purchase.</p><button class="btn gold" data-x>BACK</button>');return;}
@@ -1291,16 +1292,21 @@ const KZF=(()=>{
 // on the result screen only, and optional rewarded videos (AdMob, app only). Full Game owners: no videos, no pop-ups,
 // and the bonus is free. Nothing here runs during a fight (show('sFight') marks play time). Ads never unlock fights.
 let kzGrowthOn=false;
+const KZ_BANNER_SCREENS=['sTitle','sChar','sMap','sResult'];
 function kzGrowthInit(){if(kzGrowthOn||!window.BircoGrowth)return;kzGrowthOn=true;
   const N=window.KZN&&KZN.native,sh=window.BIRCO_SHARED||{};
   BircoGrowth.init({game:'knockout-zoo',platform:N?KZN.platform:'web',native:!!N,kids:false,parentalGate:true,
-    isFullGame:()=>KZF.store&&KZF.full(),admob:N?KZN.admob:null,promo:sh.promo,ads:sh.ads});
+    isFullGame:()=>KZF.store&&KZF.full(),admob:N?KZN.admob:null,kidoz:N?KZN.kidoz:null,promo:sh.promo,ads:sh.ads,
+    // bottom banner (Edgar 2026-12-12): kids-only ads, OFF unless the store build switches it on (sh.banner).
+    // Menus + results only; fights, shop, tournament + online lobbies, purchase sheets never get one.
+    banner:Object.assign({screens:KZ_BANNER_SCREENS,forOwners:false},sh.banner||{mode:'off'})});
   BircoGrowth.setPlaying(document.getElementById('sFight').classList.contains('on'));
+  if(BircoGrowth.banner)BircoGrowth.banner.screen((document.querySelector('.screen.on')||{}).id);
   for(const id of['bMore','bResMore'])document.getElementById(id).hidden=false;
   if(kzReward)kzRewardOffer(kzReward);}
 document.getElementById('bMore').addEventListener('click',()=>{ac();if(window.BircoGrowth)BircoGrowth.openMore();});
 document.getElementById('bResMore').addEventListener('click',()=>{ac();if(window.BircoGrowth)BircoGrowth.openMore();});
-{const _show=show;show=function(id){if(window.BircoGrowth&&kzGrowthOn)BircoGrowth.setPlaying(id==='sFight');_show(id);};}
+{const _show=show;show=function(id){if(window.BircoGrowth&&kzGrowthOn){BircoGrowth.setPlaying(id==='sFight');if(BircoGrowth.banner)BircoGrowth.banner.screen(id);}_show(id);};}
 // rewarded video on the result screen: double what this fight paid, once
 let kzReward=null;
 function kzRewardOffer(r){kzReward=r&&r.money>0?{money:r.money,used:false}:null;const b=document.getElementById('bResAd');

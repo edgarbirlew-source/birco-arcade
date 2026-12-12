@@ -25,9 +25,23 @@ jobs:
           distribution: temurin
           java-version: 21
       - run: npm ci
+      # Kids-only bottom banner (Kidoz). OFF unless the repo variable KOZ_BANNER_ADS is "on"; keys only from secrets.
+      # When on, build-native.mjs runs the banner tests first (shared rules + the real game screens in Chromium) and stops
+      # the build if any fails, so the switch can never go live without passing tests.
+      - if: ${{ vars.KOZ_BANNER_ADS == 'on' }}
+        run: npm i --no-save playwright@1.57.0 && npx playwright install --with-deps chromium
       - run: npm run build && npx cap sync android
+        env:
+          KOZ_BANNER_ADS: ${{ vars.KOZ_BANNER_ADS }}
+          KIDOZ_PUBLISHER_ID: ${{ secrets.KIDOZ_PUBLISHER_ID }}
+          KIDOZ_SECURITY_TOKEN: ${{ secrets.KIDOZ_SECURITY_TOKEN }}
       - run: cd android && ./gradlew --no-daemon bundleRelease
+        env:
+          KOZ_BANNER_ADS: ${{ vars.KOZ_BANNER_ADS }}
+          KIDOZ_PUBLISHER_ID: ${{ secrets.KIDOZ_PUBLISHER_ID }}
+          KIDOZ_SECURITY_TOKEN: ${{ secrets.KIDOZ_SECURITY_TOKEN }}
       - name: Push the unsigned bundle to koz-builds
+        if: ${{ github.ref_name == 'koz-android-build' }} # other branches: compile check only
         run: |
           OUT=$RUNNER_TEMP/out; mkdir -p $OUT
           cp android/app/build/outputs/bundle/release/app-release.aab $OUT/knockout-zoo-unsigned.aab
