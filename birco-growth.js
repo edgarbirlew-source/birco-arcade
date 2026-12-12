@@ -134,7 +134,7 @@
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function close() { if (sheet) { sheet.remove(); sheet = null; banner.overlay(false); } }
   function show(html, wire) {
-    close(); css(); banner.overlay(true); sheet = document.createElement('div'); sheet.className = 'bgw'; sheet.setAttribute('role', 'dialog');
+    banner.overlay(true); close(); css(); sheet = document.createElement('div'); // overlay first: no banner flash between sheets sheet.className = 'bgw'; sheet.setAttribute('role', 'dialog');
     sheet.innerHTML = '<div class="bgw-c">' + html + '</div>'; document.body.appendChild(sheet);
     var q = function (s) { return sheet.querySelector(s); };
     sheet.querySelectorAll('[data-x]').forEach(function (b) { b.onclick = close; });

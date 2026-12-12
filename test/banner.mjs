@@ -83,6 +83,9 @@ for (const network of ['kidoz', 'admob']) {
     x.BG.banner.overlay(true); x.BG.banner.overlay(false); await tick(); assert.equal(x.BG.banner.status().visible, false, 'nested sheet');
     x.BG.banner.overlay(false); await tick(); assert(x.BG.banner.status().visible);
     x.BG.openMore(); assert.equal(x.BG.banner.status().visible, false, 'More from BIRCO sheet'); // module's own sheet
+    const before = x.loads().length; x.BG.openMore(); x.BG.maybePromo('menu', 0); x.BG.openMore(); await tick();
+    assert.equal(x.loads().length, before, 'swapping one sheet for another never flashes the banner');
+    x.BG.close(); await tick(); assert(x.BG.banner.status().visible, 'back after the last sheet closes');
     clean(x);
   });
 }
