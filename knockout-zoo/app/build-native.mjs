@@ -11,10 +11,22 @@ const SHARED_URL = 'https://raw.githubusercontent.com/edgarbirlew-source/birco-a
 const sharedDir = process.env.BIRCO_SHARED_DIR || 'birco-shared';
 if (!process.env.BIRCO_SHARED_DIR) {
   rmSync(sharedDir, { recursive: true, force: true }); mkdirSync(sharedDir, { recursive: true });
-  for (const f of ['birco-growth.js', 'promo.json', 'ads.json', 'birco-native-patch.mjs']) {
+  mkdirSync(sharedDir + '/test', { recursive: true });
+  const files = ['birco-growth.js', 'promo.json', 'ads.json', 'birco-native-patch.mjs'];
+  if (process.env.KOZ_BANNER_ADS === 'on') files.push('test/banner.mjs'); // the shared banner tests gate the switch
+  for (const f of files) {
     const r = await fetch(SHARED_URL + f); if (!r.ok) throw new Error('shared ' + f + ' ' + r.status);
     writeFileSync(sharedDir + '/' + f, await r.text());
   }
+}
+// Bottom banner (Edgar 2026-12-12): kids-only Kidoz ads, the Gameucate setup. ONE switch, OFF by default:
+// KOZ_BANNER_ADS=on (GitHub repo variable). Keys are build env only (secrets KIDOZ_PUBLISHER_ID / KIDOZ_SECURITY_TOKEN ->
+// Android BuildConfig), never git. The switch cannot turn on unless the banner tests pass in this same build.
+const bannerMode = process.env.KOZ_BANNER_ADS === 'on' ? 'on' : 'off';
+if (bannerMode === 'on') {
+  if (!process.env.KIDOZ_PUBLISHER_ID || !process.env.KIDOZ_SECURITY_TOKEN) throw new Error('KOZ_BANNER_ADS=on but the Kidoz keys are missing');
+  execFileSync('node', [sharedDir + '/test/banner.mjs'], { stdio: 'inherit' }); // shared rules
+  execFileSync('node', ['test/banner-screens.mjs'], { stdio: 'inherit', env: { ...process.env, BIRCO_SHARED_DIR: sharedDir } }); // real game screens
 }
 const sharedPromo = JSON.parse(readFileSync(sharedDir + '/promo.json', 'utf8'));
 const sharedAds = JSON.parse(readFileSync(sharedDir + '/ads.json', 'utf8'));
@@ -26,7 +38,8 @@ mkdirSync('www', { recursive: true });
 await build({ entryPoints: ['src/native.js'], bundle: true, format: 'iife', minify: true, outfile: 'www/native.js', target: 'es2020' });
 cpSync('src/fonts', 'www/fonts', { recursive: true });
 cpSync(sharedDir + '/birco-growth.js', 'www/birco-growth.js');
-writeFileSync('www/birco-shared.js', 'window.BIRCO_SHARED=' + JSON.stringify({ promo: sharedPromo, ads: sharedAds }) + ';');
+writeFileSync('www/birco-shared.js', 'window.BIRCO_SHARED=' + JSON.stringify({ promo: sharedPromo, ads: sharedAds, banner: { network: 'kidoz', mode: bannerMode } }) + ';');
+console.log('bottom banner:', bannerMode);
 cpSync('../assets', 'www/assets', { recursive: true });
 
 // room.js: the same shim the server sends at /room.js, but with a fixed server address, and invites that

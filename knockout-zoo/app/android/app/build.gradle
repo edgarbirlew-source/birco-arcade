@@ -12,14 +12,22 @@ android {
         applicationId "com.birco.knockoutzoo"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 5
-        versionName "1.0.4"
+        versionCode 6
+        versionName "1.0.5"
+        // Kids-only Kidoz bottom banner (Edgar 2026-12-12, Gameucate setup). Keys ONLY from CI secrets / environment
+        // (KIDOZ_PUBLISHER_ID, KIDOZ_SECURITY_TOKEN), never from source. Off unless KOZ_BANNER_ADS=on and both keys are set.
+        buildConfigField "String", "KIDOZ_PUBLISHER_ID", "\"${System.getenv('KIDOZ_PUBLISHER_ID') ?: ''}\""
+        buildConfigField "String", "KIDOZ_SECURITY_TOKEN", "\"${System.getenv('KIDOZ_SECURITY_TOKEN') ?: ''}\""
+        buildConfigField "boolean", "KOZ_BANNER_ADS", "${(System.getenv('KOZ_BANNER_ADS') ?: '') == 'on'}"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.
              // Default: https://android.googlesource.com/platform/frameworks/base/+/282e181b58cf72b6ca770dc7ca5f91f135444502/tools/aapt/AaptAssets.cpp#61
             ignoreAssetsPattern = '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
         }
+    }
+    buildFeatures {
+        buildConfig true
     }
     signingConfigs {
         if (keyFile.exists()) {
@@ -52,6 +60,7 @@ dependencies {
     implementation "androidx.coordinatorlayout:coordinatorlayout:$androidxCoordinatorLayoutVersion"
     implementation "androidx.core:core-splashscreen:$coreSplashScreenVersion"
     implementation project(':capacitor-android')
+    implementation 'net.kidoz.sdk:kidoz-android-native:11.0.0'
     testImplementation "junit:junit:$junitVersion"
     androidTestImplementation "androidx.test.ext:junit:$androidxJunitVersion"
     androidTestImplementation "androidx.test.espresso:espresso-core:$androidxEspressoCoreVersion"
