@@ -16,7 +16,9 @@ async function gameFile(name) {
 }
 rmSync('www', { recursive: true, force: true });
 mkdirSync('www', { recursive: true });
-await build({ entryPoints: ['src/native.js'], bundle: true, format: 'iife', minify: true, outfile: 'www/native.js', target: 'es2020' });
+// Kid-safe banner switch (Edgar 2026-12-11): OFF unless the build sets SY_ADS=on (GitHub repo variable SY_ADS).
+const ADS = process.env.SY_ADS === 'on';
+await build({ entryPoints: ['src/native.js'], bundle: true, format: 'iife', minify: true, outfile: 'www/native.js', target: 'es2020', define: { __SY_ADS__: String(ADS) } });
 copyFileSync('../../shared/birco-more.js', 'www/birco-more.js');
 const hook = await gameFile('birco.js');
 // the server answers unknown paths with the game page, so make sure this really is the hook-up script
@@ -24,6 +26,10 @@ if (!hook.includes('BircoMore.init') || hook.trimStart().startsWith('<')) throw 
 // the store apps must carry the free-trial paywall (Edgar 2026-11-16); refuse an older hook-up script
 if (!hook.includes('smash-yard-trial')) throw new Error('birco.js on the server has no free-trial paywall yet (deploy smash-yard main first)');
 writeFileSync('www/birco.js', hook);
+// banner placement rules (smash-yard repo ads.js): menu and results only. Bundled even when ads are off (then it does nothing).
+const adRules = await gameFile('ads.js');
+if (!adRules.includes('SYAds') || adRules.trimStart().startsWith('<')) throw new Error('ads.js from the server is not the Smash Yard banner rules (deploy smash-yard main first)');
+writeFileSync('www/ads.js', adRules);
 const games = readFileSync('../../shared/birco-games.json', 'utf8');
 JSON.parse(games);
 writeFileSync('www/birco-games.js', 'window.BIRCO_GAMES_FALLBACK=' + games.trim() + ';\n');
@@ -44,8 +50,8 @@ html = html.replace('setTimeout(() => SOC.boot(), 0);', '/* store app: no accoun
 html = html.replace('Online play only works on the hosted version of Smash Yard (the one on your dad’s Railway link), not inside the preview.', 'Check your internet connection and try again.');
 // 4) safe areas on phones with notches and gesture bars
 html = html.replace('</head>', '<style>#friendsBtn{display:none!important}body{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}</style></head>');
-const tail = '<script src="native.js"></script><script src="birco-games.js"></script><script src="birco-more.js"></script><script src="birco.js"></script>';
+const tail = '<script src="native.js"></script><script src="birco-games.js"></script><script src="birco-more.js"></script><script src="birco.js"></script><script src="ads.js"></script>';
 must('</body>', 1);
 html = html.replace('</body>', tail + '</body>');
 writeFileSync('www/index.html', html);
-console.log('www ready, server', HOST);
+console.log('www ready, server', HOST, ADS ? '(kid-safe banner ON)' : '(ads OFF)');
