@@ -1,6 +1,8 @@
 // Store-app bridge for Smash Yard: Apple / Google one-time "Full Game" purchase, full-screen status bar.
-// Same purchase code as Knockout Zoo (product id differs). No ads SDK, no analytics, no tracking.
-import { Capacitor } from '@capacitor/core';
+// Same purchase code as Knockout Zoo (product id differs). No analytics, no tracking.
+// Ads: one kid-safe Kidoz banner on Android, only when the app was built with SY_ADS=on (default OFF; see
+// scripts/android-kidoz.mjs). The game page's ads.js decides where it may show. The Full Game does not remove it.
+import { Capacitor, registerPlugin } from '@capacitor/core';
 import { NativePurchases, PURCHASE_TYPE } from '@capgo/native-purchases';
 import { StatusBar } from '@capacitor/status-bar';
 import { SplashScreen } from '@capacitor/splash-screen';
@@ -31,6 +33,15 @@ if (Capacitor.isNativePlatform()) {
       await NativePurchases.restorePurchases();
       return this.owned();
     },
+  };
+  // __SY_ADS__ is set at build time from SY_ADS (build-native.mjs). iPhone: no ads yet (same as Gameucate).
+  const adsOn = __SY_ADS__ && Capacitor.getPlatform() === 'android';
+  const Kidoz = adsOn ? registerPlugin('Kidoz') : null;
+  window.SYN.ads = {
+    on: adsOn,
+    init: () => (Kidoz ? Kidoz.init() : Promise.resolve({ enabled: false })),
+    showBanner: () => (Kidoz ? Kidoz.showBanner() : Promise.resolve()),
+    hideBanner: () => (Kidoz ? Kidoz.hideBanner() : Promise.resolve()),
   };
   StatusBar.hide().catch(() => {});
   addEventListener('load', () => setTimeout(() => SplashScreen.hide().catch(() => {}), 300));
