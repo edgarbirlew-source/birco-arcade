@@ -10,6 +10,7 @@ This branch (`birco-shared` in edgarbirlew-source/birco-arcade) is the source of
 | `birco-growth.js` | The module (`window.BircoGrowth`): "More from BIRCO" sheet, one promo pop-up per session on menu / game-over only, rewarded ads (AdMob through `@capacitor-community/admob`), Full Game owners get no ads and no pop-ups. |
 | `birco-native-patch.mjs` | Build step: writes the AdMob App ID, SKAdNetwork IDs into iOS Info.plist (tracking text only for games that track; never for child-directed games) and Android manifest from `ads.json`; removes AD_ID for child-directed games. |
 | `test/run.mjs` | `node test/run.mjs` unit tests. |
+| `test/banner.mjs` | `node test/banner.mjs`: proves the bottom banner never loads or shows outside the allowed screens. |
 
 ## Adopting it in a game (Capacitor)
 1. `npm i --save-exact @capacitor-community/admob@8.3.0` (only if the game has ads; kids games don't).
@@ -25,7 +26,8 @@ This branch (`birco-shared` in edgarbirlew-source/birco-arcade) is the source of
 
 ## Rules it enforces
 - Promos and ads only on menu and game-over screens, never while playing. One full-screen promo per session.
-- Rewarded ads only (player taps). No interstitial ads, no banners.
+- Rewarded ads only when the player taps. No interstitial ads.
+- Bottom banner: OFF unless the build switches it on (see below); menus + results only.
 - Only tiles live in the store for the player's platform; never the game's own tile. Play link on Android, App Store on iPhone.
 - Links tagged `utm_source=<game>&utm_medium=app&utm_campaign=crosspromo` (+ Play `referrer`, + App Store `ct`).
 - Kids games (`kids:true`): kidsSafe tiles only, no external links, ads forced off.
@@ -36,3 +38,16 @@ This branch (`birco-shared` in edgarbirlew-source/birco-arcade) is the source of
 - Under-13 games (Sword of the Spirit, Smash Yard): NO ads, Full Game purchase only.
 - Mixed audience games marketed to kids (Knockout Zoo): `childDirected:true`, `underAgeOfConsent:true`, `maxAdContentRating:General`,
   no tracking (no ATT prompt, no Advertising ID), non-personalized ads.
+
+## Bottom banner (Edgar's brief 2026-12-12: "In-app bottom ad banner for every BIRCO app")
+- One banner, bottom of the screen, 320x50 in a fixed reserved slot (`#birco-ad-slot`, page padded so nothing sits under it).
+- Shows ONLY on screens the game lists in `banner.screens` (menus, results). Default deny: any other screen, `setPlaying(true)`,
+  any open sheet (`banner.overlay(true)`; the module's own sheets do this automatically), or a Full Game owner
+  (unless `forOwners:true`) hides it at once.
+- Networks: `kidoz` = kids-only certified ad network (Gameucate setup, Edgar: kids apps get kids ads only; Android plugin
+  `Kidoz`, keys `KIDOZ_PUBLISHER_ID` / `KIDOZ_SECURITY_TOKEN` as build env -> BuildConfig). `admob` = adult apps (unit IDs from
+  build env, `mode:'test'` uses Google's test unit). Kids games (`kids:true`) can only use `kidoz`.
+- AdMob banner loads once, then is hidden (paused) / resumed. Kidoz banner is closed when hidden and loaded again on the next
+  allowed screen (the SDK keeps refreshing an open banner, so closing it is what guarantees no load on game screens).
+- Switch: the game's build passes `banner:{network, mode:'off'|'test'|'on'}`. Keep `off` until `node test/banner.mjs` and the
+  game's own screen test pass (Knockout Zoo: knockout-zoo/app/test/banner-screens.mjs).

@@ -4,10 +4,16 @@
  *  1. Cross-promotion: "More from BIRCO" sheet built from promo.json (one catalog for all games).
  *  2. Full Game: the game tells us if the one-time purchase is owned; owners get no ads and no promo pop-ups.
  *  3. Rewarded ads (Google AdMob through @capacitor-community/admob), IDs from ads.json.
+ *  4. Bottom banner (Edgar's 2026-12-12 brief "In-app bottom ad banner for every BIRCO app"), OFF unless the build
+ *     switches it on: one banner in a fixed slot at the bottom, ONLY on the screens the game lists as menu /
+ *     results screens, never while playing, never under a sheet (purchase, grown-up check, More from BIRCO).
+ *     Network: 'kidoz' (kids-only certified ads, the Gameucate setup; Edgar: kids apps get kids ads only) or
+ *     'admob' (adult apps). Keys / unit IDs come from build env variables (never git); see README "Bottom banner".
  *
  * Rules built in (BIRCO Game Monetization and Growth Standard, 2026-11-15):
  *  - Promos and ads only on menu / game-over screens. Never while playing (setPlaying(true) blocks everything).
- *  - At most one full-screen promo per app session. No interstitial ads, no banners. Rewarded only, player taps.
+ *  - At most one full-screen promo per app session. No interstitial ads. Rewarded videos only when the player taps.
+ *  - At most one bottom banner, behind a build switch (OFF by default), on the game's listed menu / results screens only.
  *  - Only tiles live in the store for this platform; never this game's own tile; Play link on Android, App Store on iPhone.
  *  - Every link tagged utm_source=<game>, utm_campaign=crosspromo (+ Play install referrer, + App Store ct).
  *  - Kids games (kids:true): only kidsSafe tiles, no external links, ads come from ads.json (kids games: enabled:false).
@@ -21,6 +27,10 @@
  *   BircoGrowth.maybePromo('gameover')    // at most one pop-up per session, never for Full Game owners
  *   BircoGrowth.ads.canOffer()            // show a "watch a video" button?
  *   await BircoGrowth.ads.watch('double_cash')  // -> {rewarded:boolean, free:boolean}
+ *   init({..., kidoz: Kidoz plugin or null, banner:{network:'kidoz'|'admob', mode:'off'|'test'|'on',
+ *         android:'ca-app-pub-…/…', ios:'…' (admob only), screens:['menu','results'], forOwners:false}})
+ *   BircoGrowth.banner.screen('menu')     // call on EVERY screen change; screens not listed never get a banner
+ *   BircoGrowth.banner.overlay(true|false) // around any game sheet (purchase, settings, sign-in): banner hides
  */
 (function (root) {
   'use strict';
@@ -69,9 +79,30 @@
     return { appId: useTest ? test.appId : real.appId, rewarded: useTest ? test.rewarded : real.rewarded, isTest: useTest, cfg: g };
   }
 
+  // Bottom banner. Google's official test banner units (AdMob, build switch 'test').
+  var BANNER_TEST = { android: 'ca-app-pub-3940256099942544/6300978111', ios: 'ca-app-pub-3940256099942544/2934735716' };
+  var BANNER_H = 50; // 320x50 on both networks: a fixed size, so the reserved slot never changes height
+  // Which banner may this build run? null = none. Kidoz keys live in the native build (env -> BuildConfig), so here only
+  // the switch matters; the native plugin still answers enabled:false without keys.
+  function bannerUnit(cfg, platform) {
+    if (!cfg || (platform !== 'android' && platform !== 'ios')) return null;
+    if (cfg.network === 'kidoz') return cfg.mode === 'on' ? { network: 'kidoz', isTest: false } : null;
+    if (cfg.network !== 'admob') return null;
+    if (cfg.mode === 'test') return { network: 'admob', adId: BANNER_TEST[platform], isTest: true };
+    var id = cfg[platform];
+    if (cfg.mode === 'on' && typeof id === 'string' && /^ca-app-pub-\d+\/\d+$/.test(id)) return { network: 'admob', adId: id, isTest: false };
+    return null; // 'off', missing or malformed ID: no banner
+  }
+  // May the banner be on screen right now? Default deny: every condition must hold.
+  function bannerAllowed(s) {
+    return !!(s && s.unit && s.native && !s.playing && !s.overlays && s.canRequest !== false
+      && s.screen && s.screens && s.screens.indexOf(s.screen) >= 0 && (!s.owned || s.forOwners));
+  }
+
   // ---------- state ----------
   var O = null, promo = null, playing = false, promoShown = false, resultCount = 0, sheet = null;
   var ad = { ready: false, loading: false, unit: null, inited: false, canRequest: true, err: '' };
+  var bn = { unit: null, net: null, ready: false, screens: [], screen: null, overlays: 0, forOwners: false, created: false, visible: false, slot: false, q: null, err: '' };
 
   function platformOf() {
     if (O && O.platform && O.platform !== 'web') return O.platform;
@@ -101,9 +132,9 @@
     + '.bgw-c input{font-size:26px;text-align:center;background:#000;color:var(--gold,#ffc83d);border:3px solid #000;border-radius:12px;padding:8px;width:100%;box-sizing:border-box}.bgw-m{color:var(--bad,#ff5a4a);min-height:1em}';
   function css() { if (document.getElementById('bgw-css')) return; var s = document.createElement('style'); s.id = 'bgw-css'; s.textContent = CSS; document.head.appendChild(s); }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
-  function close() { if (sheet) { sheet.remove(); sheet = null; } }
+  function close() { if (sheet) { sheet.remove(); sheet = null; banner.overlay(false); } }
   function show(html, wire) {
-    close(); css(); sheet = document.createElement('div'); sheet.className = 'bgw'; sheet.setAttribute('role', 'dialog');
+    close(); css(); banner.overlay(true); sheet = document.createElement('div'); sheet.className = 'bgw'; sheet.setAttribute('role', 'dialog');
     sheet.innerHTML = '<div class="bgw-c">' + html + '</div>'; document.body.appendChild(sheet);
     var q = function (s) { return sheet.querySelector(s); };
     sheet.querySelectorAll('[data-x]').forEach(function (b) { b.onclick = close; });
@@ -142,10 +173,13 @@
   function adsInit() {
     var plat = O.platform;
     ad.unit = O.native && O.admob ? adUnit(O.ads, O.game, plat) : null;
-    if (!ad.unit) return;
-    var A = O.admob, c = ad.unit.cfg;
+    bn.unit = O.native ? bannerUnit(O.banner, plat) : null;
+    if (O.kids && bn.unit && bn.unit.network !== 'kidoz') bn.unit = null; // kids games: kids-only ad network or nothing
+    bannerNetInit();
+    if (!ad.unit && !(bn.unit && bn.unit.network === 'admob')) return;
+    var A = O.admob, c = (O.ads && O.ads.games && O.ads.games[O.game]) || {};
     var p = A.initialize({
-      initializeForTesting: !!ad.unit.isTest,
+      initializeForTesting: !!((ad.unit && ad.unit.isTest) || (bn.unit && bn.unit.isTest)),
       tagForChildDirectedTreatment: !!c.childDirected,
       tagForUnderAgeOfConsent: !!c.underAgeOfConsent,
       maxAdContentRating: c.maxAdContentRating || 'General',
@@ -161,7 +195,7 @@
       if (plat === 'ios' && c.requestTracking && !c.childDirected) {
         return A.trackingAuthorizationStatus().then(function (s) { if (s && s.status === 'notDetermined') return A.requestTrackingAuthorization(); }).catch(function () {});
       }
-    }).then(preload).catch(function (e) { ad.err = String(e && (e.message || e)); });
+    }).then(function () { if (bn.unit && bn.unit.network === 'admob') { bn.ready = ad.canRequest; bannerApply(); } return ad.unit ? preload() : null; }).catch(function (e) { ad.err = String(e && (e.message || e)); });
     return p;
   }
   function preload() {
@@ -191,8 +225,76 @@
     },
   };
 
+  // ---------- bottom banner ----------
+  // One adapter per network: show = first load, resume = show again, hide = take it off screen and stop it loading.
+  function bannerNet(unit) {
+    if (!unit) return null;
+    if (unit.network === 'admob') {
+      var A = O.admob; if (!A || !A.showBanner) return null;
+      return {
+        show: function () { return A.showBanner({ adId: unit.adId, adSize: 'BANNER', position: 'BOTTOM_CENTER', margin: 0, isTesting: unit.isTest, npa: true }); },
+        resume: function () { return A.resumeBanner(); }, // AdMob: hidden = paused, no requests; resume shows the same ad
+        hide: function () { return A.hideBanner(); },
+      };
+    }
+    if (unit.network === 'kidoz') {
+      var K = O.kidoz; if (!K || !K.showBanner) return null;
+      return {
+        init: function () { return K.init().then(function (r) { return !!(r && r.enabled); }); },
+        show: function () { return K.showBanner(); },
+        resume: function () { return K.showBanner(); }, // Kidoz: hide closes the banner (stops it), show loads one again
+        hide: function () { return K.hideBanner(); },
+      };
+    }
+    return null;
+  }
+  function bannerNetInit() {
+    bn.net = bannerNet(bn.unit);
+    if (!bn.net) { bn.unit = null; return; }
+    if (bn.net.init) bn.net.init().then(function (on) { bn.ready = !!on; if (!on) bn.unit = null; bannerApply(); })
+      .catch(function (e) { bn.err = String(e && (e.message || e)); bn.unit = null; bannerApply(); });
+  }
+  function bannerState() {
+    return { unit: bn.unit, native: !!(O && O.native), playing: playing, overlays: bn.overlays,
+      canRequest: ad.canRequest, screen: bn.screen, screens: bn.screens, owned: owned(), forOwners: bn.forOwners };
+  }
+  var SLOT_CSS = '#birco-ad-slot{position:fixed;left:0;right:0;bottom:0;z-index:30;display:none;height:calc(' + BANNER_H + 'px + env(safe-area-inset-bottom,0px));background:#000;pointer-events:none}'
+    + 'body.birco-ad-on #birco-ad-slot{display:block}body.birco-ad-on{padding-bottom:calc(' + BANNER_H + 'px + 8px + env(safe-area-inset-bottom,0px))!important}';
+  function slot(on) {
+    if (bn.slot === on || typeof document === 'undefined' || !document.body) { bn.slot = on; return; }
+    bn.slot = on;
+    if (!document.getElementById('birco-ad-slot')) {
+      var st = document.createElement('style'); st.id = 'birco-ad-css'; st.textContent = SLOT_CSS; document.head.appendChild(st);
+      var d = document.createElement('div'); d.id = 'birco-ad-slot'; d.setAttribute('aria-hidden', 'true'); document.body.appendChild(d);
+    }
+    document.body.classList.toggle('birco-ad-on', on);
+  }
+  // native calls run one at a time, in order (a hide never overtakes the show it follows)
+  function bq(fn) { bn.q = (bn.q || Promise.resolve()).then(fn).catch(function (e) { bn.err = String(e && (e.message || e)); }); return bn.q; }
+  function bannerApply() {
+    if (!O) return false;
+    var want = bannerAllowed(bannerState());
+    slot(want); // the slot is reserved the moment the screen allows a banner, so nothing moves when the ad arrives
+    var N = bn.net;
+    if (!N || !bn.ready) {
+      if (!want && bn.visible && N) { bn.visible = false; bq(N.hide); }
+      return want;
+    }
+    if (want && !bn.created) { bn.created = true; bn.visible = true; bq(N.show); }
+    else if (want && !bn.visible) { bn.visible = true; bq(N.resume); }
+    else if (!want && bn.visible) { bn.visible = false; bq(N.hide); }
+    return want;
+  }
+  var banner = {
+    screen: function (id) { bn.screen = id == null ? null : String(id); return bannerApply(); },
+    overlay: function (on) { bn.overlays = Math.max(0, bn.overlays + (on ? 1 : -1)); return bannerApply(); },
+    refresh: function () { return bannerApply(); }, // e.g. after a purchase changes owned()
+    allowed: function () { return !!O && bannerAllowed(bannerState()); },
+    status: function () { return { unit: bn.unit, ready: bn.ready, screen: bn.screen, overlays: bn.overlays, created: bn.created, visible: bn.visible, slot: bn.slot, err: bn.err }; },
+  };
+
   var BG = {
-    version: 1,
+    version: 2,
     init: function (opts) {
       O = Object.assign({ platform: 'web', native: false, kids: false, parentalGate: true, label: {} }, opts || {});
       if (O.platform !== 'android' && O.platform !== 'ios') O.platform = 'web';
@@ -201,10 +303,13 @@
         // kids games never run ads, whatever the config says
         O.ads = JSON.parse(JSON.stringify(O.ads)); O.ads.games[O.game].enabled = false;
       }
+      var b = O.banner || {};
+      bn.screens = (b.screens || []).map(String); bn.forOwners = !!b.forOwners;
       adsInit();
+      bannerApply();
       return BG;
     },
-    setPlaying: function (b) { playing = !!b; if (playing) close(); },
+    setPlaying: function (b) { playing = !!b; if (playing) close(); bannerApply(); },
     tiles: function () { return tiles(promo, O.game, platformOf(), O.kids); },
     hasTiles: function () { return BG.tiles().length > 0; },
     openMore: function () {
@@ -231,7 +336,8 @@
     },
     close: close,
     ads: ads,
-    _t: { tiles: tiles, tag: tag, itemLink: itemLink, adUnit: adUnit, state: function () { return { playing: playing, promoShown: promoShown, resultCount: resultCount }; } },
+    banner: banner,
+    _t: { tiles: tiles, tag: tag, itemLink: itemLink, adUnit: adUnit, bannerUnit: bannerUnit, bannerAllowed: bannerAllowed, BANNER_TEST: BANNER_TEST, state: function () { return { playing: playing, promoShown: promoShown, resultCount: resultCount }; } },
   };
   root.BircoGrowth = BG;
   if (typeof module !== 'undefined' && module.exports) module.exports = BG;
