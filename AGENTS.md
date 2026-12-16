@@ -24,3 +24,14 @@ Installable web game by BIRCO, Inc. (static site, GitHub Pages) plus Capacitor p
 - Smash Yard's online server deploys from the `smash-yard` repo (Railway), not from here.
 - No `railway.json`, Dockerfile or Procfile. Env var names: none (secrets only in GitHub Actions: ASC_KEY_ID, ASC_ISSUER_ID, ASC_KEY_P8, APPLE_TEAM_ID).
 - AI agents: after pushing, check deploy status via the host's CLI/API or GitHub commit checks; never invent deployment settings not listed here.
+
+## HashMemory
+HASHMEMORY LIVE. You have the HashMemory IQ connector (tools: recall, remember, stats).
+On EVERY task:
+1. Call recall first with key phrases only (nouns, verbs, file names, function names, project name).
+2. Work from the slice it returns + the last 2 exchanges + my new message. Open a file only if the slice names it. If recall finds nothing, read only that project's AGENTS.md and STATUS.md. Never scan whole repos or re-read old history.
+3. Do the work.
+4. Call remember once per finished task or decision: one fact, exact file names, function names and numbers, kind = decision/fix/rule/issue/handoff/result, project = the project name. Write "failed", "rejected" or "never" instead of "did not".
+5. Cite episode ids (like #12) when you rely on memory.
+Never store secrets, keys, tokens, passwords, raw tool output or whole files.
+If the connector is down, retry once, then work from AGENTS.md and STATUS.md and say "GATEWAY DOWN".
