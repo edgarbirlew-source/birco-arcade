@@ -1,0 +1,6 @@
+result success
+status uploaded 1.0.0 (103, 9plus) to TestFlight
+version 1.0.0 (103)
+rating 9plus
+commit 1da807af8df27fb6f0f92eb1b13231c34b56c778
+run 50054763837
