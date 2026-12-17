@@ -1,0 +1,24 @@
+{
+  "appId": "com.birco.gameucate",
+  "appName": "Gameucate IQ",
+  "webDir": "www",
+  "android": {
+    "backgroundColor": "#172340"
+  },
+  "ios": {
+    "contentInset": "never",
+    "backgroundColor": "#172340",
+    "limitsNavigationsToAppBoundDomains": false
+  },
+  "plugins": {
+    "SplashScreen": {
+      "launchShowDuration": 1200,
+      "backgroundColor": "#172340",
+      "showSpinner": false
+    },
+    "StatusBar": {
+      "overlaysWebView": false,
+      "style": "DARK"
+    }
+  }
+}

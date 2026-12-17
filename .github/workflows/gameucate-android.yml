@@ -1,0 +1,80 @@
+name: Gameucate Android
+
+# Builds the Gameucate IQ Android bundle (.aab) from gameucate/app (the game repo's mobile/ Capacitor shell, copied here
+# because this repo holds the BIRCO store secrets; the game files are downloaded from the live site, see fetch-game.mjs).
+# Signed with the BIRCO upload key (repo secrets ANDROID_KEYSTORE_*/ANDROID_KEY_*), pushed with a test APK to the
+# gq-android-builds branch. Upload to Play: birco-project-tracker store-play-release.yml with bundle_url.
+on:
+  workflow_dispatch:
+    inputs:
+      rating:
+        description: Rating profile (9plus leaves out Health & PE and NCLEX; full = every subject)
+        required: true
+        default: 9plus
+
+permissions:
+  contents: write
+
+concurrency:
+  group: gq-android
+  cancel-in-progress: false
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      RATING_PROFILE: ${{ inputs.rating }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '21' }
+      - uses: actions/setup-node@v4
+        with: { node-version: '22' }
+      - name: Get the game from the live site and make the Android project
+        working-directory: gameucate/app
+        run: |
+          npm ci --no-audit --no-fund
+          node fetch-game.mjs
+          node scripts/ads.mjs android
+          npm run bundle
+          npx cap sync android
+      - name: Set version
+        working-directory: gameucate/app/android
+        run: |
+          NAME=$(node -p "require('../package.json').version")
+          CODE=$((100 + ${{ github.run_number }}))
+          sed -i "s/versionCode 1$/versionCode $CODE/; s/versionName \"1.0\"/versionName \"$NAME\"/" app/build.gradle
+          grep -n "versionCode\|versionName" app/build.gradle
+          grep -q "com.android.vending.BILLING" app/src/main/AndroidManifest.xml ../node_modules/@capgo/native-purchases/android/src/main/AndroidManifest.xml && echo "billing permission present" || echo "WARNING: billing permission not found"
+          echo "VERSION_LABEL=$NAME-$CODE-$RATING_PROFILE" >> "$GITHUB_ENV"
+      - name: Build
+        working-directory: gameucate/app/android
+        run: ./gradlew --no-daemon bundleRelease assembleDebug
+      - name: Sign the bundle with the BIRCO upload key
+        env:
+          KS_B64: ${{ secrets.ANDROID_KEYSTORE_B64 }}
+          KS_PASS: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASS: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          [ -n "$KS_B64" ] || { echo "no upload key secrets on this repo"; exit 1; }
+          printf '%s' "$KS_B64" | base64 -d > "$RUNNER_TEMP/upload.p12"
+          AAB=gameucate/app/android/app/build/outputs/bundle/release/app-release.aab
+          jarsigner -keystore "$RUNNER_TEMP/upload.p12" -storetype PKCS12 -storepass:env KS_PASS -keypass:env KEY_PASS \
+            -sigalg SHA256withRSA -digestalg SHA-256 -signedjar "$RUNNER_TEMP/gameucate.aab" "$AAB" "$KEY_ALIAS" > /dev/null
+          jarsigner -verify "$RUNNER_TEMP/gameucate.aab" | tail -1
+          rm -f "$RUNNER_TEMP/upload.p12"
+      - name: Publish build files to the gq-android-builds branch
+        run: |
+          OUT=$RUNNER_TEMP/out; mkdir -p "$OUT"
+          cp "$RUNNER_TEMP/gameucate.aab" "$OUT/gameucate.aab"
+          cp gameucate/app/android/app/build/outputs/apk/debug/app-debug.apk "$OUT/gameucate-test.apk"
+          printf 'version %s\ncommit %s\ngame commit %s\nrun %s\n' "$VERSION_LABEL" "$GITHUB_SHA" "$(node -p "require('./gameucate/app/files.json').commit")" "$GITHUB_RUN_ID" > "$OUT/BUILD.txt"
+          cd "$OUT" && git init -q -b gq-android-builds && git add . \
+            && git -c user.name=gq-ci -c user.email=gq-ci@users.noreply.github.com commit -qm "Gameucate Android $VERSION_LABEL" \
+            && git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${GITHUB_REPOSITORY}.git" gq-android-builds

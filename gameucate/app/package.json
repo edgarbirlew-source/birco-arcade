@@ -1,0 +1,22 @@
+{
+  "name": "gameucate-iq-mobile",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Gameucate IQ iPhone/iPad + Android app (Capacitor). The game is bundled from ../public and plays offline as a guest.",
+  "scripts": {
+    "bundle": "node scripts/bundle.mjs",
+    "sync": "node scripts/bundle.mjs && cap sync"
+  },
+  "dependencies": {
+    "@capacitor/android": "^8.6.3",
+    "@capacitor/app": "^8.1.2",
+    "@capacitor/core": "^8.6.3",
+    "@capacitor/ios": "^8.6.3",
+    "@capacitor/splash-screen": "^8.0.2",
+    "@capacitor/status-bar": "^8.0.4",
+    "@capgo/native-purchases": "8.11.2"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^8.6.3"
+  }
+}
