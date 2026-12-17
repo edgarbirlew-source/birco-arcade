@@ -226,6 +226,15 @@ if (mode === 'subs') {
       return 'build ' + builds[0].attributes.version;
     });
   }
+} else if (mode === 'build') {
+  // Attach only the newest processed build; leaves territories and listing as they are (setup resets territories).
+  await step('attach newest build', async () => {
+    const builds = (await api('GET', `/v1/builds?filter[app]=${app.id}&filter[processingState]=VALID&sort=-uploadedDate&limit=5`)).data;
+    if (!builds.length) throw new Error('no processed build yet');
+    try { await patch('builds', builds[0].id, { usesNonExemptEncryption: false }); } catch (e) { console.log('  encryption flag:', e.message.slice(0, 160)); }
+    await patch('appStoreVersions', ver.id, undefined, { build: rel('builds', builds[0].id) });
+    return 'build ' + builds[0].attributes.version;
+  });
 } else if (mode === 'status') {
   const builds = (await api('GET', `/v1/builds?filter[app]=${app.id}&sort=-uploadedDate&limit=5`)).data;
   for (const b of builds) console.log('build', b.attributes.version, b.attributes.processingState, b.attributes.uploadedDate);

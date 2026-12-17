@@ -3,13 +3,13 @@ name: Gameucate App Store
 # Sets up and submits Gameucate IQ in App Store Connect through the API (gameucate/app/store/ios/setup.mjs).
 # mode subs: Gameucate Plus monthly/yearly (names, territories, prices, 7-day trial, review screenshot)
 # mode setup: listing text, categories, screenshots, privacy URL, age rating, review details, price, territories, build
-# mode status: builds and subscription states. mode submit: subscriptions + version to App Review.
+# mode build: attach the newest processed build only (keeps territories). mode status: builds and subscription states. mode submit: subscriptions + version to App Review.
 # Screenshots come from the newest gameucate-shots-* release (or the shots_tag input).
 on:
   workflow_dispatch:
     inputs:
       mode:
-        description: subs, setup, status or submit
+        description: subs, setup, build, status or submit
         required: true
         default: status
       rating:
