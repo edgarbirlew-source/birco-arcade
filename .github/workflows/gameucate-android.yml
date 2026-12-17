@@ -2,8 +2,8 @@ name: Gameucate Android
 
 # Builds the Gameucate IQ Android bundle (.aab) from gameucate/app (the game repo's mobile/ Capacitor shell, copied here
 # because this repo holds the BIRCO store secrets; the game files are downloaded from the live site, see fetch-game.mjs).
-# Signed with the BIRCO upload key (repo secrets ANDROID_KEYSTORE_*/ANDROID_KEY_*), pushed with a test APK to the
-# gq-android-builds branch. Upload to Play: birco-project-tracker store-play-release.yml with bundle_url.
+# Signed with the BIRCO upload key (repo secrets ANDROID_KEYSTORE_*/ANDROID_KEY_*), published with a test APK as a GitHub
+# release (gameucate-android-<version>; the files are over git's 100 MB limit). Upload to Play: birco-project-tracker store-play-release.yml with bundle_url.
 on:
   workflow_dispatch:
     inputs:
@@ -69,12 +69,17 @@ jobs:
             -sigalg SHA256withRSA -digestalg SHA-256 -signedjar "$RUNNER_TEMP/gameucate.aab" "$AAB" "$KEY_ALIAS" > /dev/null
           jarsigner -verify "$RUNNER_TEMP/gameucate.aab" | tail -1
           rm -f "$RUNNER_TEMP/upload.p12"
-      - name: Publish build files to the gq-android-builds branch
+      - name: Publish the build as a GitHub release (files are over git's 100 MB limit)
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           OUT=$RUNNER_TEMP/out; mkdir -p "$OUT"
           cp "$RUNNER_TEMP/gameucate.aab" "$OUT/gameucate.aab"
           cp gameucate/app/android/app/build/outputs/apk/debug/app-debug.apk "$OUT/gameucate-test.apk"
-          printf 'version %s\ncommit %s\ngame commit %s\nrun %s\n' "$VERSION_LABEL" "$GITHUB_SHA" "$(node -p "require('./gameucate/app/files.json').commit")" "$GITHUB_RUN_ID" > "$OUT/BUILD.txt"
-          cd "$OUT" && git init -q -b gq-android-builds && git add . \
-            && git -c user.name=gq-ci -c user.email=gq-ci@users.noreply.github.com commit -qm "Gameucate Android $VERSION_LABEL" \
-            && git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${GITHUB_REPOSITORY}.git" gq-android-builds
+          TAG="gameucate-android-$VERSION_LABEL"
+          URL="https://github.com/${GITHUB_REPOSITORY}/releases/download/$TAG/gameucate.aab"
+          printf 'version %s\nrating %s\ncommit %s\ngame commit %s\nrun %s\naab %s\n' "$VERSION_LABEL" "$RATING_PROFILE" "$GITHUB_SHA" "$(node -p "require('./gameucate/app/files.json').commit")" "$GITHUB_RUN_ID" "$URL" > "$OUT/BUILD.txt"
+          gh release create "$TAG" "$OUT/gameucate.aab" "$OUT/gameucate-test.apk" "$OUT/BUILD.txt" \
+            --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --prerelease --title "Gameucate IQ Android $VERSION_LABEL" --notes-file "$OUT/BUILD.txt"
+          echo "### Gameucate Android $VERSION_LABEL" >> "$GITHUB_STEP_SUMMARY"
+          echo "bundle_url: $URL" >> "$GITHUB_STEP_SUMMARY"
