@@ -1,0 +1,56 @@
+name: Gameucate screenshots
+
+# Takes the Gameucate IQ store screenshots (iPhone 6.9", iPad 13", Play phone and tablets, the subscription paywall and the
+# Play feature graphic) from the same bundled game the store apps carry (gameucate/app/store/shots.mjs), and publishes them
+# as a GitHub release gameucate-shots-<run>-<rating> (shots.zip). gameucate-appstore.yml uploads them to App Store Connect.
+on:
+  workflow_dispatch:
+    inputs:
+      rating:
+        description: Rating profile (9plus leaves out Health & PE and NCLEX; full = every subject)
+        required: true
+        default: 9plus
+
+permissions:
+  contents: write
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  shots:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      RATING_PROFILE: ${{ inputs.rating }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '22' }
+      - name: Get the game and bundle it as the store apps do
+        working-directory: gameucate/app
+        run: |
+          npm ci --no-audit --no-fund
+          node fetch-game.mjs
+          node scripts/ads.mjs ios
+          npm run bundle
+          npm i --no-save --no-audit --no-fund playwright@1.49.1
+          npx playwright install --with-deps chromium
+      - name: Take the screenshots
+        working-directory: gameucate/app
+        run: |
+          (cd www && nohup python3 -m http.server 8080 --bind 127.0.0.1 > /dev/null 2>&1 &)
+          sleep 2
+          node store/shots.mjs
+          find out -name '*.png' | sort
+      - name: Publish as a release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          (cd gameucate/app/out && zip -qr "$RUNNER_TEMP/shots.zip" .)
+          TAG="gameucate-shots-${{ github.run_number }}-$RATING_PROFILE"
+          gh release create "$TAG" "$RUNNER_TEMP/shots.zip" gameucate/app/out/review/paywall.png gameucate/app/out/iphone/*.png \
+            --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --prerelease \
+            --title "Gameucate IQ screenshots ${{ github.run_number }} ($RATING_PROFILE)" --notes "Store screenshots from run ${{ github.run_id }}."
+          echo "release: $TAG" >> "$GITHUB_STEP_SUMMARY"
