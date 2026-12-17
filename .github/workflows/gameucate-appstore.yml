@@ -1,0 +1,59 @@
+name: Gameucate App Store
+
+# Sets up and submits Gameucate IQ in App Store Connect through the API (gameucate/app/store/ios/setup.mjs).
+# mode subs: Gameucate Plus monthly/yearly (names, territories, prices, 7-day trial, review screenshot)
+# mode setup: listing text, categories, screenshots, privacy URL, age rating, review details, price, territories, build
+# mode status: builds and subscription states. mode submit: subscriptions + version to App Review.
+# Screenshots come from the newest gameucate-shots-* release (or the shots_tag input).
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: subs, setup, status or submit
+        required: true
+        default: status
+      rating:
+        description: Rating profile (9plus or full), must match the build
+        required: true
+        default: 9plus
+      shots_tag:
+        description: Screenshot release tag (empty = newest gameucate-shots-*)
+        required: false
+        default: ''
+
+permissions:
+  contents: read
+
+concurrency:
+  group: gq-appstore
+  cancel-in-progress: false
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  asc:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+      ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+      ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+      RATING_PROFILE: ${{ inputs.rating }}
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '22' }
+      - name: Get the screenshots
+        if: inputs.mode == 'subs' || inputs.mode == 'setup'
+        run: |
+          TAG="${{ inputs.shots_tag }}"
+          [ -n "$TAG" ] || TAG=$(gh release list --repo "$GITHUB_REPOSITORY" --limit 50 --json tagName --jq '[.[].tagName | select(startswith("gameucate-shots-"))][0]')
+          echo "screenshots: $TAG"
+          mkdir -p "$RUNNER_TEMP/shots"
+          if [ -n "$TAG" ]; then gh release download "$TAG" --repo "$GITHUB_REPOSITORY" -p shots.zip -D "$RUNNER_TEMP" && unzip -q "$RUNNER_TEMP/shots.zip" -d "$RUNNER_TEMP/shots"; fi
+          find "$RUNNER_TEMP/shots" -name '*.png' | sort
+      - name: App Store Connect (${{ inputs.mode }})
+        run: node gameucate/app/store/ios/setup.mjs "${{ inputs.mode }}" "$RUNNER_TEMP/shots"
