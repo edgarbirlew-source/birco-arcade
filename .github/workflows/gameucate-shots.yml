@@ -50,7 +50,8 @@ jobs:
         run: |
           (cd gameucate/app/out && zip -qr "$RUNNER_TEMP/shots.zip" .)
           TAG="gameucate-shots-${{ github.run_number }}-$RATING_PROFILE"
-          gh release create "$TAG" "$RUNNER_TEMP/shots.zip" gameucate/app/out/review/paywall.png gameucate/app/out/iphone/*.png \
+          FILES=("$RUNNER_TEMP/shots.zip"); for f in gameucate/app/out/review/paywall.png gameucate/app/out/play/feature.png gameucate/app/out/iphone/*.png; do [ -f "$f" ] && FILES+=("$f"); done
+          gh release create "$TAG" "${FILES[@]}" \
             --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --prerelease \
             --title "Gameucate IQ screenshots ${{ github.run_number }} ($RATING_PROFILE)" --notes "Store screenshots from run ${{ github.run_id }}."
           echo "release: $TAG" >> "$GITHUB_STEP_SUMMARY"
