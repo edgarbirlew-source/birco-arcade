@@ -1,0 +1,109 @@
+name: Gameucate iPhone
+
+# Builds the Gameucate IQ iPhone/iPad app from gameucate/app on GitHub's Mac (Xcode 26).
+# With the App Store Connect key secrets (ASC_KEY_ID, ASC_ISSUER_ID, ASC_KEY_P8, APPLE_TEAM_ID) it registers the bundle ID,
+# and once the App Store Connect app record exists it signs the build and uploads it to TestFlight.
+# Otherwise it only checks that the app compiles. Each run writes its result to the gq-ios-status branch (STATUS.txt).
+on:
+  workflow_dispatch:
+    inputs:
+      rating:
+        description: Rating profile (9plus leaves out Health & PE and NCLEX; full = every subject)
+        required: true
+        default: 9plus
+
+permissions:
+  contents: write
+
+concurrency:
+  group: gq-ios
+  cancel-in-progress: false
+
+defaults:
+  run:
+    shell: bash
+
+env:
+  BUNDLE_ID: com.birco.gameucate
+  RATING_PROFILE: ${{ inputs.rating }}
+
+jobs:
+  build:
+    runs-on: macos-26
+    timeout-minutes: 60
+    env:
+      ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+      ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+      ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+      APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '22' }
+      - name: Get the game from the live site and make the iPhone project
+        working-directory: gameucate/app
+        run: |
+          npm ci --no-audit --no-fund
+          node fetch-game.mjs
+          node scripts/ads.mjs ios
+          npm run bundle
+          npx cap sync ios
+      - name: Set version
+        working-directory: gameucate/app/ios/App
+        run: |
+          NAME=$(node -p "require('../../package.json').version")
+          CODE=$((100 + ${{ github.run_number }}))
+          /usr/libexec/PlistBuddy -c "Print :ITSAppUsesNonExemptEncryption" App/Info.plist
+          echo "MARKETING_VERSION=$NAME" >> "$GITHUB_ENV"
+          echo "BUILD_NUMBER=$CODE" >> "$GITHUB_ENV"
+          echo "STATUS=compiled-only" >> "$GITHUB_ENV"
+      - name: Register the bundle ID and look for the app record
+        id: asc
+        if: env.ASC_KEY_ID != ''
+        working-directory: gameucate/app
+        run: node scripts/asc.mjs ensure "$BUNDLE_ID" "Gameucate IQ"
+      - name: Waiting for the app record
+        if: env.ASC_KEY_ID != '' && steps.asc.outputs.app == 'none'
+        run: echo "STATUS=bundle ID $BUNDLE_ID registered; the App Store Connect app record does not exist yet" >> "$GITHUB_ENV"
+      - name: Check it compiles (simulator, unsigned)
+        if: env.ASC_KEY_ID == '' || steps.asc.outputs.app == 'none'
+        working-directory: gameucate/app/ios/App
+        run: |
+          xcodebuild -project App.xcodeproj -scheme App -configuration Release -sdk iphonesimulator \
+            -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO build | tail -20
+      - name: Sign and upload to TestFlight
+        if: env.ASC_KEY_ID != '' && steps.asc.outputs.app != 'none'
+        working-directory: gameucate/app/ios/App
+        run: |
+          mkdir -p ~/private_keys
+          KEY=~/private_keys/AuthKey_$ASC_KEY_ID.p8
+          printf '%s' "$ASC_KEY_P8" > "$KEY"
+          AUTH=(-allowProvisioningUpdates -authenticationKeyPath "$KEY" -authenticationKeyID "$ASC_KEY_ID" -authenticationKeyIssuerID "$ASC_ISSUER_ID")
+          xcodebuild -project App.xcodeproj -scheme App -configuration Release -destination 'generic/platform=iOS' \
+            -archivePath "$RUNNER_TEMP/App.xcarchive" "${AUTH[@]}" \
+            DEVELOPMENT_TEAM="$APPLE_TEAM_ID" CODE_SIGN_STYLE=Automatic \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
+            MARKETING_VERSION="$MARKETING_VERSION" CURRENT_PROJECT_VERSION="$BUILD_NUMBER" archive | tail -20
+          cat > "$RUNNER_TEMP/export.plist" <<PLIST
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0"><dict>
+            <key>method</key><string>app-store-connect</string>
+            <key>destination</key><string>upload</string>
+            <key>teamID</key><string>$APPLE_TEAM_ID</string>
+            <key>signingStyle</key><string>automatic</string>
+          </dict></plist>
+          PLIST
+          xcodebuild -exportArchive -archivePath "$RUNNER_TEMP/App.xcarchive" -exportOptionsPlist "$RUNNER_TEMP/export.plist" \
+            -exportPath "$RUNNER_TEMP/export" "${AUTH[@]}"
+          rm -f "$KEY"
+          echo "STATUS=uploaded $MARKETING_VERSION ($BUILD_NUMBER, $RATING_PROFILE) to TestFlight" >> "$GITHUB_ENV"
+      - name: Write the result to the gq-ios-status branch
+        if: always()
+        run: |
+          OUT=$RUNNER_TEMP/status; mkdir -p "$OUT"
+          printf 'result %s\nstatus %s\nversion %s (%s)\nrating %s\ncommit %s\nrun %s\n' "${{ job.status }}" "${STATUS:-failed before the version step}" \
+            "${MARKETING_VERSION:-?}" "${BUILD_NUMBER:-?}" "$RATING_PROFILE" "$GITHUB_SHA" "$GITHUB_RUN_ID" > "$OUT/STATUS.txt"
+          cd "$OUT" && git init -q -b gq-ios-status && git add . \
+            && git -c user.name=gq-ci -c user.email=gq-ci@users.noreply.github.com commit -qm "Gameucate iPhone: ${{ job.status }}" \
+            && git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${GITHUB_REPOSITORY}.git" gq-ios-status
