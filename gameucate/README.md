@@ -6,6 +6,6 @@ because this repo holds the BIRCO store secrets (Apple key, Play key, Android up
 
 - `app/fetch-game.mjs` downloads the game's `public/` files from gameucate.app into `public/` and checks each one
   against the git blob sha in `app/files.json`; then the shell's own `scripts/bundle.mjs` makes `www/`.
-- Workflows: `gameucate-android.yml` (signed .aab to the `gq-android-builds` branch), `gameucate-ios.yml`
+- Workflows: `gameucate-android.yml` (signed .aab as a GitHub release `gameucate-android-<version>`), `gameucate-ios.yml`
   (TestFlight; result on the `gq-ios-status` branch). Input `rating`: `9plus` (no Health & PE / NCLEX) or `full`.
 - New game version: regenerate `app/files.json` from the game repo's `public/` at the deployed commit.
