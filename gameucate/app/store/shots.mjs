@@ -49,7 +49,7 @@ async function pickSubject(p, ids) {
 async function newPlayer(p) {
   await p.goto(URL); await p.evaluate(() => localStorage.removeItem('gameucate.v1')); await p.reload(); await wait(p, 1500);
   await p.fill('#pname', 'Maya');
-  const pick = p.locator('#newp button:not([type="submit"])'); if (await pick.count()) await pick.nth(Math.min(2, (await pick.count()) - 1)).click();
+  const pick = p.locator('#newp label.cp'); const n = await pick.count(); if (n) await pick.nth(Math.min(2, n - 1)).click();
   await wait(p, 400);
 }
 for (const name of only) {
