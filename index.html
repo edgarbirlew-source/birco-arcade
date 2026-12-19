@@ -48,6 +48,10 @@ img{max-width:100%}
 /* Installed app runs edge to edge: keep the HUD below the status bar / camera cutout */
 body .app{padding-top:calc(8px + env(safe-area-inset-top,0px))}
 @media (min-width:700px){body .app{padding-bottom:calc(8px + env(safe-area-inset-bottom,0px))}}
+/* Bottom banner slot (ad builds only; birco/banner.js sets body.birco-ad-slot). Always reserved, in play too,
+   so nothing moves when the ad comes and goes and no control or button ever sits under it. */
+body.birco-ad-slot .app{padding-bottom:max(calc(8px + clamp(28px, 11vh, 110px)), calc(var(--birco-ad-h,50px) + 8px + env(safe-area-inset-bottom,0px)))}
+@media (min-width:700px){body.birco-ad-slot .app{padding-bottom:calc(var(--birco-ad-h,50px) + 8px + env(safe-area-inset-bottom,0px))}}
 </style>
 </head>
 <body>
@@ -286,6 +290,7 @@ body.arena .btns{--bs:62px}
 </div>
 
 <script src="birco/promo.js"></script>
+<script src="birco/banner.js"></script>
 <script>
 const $=id=>document.getElementById(id);
 const cv=$('cv'),ctx=cv.getContext('2d');
@@ -1293,6 +1298,19 @@ $('fullBtn').onclick=()=>FG.offer();
 $('privBtn').onclick=()=>{try{BircoStore.ads.privacyOptions();}catch(e){}};
 $('moreBtn').onclick=()=>{if(window.BircoPromo)BircoPromo.open();};
 if(window.BircoPromo){BircoPromo.init({game:'arcade-drive',accent:'#ffb02e',font:"'Chakra Petch', system-ui, sans-serif"});BircoPromo.setSuppressed(()=>FG.full());}
+
+/* ---------- bottom banner ad (BIRCO ad standard, Edgar 2026-12-11; birco/banner.js) ----------
+   OFF unless the build switches it on. Kid-safe settings only. Shown ONLY on the main menu and on results screens.
+   Hidden during every round (street run, VS Arena, Online VS), on the Online VS room screen and whenever Online VS
+   is the chosen mode, on the Full Game / grown-up check / purchase sheets (payment), the privacy choices form and
+   the More from BIRCO screen. Full Game owners were promised "no ads, ever", so they see none. */
+function adAllowed(){
+  if($('ov').hidden||$('mainCard').hidden||!$('netCard').hidden)return false; // playing, or the Online VS room
+  if(SAVE.mode==='online'||(S&&S.online)||NET.inGame)return false;            // anything Online VS
+  if(document.querySelector('.sheet,.bp-ov'))return false;                     // payment / grown-up check / promo screens
+  return true;
+}
+if(window.BircoBanner)BircoBanner.init({allowed:adAllowed,suppressed:()=>FG.full()});
 
 /* ---------- overlay: camera, motor pool, garage ---------- */
 let boardTab=null;
