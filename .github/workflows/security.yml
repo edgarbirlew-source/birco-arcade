@@ -1,0 +1,34 @@
+# BIRCO Cybersecurity Protocol s3.2 gates: secrets, dependencies, SBOM
+name: security
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  gates:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install pinned scanners
+        run: |
+          cd "$RUNNER_TEMP"
+          curl -sSfLo gitleaks.tgz https://github.com/gitleaks/gitleaks/releases/download/v8.30.1/gitleaks_8.30.1_linux_x64.tar.gz
+          curl -sSfLo osv-scanner https://github.com/google/osv-scanner/releases/download/v2.8.1/osv-scanner_linux_amd64
+          curl -sSfLo syft.tgz https://github.com/anchore/syft/releases/download/v1.58.0/syft_1.58.0_linux_amd64.tar.gz
+          printf '%s  %s\n' 551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb gitleaks.tgz 57f5f728d1d2e5fe74c38e9e900d3ce707316b206360cfc3a798eb997d183b1f osv-scanner 8bf6b1b9f1cd0b9eaca595f8f4b45f5d2815850a5b0f78d31fac0023772d24e8 syft.tgz | sha256sum -c
+          tar xzf gitleaks.tgz gitleaks
+          tar xzf syft.tgz syft
+          chmod +x osv-scanner
+      - name: Secret scan
+        run: '"$RUNNER_TEMP/gitleaks" dir . --redact --no-banner --verbose --no-color'
+      - name: Dependency scan
+        if: always()
+        run: '"$RUNNER_TEMP/osv-scanner" scan source -r . --allow-no-lockfiles'
+      - name: SBOM
+        if: always()
+        run: '"$RUNNER_TEMP/syft" dir:. -o cyclonedx-json="$RUNNER_TEMP/sbom.json" && head -c 300 "$RUNNER_TEMP/sbom.json"'
