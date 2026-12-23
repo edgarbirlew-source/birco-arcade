@@ -4,6 +4,8 @@
 // node store/ios/setup.mjs setup  <shots dir>  : listing text, categories, screenshots (iPhone 6.9", iPad 13"), privacy URL,
 //                                                content rights, age rating (RATING_PROFILE 9plus or full), review details,
 //                                                free app price, all territories, attach the newest valid build.
+// node store/ios/setup.mjs text                : only the listing text, review notes and subscription review notes
+//                                                (leaves age rating, screenshots, price, territories and build as they are).
 // node store/ios/setup.mjs status              : what is still missing.
 // node store/ios/setup.mjs submit              : both subscriptions with the version, then the version to App Review.
 import { createSign, createPrivateKey, createHash } from 'node:crypto';
@@ -35,7 +37,8 @@ async function all(path) { const out = []; let next = path; while (next) { const
 const rel = (type, id) => ({ data: { type, id } });
 const patch = (type, id, attributes, relationships) => api('PATCH', `/v1/${type}/${id}`, { data: { type, id, ...(attributes ? { attributes } : {}), ...(relationships ? { relationships } : {}) } });
 let bad = 0;
-async function step(name, fn) { try { const r = await fn(); console.log('OK  ', name, r ?? ''); } catch (e) { bad++; console.log('FAIL', name, e.message.slice(0, 600)); } }
+const TEXT_STEPS = ['subtitle + privacy policy URL', 'version text: description, keywords, URLs, copyright', 'review details', 'subscription review notes'];
+async function step(name, fn) { if (process.argv[2] === 'text' && !TEXT_STEPS.includes(name)) return; try { const r = await fn(); console.log('OK  ', name, r ?? ''); } catch (e) { bad++; console.log('FAIL', name, e.message.slice(0, 600)); } }
 async function pool(items, n, fn) { const errs = []; let i = 0; await Promise.all(Array.from({ length: n }, async () => { while (i < items.length) { const x = items[i++]; try { await fn(x); } catch (e) { errs.push(e.message); } } })); return errs; }
 async function upload(kind, relName, relType, relId, file) {
   const buf = readFileSync(file), name = file.split('/').pop();
@@ -54,8 +57,8 @@ const SUBS = [
   { productId: 'gameucate_plus_yearly', name: 'Gameucate Plus Yearly', period: 'ONE_YEAR', price: '39.99', level: 1, desc: 'Every subject, test prep and IQ Quest, yearly' },
   { productId: 'gameucate_plus_monthly', name: 'Gameucate Plus Monthly', period: 'ONE_MONTH', price: '4.99', level: 2, desc: 'Every subject, test prep and IQ Quest, monthly' },
 ];
-const NOTES = `Gameucate IQ is an offline learning game for PreK to college. No account or sign-in is needed. The store build collects no personal data, has no ads, no analytics, no chat and no user-generated content.
-Gameucate Plus (monthly or yearly, 7-day free trial) is an auto-renewing subscription; tap any subject or "Try Gameucate Plus free for 7 days" to open the Plus screen. Please use a sandbox tester to subscribe. Purchases and outside links sit behind a grown-up check (a times-table question). Restore Purchases and Manage Subscription are on the Plus screen.
+const NOTES = `Gameucate IQ is a bundled learning game for PreK to college. No account or sign-in is needed. The store build collects no personal data, has no ads, no analytics, no chat and no user-generated content.
+Gameucate Plus (monthly or yearly) is an auto-renewing subscription; tap any subject to open the Plus screen. Eligible accounts may see a 7-day introductory offer in the store purchase sheet. Please use a sandbox tester to subscribe. Purchases and outside links sit behind a grown-up check (a times-table question). Restore Purchases and Manage Subscription are on the Plus screen.
 Privacy policy: https://gameucate.app/privacy/. Terms: https://gameucate.app/terms/. Support: support@bircoinc.com.
 IQ Quest has cartoon robot zapping and is rated accordingly. Test prep names are used descriptively; questions are original and not affiliated with the exam owners.`;
 const DESC = `Gameucate IQ turns every school subject into a game, from PreK to College.
@@ -69,9 +72,9 @@ Pick a player, pick a grade, pick a subject, and play. Games grow up with the pl
 • Pick your own hero who cheers you on in every game
 • Coins, daily quests, badges and leagues earned only by learning
 • Parents area with scores, time per day and daily limits
-• Plays offline. No chat, no ads, no tracking. Everything stays on the device.
+• No chat, no ads, no tracking. Learning progress stays on the device.
 
-Gameucate Plus unlocks every subject, Test Prep, languages and IQ Quest for every player on the device. Try it free for 7 days, then $4.99 a month or $39.99 a year (prices may vary by country). The subscription renews automatically unless cancelled at least 24 hours before the end of the period; manage or cancel it in your App Store account settings.
+Gameucate Plus unlocks every subject, Test Prep, languages and IQ Quest for every player on the device. Eligible accounts may receive a 7-day introductory offer; review eligibility and renewal pricing in the App Store purchase sheet ($4.99 a month or $39.99 a year in the US, prices vary by country). The subscription renews automatically unless cancelled at least 24 hours before the end of the period; manage or cancel it in your App Store account settings.
 Terms of Use: https://gameucate.app/terms/
 Privacy Policy: https://gameucate.app/privacy/`;
 const AGE = {
@@ -147,7 +150,7 @@ if (mode === 'subs') {
       return upload('subscriptionAppStoreReviewScreenshots', 'subscription', 'subscriptions', sub.id, shot);
     });
   }
-} else if (mode === 'setup' || mode === 'age') {
+} else if (mode === 'setup' || mode === 'age' || mode === 'text') {
   const infos = (await api('GET', `/v1/apps/${app.id}/appInfos`)).data;
   const info = infos.find((i) => !['READY_FOR_SALE', 'READY_FOR_DISTRIBUTION'].includes(i.attributes.appStoreState ?? i.attributes.state)) || infos[0];
   await step('age rating ' + RATING, async () => {
@@ -159,7 +162,10 @@ if (mode === 'subs') {
       return 'set ' + done.length + ' fields';
     }
   });
-  if (mode === 'setup') {
+  if (mode === 'text') await step('subscription review notes', async () => {
+    for (const s of await subsNow()) await patch('subscriptions', s.id, { reviewNote: NOTES.slice(0, 4000) });
+  });
+  if (mode === 'setup' || mode === 'text') {
     await step('categories: Education + Games/Educational', async () => {
       const gsub = (await api('GET', '/v1/appCategories/GAMES/subcategories?limit=50')).data.find((c) => /EDUCATION/.test(c.id));
       await patch('appInfos', info.id, undefined, { primaryCategory: rel('appCategories', 'EDUCATION'), secondaryCategory: rel('appCategories', 'GAMES'),
@@ -168,14 +174,14 @@ if (mode === 'subs') {
     });
     await step('subtitle + privacy policy URL', async () => {
       const loc = (await api('GET', `/v1/appInfos/${info.id}/appInfoLocalizations`)).data.find((l) => l.attributes.locale === 'en-US');
-      await patch('appInfoLocalizations', loc.id, { subtitle: 'Learn every subject by playing', privacyPolicyUrl: 'https://gameucate.app/privacy/' });
+      await patch('appInfoLocalizations', loc.id, { subtitle: 'Learn by playing', privacyPolicyUrl: 'https://gameucate.app/privacy/' });
     });
     await step('content rights', () => patch('apps', app.id, { contentRightsDeclaration: 'DOES_NOT_USE_THIRD_PARTY_CONTENT' }));
     await step('version text: description, keywords, URLs, copyright', async () => {
       await patch('appStoreVersions', ver.id, { copyright: '2026 BIRCO, Inc.' });
       const loc = (await api('GET', `/v1/appStoreVersions/${ver.id}/appStoreVersionLocalizations`)).data.find((l) => l.attributes.locale === 'en-US');
       await patch('appStoreVersionLocalizations', loc.id, { description: DESC, keywords: 'learning,math,reading,science,homework,flashcards,spanish,quiz,school,education,study,test prep',
-        supportUrl: 'https://gameucate.app/support/', marketingUrl: 'https://gameucate.app', promotionalText: 'Every school subject as a game, PreK to College. Try Gameucate Plus free for 7 days.' });
+        supportUrl: 'https://gameucate.app/support/', marketingUrl: 'https://gameucate.app', promotionalText: 'Practice by playing. Gameucate Plus unlocks learning activities; see the store for eligible introductory offers.' });
     });
     for (const [folder, type] of [['iphone', 'APP_IPHONE_67'], ['ipad', 'APP_IPAD_PRO_3GEN_129']]) {
       const d = dir && join(dir, folder);
