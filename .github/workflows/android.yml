@@ -28,8 +28,17 @@ jobs:
         with: { distribution: temurin, java-version: '21' }
       - uses: actions/setup-node@v4
         with: { node-version: '22' }
+      - name: Banner ad tests (must pass before any build with the bottom banner on)
+        if: ${{ vars.BB_BANNER_ADS == 'on' }}
+        run: |
+          set -euo pipefail
+          node --test tests/banner-native.test.mjs
+          mkdir -p /tmp/pw && (cd /tmp/pw && npm i --no-save --no-audit --no-fund playwright@1 >/dev/null && npx playwright install --with-deps chromium >/dev/null)
+          NODE_PATH=/tmp/pw/node_modules node --test tests/banner-ads.test.mjs
       - name: Make the Android project
         working-directory: app
+        env:  # kids bottom banner switch (repo variable); unset = off, no banner SDK in the app
+          BB_BANNER_ADS: ${{ vars.BB_BANNER_ADS || 'off' }}
         run: |
           npm ci
           npm run web
@@ -37,6 +46,7 @@ jobs:
           npm run assets -- --android
           npx cap sync android
           npm run native -- android
+          node scripts/android-kidoz.mjs
       - name: Set version
         working-directory: app/android
         run: |
@@ -47,6 +57,10 @@ jobs:
           echo "VERSION_LABEL=$NAME-$CODE" >> "$GITHUB_ENV"
       - name: Build
         working-directory: app/android
+        env:  # Kidoz keys only from secrets, read by gradle into BuildConfig (never git)
+          BB_BANNER_ADS: ${{ vars.BB_BANNER_ADS || 'off' }}
+          KIDOZ_PUBLISHER_ID: ${{ secrets.KIDOZ_PUBLISHER_ID }}
+          KIDOZ_SECURITY_TOKEN: ${{ secrets.KIDOZ_SECURITY_TOKEN }}
         run: ./gradlew --no-daemon bundleRelease assembleDebug
       - name: Publish build files to the app-builds branch
         run: |
