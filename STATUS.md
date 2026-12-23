@@ -11,6 +11,7 @@
 - None recorded in the repo.
 
 ## Recent decisions
+- 2026-12-12 Knockout Zoo: kids-only Kidoz bottom banner (menus/results only) built behind KOZ_BANNER_ADS, OFF; tests pass (PRs #37, #38); waits on Edgar's privacy approval + Kidoz keys.
 - Full Game price set to $3.99 (#18); Smash Yard second category Family.
 
 ## Next 3 (derived from last commits; confirm with Edgar)
