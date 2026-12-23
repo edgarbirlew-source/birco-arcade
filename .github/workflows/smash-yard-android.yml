@@ -5,6 +5,11 @@ name: Smash Yard Android
 # It is signed with the Smash Yard upload key (Smash Yard project files, signing/, never in git) before Play.
 on:
   workflow_dispatch:
+    inputs:
+      ads_check:
+        description: 'Compile check with the kid-safe banner ON (does not publish a build)'
+        type: boolean
+        default: false
   push:
     branches: [main]
     paths: ['smash-yard/**', 'shared/**', .github/workflows/smash-yard-android.yml]
@@ -31,12 +36,15 @@ jobs:
         with: { node-version: '22' }
       - name: Make the Android project
         working-directory: smash-yard/app
+        env: # kid-safe banner switch: OFF unless the repo variable SY_ADS is "on" (Edgar approves first)
+          SY_ADS: ${{ inputs.ads_check && 'on' || vars.SY_ADS }}
         run: |
           npm ci
           npm run build
           npx cap add android
           npm run assets -- --android
           npx cap sync android
+          node scripts/android-kidoz.mjs
       - name: Set version
         working-directory: smash-yard/app/android
         run: |
@@ -48,8 +56,13 @@ jobs:
           echo "VERSION_LABEL=$NAME-$CODE" >> "$GITHUB_ENV"
       - name: Build
         working-directory: smash-yard/app/android
+        env: # Kidoz keys from repo secrets only (never in git)
+          SY_ADS: ${{ inputs.ads_check && 'on' || vars.SY_ADS }}
+          KIDOZ_PUBLISHER_ID: ${{ secrets.KIDOZ_PUBLISHER_ID }}
+          KIDOZ_SECURITY_TOKEN: ${{ secrets.KIDOZ_SECURITY_TOKEN }}
         run: ./gradlew --no-daemon bundleRelease assembleDebug
       - name: Publish build files to the sy-android-builds branch
+        if: ${{ !inputs.ads_check }}
         run: |
           OUT=$RUNNER_TEMP/out; mkdir -p "$OUT"
           cp smash-yard/app/android/app/build/outputs/bundle/release/app-release.aab "$OUT/smash-yard-unsigned.aab"
