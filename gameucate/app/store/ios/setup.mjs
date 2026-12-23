@@ -4,6 +4,8 @@
 // node store/ios/setup.mjs setup  <shots dir>  : listing text, categories, screenshots (iPhone 6.9", iPad 13"), privacy URL,
 //                                                content rights, age rating (RATING_PROFILE 9plus or full), review details,
 //                                                free app price, all territories, attach the newest valid build.
+// node store/ios/setup.mjs text                : only the listing text, review notes and subscription review notes
+//                                                (leaves age rating, screenshots, price, territories and build as they are).
 // node store/ios/setup.mjs status              : what is still missing.
 // node store/ios/setup.mjs submit              : both subscriptions with the version, then the version to App Review.
 import { createSign, createPrivateKey, createHash } from 'node:crypto';
@@ -35,7 +37,8 @@ async function all(path) { const out = []; let next = path; while (next) { const
 const rel = (type, id) => ({ data: { type, id } });
 const patch = (type, id, attributes, relationships) => api('PATCH', `/v1/${type}/${id}`, { data: { type, id, ...(attributes ? { attributes } : {}), ...(relationships ? { relationships } : {}) } });
 let bad = 0;
-async function step(name, fn) { try { const r = await fn(); console.log('OK  ', name, r ?? ''); } catch (e) { bad++; console.log('FAIL', name, e.message.slice(0, 600)); } }
+const TEXT_STEPS = ['subtitle + privacy policy URL', 'version text: description, keywords, URLs, copyright', 'review details', 'subscription review notes'];
+async function step(name, fn) { if (process.argv[2] === 'text' && !TEXT_STEPS.includes(name)) return; try { const r = await fn(); console.log('OK  ', name, r ?? ''); } catch (e) { bad++; console.log('FAIL', name, e.message.slice(0, 600)); } }
 async function pool(items, n, fn) { const errs = []; let i = 0; await Promise.all(Array.from({ length: n }, async () => { while (i < items.length) { const x = items[i++]; try { await fn(x); } catch (e) { errs.push(e.message); } } })); return errs; }
 async function upload(kind, relName, relType, relId, file) {
   const buf = readFileSync(file), name = file.split('/').pop();
@@ -147,7 +150,7 @@ if (mode === 'subs') {
       return upload('subscriptionAppStoreReviewScreenshots', 'subscription', 'subscriptions', sub.id, shot);
     });
   }
-} else if (mode === 'setup' || mode === 'age') {
+} else if (mode === 'setup' || mode === 'age' || mode === 'text') {
   const infos = (await api('GET', `/v1/apps/${app.id}/appInfos`)).data;
   const info = infos.find((i) => !['READY_FOR_SALE', 'READY_FOR_DISTRIBUTION'].includes(i.attributes.appStoreState ?? i.attributes.state)) || infos[0];
   await step('age rating ' + RATING, async () => {
@@ -159,7 +162,10 @@ if (mode === 'subs') {
       return 'set ' + done.length + ' fields';
     }
   });
-  if (mode === 'setup') {
+  if (mode === 'text') await step('subscription review notes', async () => {
+    for (const s of await subsNow()) await patch('subscriptions', s.id, { reviewNote: NOTES.slice(0, 4000) });
+  });
+  if (mode === 'setup' || mode === 'text') {
     await step('categories: Education + Games/Educational', async () => {
       const gsub = (await api('GET', '/v1/appCategories/GAMES/subcategories?limit=50')).data.find((c) => /EDUCATION/.test(c.id));
       await patch('appInfos', info.id, undefined, { primaryCategory: rel('appCategories', 'EDUCATION'), secondaryCategory: rel('appCategories', 'GAMES'),
