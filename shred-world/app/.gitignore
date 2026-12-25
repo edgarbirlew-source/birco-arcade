@@ -1,5 +1,5 @@
-node_modules/
-android/
-ios/
-www/
-assets/
+/node_modules/
+/android/
+/ios/
+/www/
+/assets/
