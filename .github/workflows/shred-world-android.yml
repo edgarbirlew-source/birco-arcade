@@ -1,0 +1,82 @@
+name: Shred World Android
+
+# Builds the Shred World Android bundle (.aab) from shred-world/app (Capacitor around the game files on the shred-world-web branch).
+# The bundle is signed with the BIRCO games upload key (repo secrets ANDROID_KEYSTORE_*/ANDROID_KEY_*) and pushed with a
+# test APK to the sw-android-builds branch. Upload to Play: birco-project-tracker store-play-release.yml with bundle_url.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: sw-android
+  cancel-in-progress: false
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '21' }
+      - uses: actions/setup-node@v4
+        with: { node-version: '22' }
+      - name: Make the Android project
+        working-directory: shred-world/app
+        run: |
+          git clone -q --depth 1 -b shred-world-web "https://github.com/$GITHUB_REPOSITORY" "$RUNNER_TEMP/web"
+          export SW_GAME_DIR="$RUNNER_TEMP/web"; cat "$SW_GAME_DIR/WEB.txt"
+          npm ci --no-audit --no-fund
+          npm audit --omit=dev --audit-level=high
+          npm run build
+          npx cap add android
+          npm run assets -- --android
+          npx cap sync android
+      - name: Set version
+        working-directory: shred-world/app/android
+        run: |
+          NAME=$(node -p "require('../package.json').version")
+          CODE=$((100 + ${{ github.run_number }}))
+          sed -i "s/versionCode 1$/versionCode $CODE/; s/versionName \"1.0\"/versionName \"$NAME\"/" app/build.gradle
+          grep -n "versionCode\|versionName" app/build.gradle
+          # the buzz when a rider is hit; nothing else is asked for beyond the default
+          sed -i 's#</manifest>#    <uses-permission android:name="android.permission.VIBRATE" />\n</manifest>#' app/src/main/AndroidManifest.xml
+          grep -n "uses-permission" app/src/main/AndroidManifest.xml
+          echo "VERSION_LABEL=$NAME-$CODE" >> "$GITHUB_ENV"
+      - name: Build
+        working-directory: shred-world/app/android
+        run: ./gradlew --no-daemon bundleRelease assembleDebug
+      - name: Show what the app asks for
+        run: |
+          APK=shred-world/app/android/app/build/outputs/apk/debug/app-debug.apk
+          "$(ls -d $ANDROID_HOME/build-tools/* | sort -V | tail -1)/aapt2" dump badging "$APK" | grep -E "^package|dkVersion|uses-permission|application-label:|native-code" | tee "$RUNNER_TEMP/badging.txt"
+          ! grep -E "AD_ID|LOCATION|CAMERA|RECORD_AUDIO|BILLING" "$RUNNER_TEMP/badging.txt"
+      - name: Sign the bundle with the BIRCO games upload key
+        env:
+          KS_B64: ${{ secrets.ANDROID_KEYSTORE_B64 }}
+          KS_PASS: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASS: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          [ -n "$KS_B64" ] || { echo "no upload key secrets on this repo"; exit 1; }
+          printf '%s' "$KS_B64" | base64 -d > "$RUNNER_TEMP/upload.p12"
+          AAB=shred-world/app/android/app/build/outputs/bundle/release/app-release.aab
+          jarsigner -keystore "$RUNNER_TEMP/upload.p12" -storetype PKCS12 -storepass:env KS_PASS -keypass:env KEY_PASS \
+            -sigalg SHA256withRSA -digestalg SHA-256 -signedjar "$RUNNER_TEMP/shred-world.aab" "$AAB" "$KEY_ALIAS" > /dev/null
+          jarsigner -verify "$RUNNER_TEMP/shred-world.aab" | tail -1
+          rm -f "$RUNNER_TEMP/upload.p12"
+      - name: Publish build files to the sw-android-builds branch
+        run: |
+          OUT=$RUNNER_TEMP/out; mkdir -p "$OUT"
+          cp "$RUNNER_TEMP/shred-world.aab" "$OUT/shred-world.aab"
+          cp shred-world/app/android/app/build/outputs/apk/debug/app-debug.apk "$OUT/shred-world-test.apk"
+          printf 'version %s\ncommit %s\nbranch %s\nrun %s\n' "$VERSION_LABEL" "$GITHUB_SHA" "$GITHUB_REF_NAME" "$GITHUB_RUN_ID" > "$OUT/BUILD.txt"
+          cat "$RUNNER_TEMP/badging.txt" >> "$OUT/BUILD.txt"; (cd "$OUT" && sha256sum *.aab *.apk >> BUILD.txt)
+          cd "$OUT" && git init -q -b sw-android-builds && git add . \
+            && git -c user.name=sw-ci -c user.email=sw-ci@users.noreply.github.com commit -qm "Shred World Android $VERSION_LABEL" \
+            && git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${GITHUB_REPOSITORY}.git" sw-android-builds
