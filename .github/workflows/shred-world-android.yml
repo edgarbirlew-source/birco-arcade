@@ -65,6 +65,7 @@ jobs:
           trap 'tail -40 "$RUNNER_TEMP/emu.log" || true' ERR
           T=$ANDROID_HOME/cmdline-tools/latest/bin; IMG="system-images;android-36;google_apis;x86_64"
           (yes || true) | $T/sdkmanager --install "$IMG" emulator platform-tools > /dev/null
+          export ANDROID_AVD_HOME="$HOME/.android/avd"; mkdir -p "$ANDROID_AVD_HOME"   # avdmanager and the emulator look in different places by default
           echo no | $T/avdmanager create avd -n phone -k "$IMG" -d pixel_6 --force
           $ANDROID_HOME/emulator/emulator -avd phone -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -memory 4096 > "$RUNNER_TEMP/emu.log" 2>&1 &
           ADB=$ANDROID_HOME/platform-tools/adb; timeout 180 $ADB wait-for-device
