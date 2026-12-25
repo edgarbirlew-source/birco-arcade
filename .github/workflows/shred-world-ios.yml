@@ -19,7 +19,7 @@ permissions:
   contents: write
 
 concurrency:
-  group: sw-ios
+  group: sw-ios-${{ inputs.mode }}
   cancel-in-progress: false
 
 defaults:
@@ -80,7 +80,7 @@ jobs:
           [ -n "$ASC_KEY_ID" ] || echo "STATUS=compiled-only (check mode, nothing uploaded)" >> "$GITHUB_ENV"
       - name: Start it on an iPhone and an iPad simulator
         if: env.ASC_KEY_ID == ''
-        timeout-minutes: 15
+        timeout-minutes: 35   # a first simulator boot on GitHub's Mac takes 7 minutes or more
         run: |
           APP=$(ls -d "$RUNNER_TEMP"/dd/Build/Products/Release-iphonesimulator/*.app); mkdir -p "$RUNNER_TEMP/shots"
           for KIND in "iPhone" "iPad"; do
