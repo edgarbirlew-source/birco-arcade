@@ -1,0 +1,13 @@
+version 1.0.0-106
+commit 08c0b42678dc5d5f53d1972b33f7451a15c8dd90
+branch claude/shred-world-bars
+run 51825471944
+package: name='com.birco.shredworld' versionCode='106' versionName='1.0.0' platformBuildVersionName='16' platformBuildVersionCode='36' compileSdkVersion='36' compileSdkVersionCodename='16'
+minSdkVersion:'24'
+targetSdkVersion:'36'
+uses-permission: name='android.permission.INTERNET'
+uses-permission: name='android.permission.VIBRATE'
+uses-permission: name='com.birco.shredworld.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION'
+application-label:'Shred World'
+80cb4792762ccf195a8a019b3cdb76e80f6eda8afbd06a56e1ea57ca4d95dd53  shred-world.aab
+855ab86720a2bedbc74411daa8e1901e720c68e059c9e6e181736c763b5822bf  shred-world-test.apk

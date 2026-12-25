@@ -1,0 +1,7 @@
+12-25 18:01:08.185  1045  1045 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-25 18:01:35.799  2275  2275 I Capacitor/Console: File:  - Line 349 - Msg: [object Object]
+12-25 18:01:35.799  2275  2275 I Capacitor/Console: File:  - Line 349 - Msg: [object Object]
+12-25 18:01:36.031  2275  2275 I Capacitor/Console: File:  - Line 333 - Msg: undefined
+12-25 18:01:45.602  1165  1165 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-25 18:01:59.684  2275  2275 I Capacitor/Console: File:  - Line 349 - Msg: [object Object]
+12-25 18:01:59.828  2275  2275 I Capacitor/Console: File:  - Line 333 - Msg: undefined
