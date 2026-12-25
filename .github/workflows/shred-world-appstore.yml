@@ -1,0 +1,32 @@
+name: Shred World App Store listing
+
+# Fills the Shred World product page in App Store Connect (texts, categories, iPhone and iPad screenshots) from
+# shred-world/app/store/ios and the sw-store-shots branch. By hand only. The app record must exist. Submits nothing.
+# Uses the App Store Connect API key secrets and never prints them.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: sw-appstore
+  cancel-in-progress: false
+
+jobs:
+  listing:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+      ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+      ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '22' }
+      - name: Fill the product page
+        run: |
+          git clone -q --depth 1 -b sw-store-shots "https://github.com/$GITHUB_REPOSITORY" "$RUNNER_TEMP/shots"
+          node store/asc-listing.mjs shred-world/app/store/ios/listing-iphone.json "$RUNNER_TEMP/shots/iphone"
+          node store/asc-listing.mjs shred-world/app/store/ios/listing-ipad.json "$RUNNER_TEMP/shots/ipad"
