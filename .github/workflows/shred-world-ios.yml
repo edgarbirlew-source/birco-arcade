@@ -19,7 +19,7 @@ permissions:
   contents: write
 
 concurrency:
-  group: sw-ios
+  group: sw-ios-${{ inputs.mode }}
   cancel-in-progress: false
 
 defaults:
@@ -76,8 +76,21 @@ jobs:
         working-directory: shred-world/app/ios/App
         run: |
           xcodebuild -project App.xcodeproj -scheme App -configuration Release -sdk iphonesimulator \
-            -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO build | tail -20
+            -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO -derivedDataPath "$RUNNER_TEMP/dd" build | tail -20
           [ -n "$ASC_KEY_ID" ] || echo "STATUS=compiled-only (check mode, nothing uploaded)" >> "$GITHUB_ENV"
+      - name: Start it on an iPhone and an iPad simulator
+        if: env.ASC_KEY_ID == ''
+        timeout-minutes: 35   # a first simulator boot on GitHub's Mac takes 7 minutes or more
+        run: |
+          APP=$(ls -d "$RUNNER_TEMP"/dd/Build/Products/Release-iphonesimulator/*.app); mkdir -p "$RUNNER_TEMP/shots"
+          for KIND in "iPhone" "iPad"; do
+            ID=$(xcrun simctl list devices available | grep "$KIND" | tail -1 | grep -oE '[0-9A-F-]{36}')
+            xcrun simctl boot "$ID"; xcrun simctl bootstatus "$ID"; xcrun simctl install "$ID" "$APP"
+            xcrun simctl launch "$ID" "$BUNDLE_ID"; sleep 60
+            xcrun simctl io "$ID" screenshot "$RUNNER_TEMP/shots/$KIND.png"
+            xcrun simctl spawn "$ID" launchctl list | grep "$BUNDLE_ID"
+            xcrun simctl shutdown "$ID"
+          done
       - name: Sign and upload to TestFlight
         if: env.ASC_KEY_ID != '' && steps.asc.outputs.app != 'none'
         working-directory: shred-world/app/ios/App
@@ -111,6 +124,7 @@ jobs:
           OUT=$RUNNER_TEMP/status; mkdir -p "$OUT"
           printf 'result %s\nstatus %s\nversion %s (%s)\ncommit %s\nbranch %s\nrun %s\n' "${{ job.status }}" "${STATUS:-failed before the version step}" \
             "${MARKETING_VERSION:-?}" "${BUILD_NUMBER:-?}" "$GITHUB_SHA" "$GITHUB_REF_NAME" "$GITHUB_RUN_ID" > "$OUT/STATUS.txt"
+          cp "$RUNNER_TEMP"/shots/*.png "$OUT/" 2>/dev/null || true
           cd "$OUT" && git init -q -b sw-ios-status && git add . \
             && git -c user.name=sw-ci -c user.email=sw-ci@users.noreply.github.com commit -qm "Shred World iPhone: ${{ job.status }}" \
             && git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${GITHUB_REPOSITORY}.git" sw-ios-status

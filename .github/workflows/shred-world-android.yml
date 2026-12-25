@@ -56,6 +56,27 @@ jobs:
           APK=shred-world/app/android/app/build/outputs/apk/debug/app-debug.apk
           "$(ls -d $ANDROID_HOME/build-tools/* | sort -V | tail -1)/aapt2" dump badging "$APK" | grep -E "^package|dkVersion|uses-permission|application-label:|native-code" | tee "$RUNNER_TEMP/badging.txt"
           ! grep -E "AD_ID|LOCATION|CAMERA|RECORD_AUDIO|BILLING" "$RUNNER_TEMP/badging.txt"
+      - name: Start it on an Android phone emulator
+        timeout-minutes: 15
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules > /dev/null
+          sudo udevadm control --reload-rules; sudo udevadm trigger --name-match=kvm
+          sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/.ghcup /usr/share/swift; df -h /home | tail -1   # the phone image needs about 10 GB
+          trap 'tail -40 "$RUNNER_TEMP/emu.log" || true' ERR
+          T=$ANDROID_HOME/cmdline-tools/latest/bin; IMG="system-images;android-36;google_apis;x86_64"
+          (yes || true) | $T/sdkmanager --install "$IMG" emulator platform-tools > /dev/null
+          export ANDROID_AVD_HOME="$HOME/.android/avd"; mkdir -p "$ANDROID_AVD_HOME"   # avdmanager and the emulator look in different places by default
+          echo no | $T/avdmanager create avd -n phone -k "$IMG" -d pixel_6 --force
+          $ANDROID_HOME/emulator/emulator -avd phone -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -memory 4096 > "$RUNNER_TEMP/emu.log" 2>&1 &
+          ADB=$ANDROID_HOME/platform-tools/adb; timeout 180 $ADB wait-for-device
+          timeout 400 bash -c "until [ \"\$($ADB shell getprop sys.boot_completed | tr -d '\r')\" = 1 ]; do sleep 3; done"
+          $ADB install -r shred-world/app/android/app/build/outputs/apk/debug/app-debug.apk
+          $ADB shell cmd connectivity airplane-mode enable
+          $ADB shell am start -W -n com.birco.shredworld/.MainActivity; sleep 75
+          mkdir -p "$RUNNER_TEMP/shots"; $ADB exec-out screencap -p > "$RUNNER_TEMP/shots/android.png"
+          $ADB logcat -d | grep -E "Capacitor/Console|FATAL|AndroidRuntime" | tail -30 | tee "$RUNNER_TEMP/shots/android-log.txt"
+          $ADB shell pidof com.birco.shredworld
+          $ADB emu kill || true
       - name: Sign the bundle with the BIRCO games upload key
         env:
           KS_B64: ${{ secrets.ANDROID_KEYSTORE_B64 }}
@@ -75,6 +96,7 @@ jobs:
           OUT=$RUNNER_TEMP/out; mkdir -p "$OUT"
           cp "$RUNNER_TEMP/shred-world.aab" "$OUT/shred-world.aab"
           cp shred-world/app/android/app/build/outputs/apk/debug/app-debug.apk "$OUT/shred-world-test.apk"
+          cp "$RUNNER_TEMP"/shots/* "$OUT/"
           printf 'version %s\ncommit %s\nbranch %s\nrun %s\n' "$VERSION_LABEL" "$GITHUB_SHA" "$GITHUB_REF_NAME" "$GITHUB_RUN_ID" > "$OUT/BUILD.txt"
           cat "$RUNNER_TEMP/badging.txt" >> "$OUT/BUILD.txt"; (cd "$OUT" && sha256sum *.aab *.apk >> BUILD.txt)
           cd "$OUT" && git init -q -b sw-android-builds && git add . \
