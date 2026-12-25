@@ -47,6 +47,11 @@ jobs:
           # the buzz when a rider is hit; nothing else is asked for beyond the default
           sed -i 's#</manifest>#    <uses-permission android:name="android.permission.VIBRATE" />\n</manifest>#' app/src/main/AndroidManifest.xml
           grep -n "uses-permission" app/src/main/AndroidManifest.xml
+          # phones with an older WebView keep the game off the status and gesture bars; without this those strips are white
+          S=app/src/main/res/values/styles.xml
+          sed -i '/<style name="AppTheme.NoActionBar"/a\        <item name="android:windowBackground">@color/sw_navy</item>' $S
+          echo '<resources><color name="sw_navy">#0b1f3f</color></resources>' > app/src/main/res/values/sw_colors.xml
+          grep -q "@color/sw_navy" $S
           echo "VERSION_LABEL=$NAME-$CODE" >> "$GITHUB_ENV"
       - name: Build
         working-directory: shred-world/app/android
