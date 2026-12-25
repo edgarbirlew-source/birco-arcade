@@ -62,7 +62,7 @@ jobs:
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules > /dev/null
           sudo udevadm control --reload-rules; sudo udevadm trigger --name-match=kvm
           T=$ANDROID_HOME/cmdline-tools/latest/bin; IMG="system-images;android-36;google_apis;x86_64"
-          yes | $T/sdkmanager --install "$IMG" emulator platform-tools > /dev/null
+          (yes || true) | $T/sdkmanager --install "$IMG" emulator platform-tools > /dev/null
           echo no | $T/avdmanager create avd -n phone -k "$IMG" -d pixel_6 --force
           $ANDROID_HOME/emulator/emulator -avd phone -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -memory 4096 > "$RUNNER_TEMP/emu.log" 2>&1 &
           ADB=$ANDROID_HOME/platform-tools/adb; $ADB wait-for-device
