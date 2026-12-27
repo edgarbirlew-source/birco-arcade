@@ -8,7 +8,7 @@ on:
     branches: [claude/shred-world-device-ipa]
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   ipa:
@@ -43,3 +43,8 @@ jobs:
           path: ${{ runner.temp }}/out/ShredWorld-unsigned.ipa
           retention-days: 14
           if-no-files-found: error
+      - name: Put the .ipa on its own branch for the device cloud upload
+        run: |
+          cd "$RUNNER_TEMP/out" && git init -q -b sw-ios-device-file . && git add ShredWorld-unsigned.ipa
+          git -c user.name=github-actions -c user.email=41898282+github-actions[bot]@users.noreply.github.com commit -qm "Unsigned Shred World .ipa"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/$GITHUB_REPOSITORY" sw-ios-device-file
