@@ -1,0 +1,10 @@
+{
+  "id": "/", "name": "Stunt World", "short_name": "Stunt World", "start_url": "/", "display": "fullscreen",
+  "background_color": "#0b1830", "theme_color": "#0b1830",
+  "icons": [
+    { "src": "/icons/stunt-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/icons/stunt-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/icons/stunt-maskable-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable" },
+    { "src": "/icons/stunt-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

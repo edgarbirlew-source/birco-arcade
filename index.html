@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <title>Stunt World</title>
+  <meta name="description" content="Drive ramps, loop-de-loops and gap jumps in a 3D car stunt game. Free to play in your browser.">
+  <meta name="theme-color" content="#0b1830">
+  <meta property="og:title" content="Stunt World"><meta property="og:description" content="Ramps, loop-de-loops and gap jumps in 3D."><meta property="og:type" content="website">
+  <meta property="og:url" content="https://stuntworldgame.com/"><meta property="og:image" content="https://stuntworldgame.com/icons/stunt-512.png">
+  <link rel="canonical" href="https://stuntworldgame.com/">
+  <link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="icon" href="/icons/stunt-tab-96.png" type="image/png" sizes="96x96">
+  <link rel="apple-touch-icon" href="/icons/stunt-apple-180.png"><link rel="manifest" href="/site.webmanifest">
+  <script type="module" crossorigin src="/assets/index-DEqm7qJ5.js"></script>
+  <link rel="stylesheet" crossorigin href="/assets/index-CtuRVlk3.css">
+</head>
+<body data-screen="load">
+  <canvas id="view" aria-label="The stunt track"></canvas>
+  <svg width="0" height="0" aria-hidden="true" class="defs">
+    <symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 20.6C5.4 16 2.4 12.500 2.400 8.700A5.100 5.100 0 0 1 12 6.300a5.100 5.100 0 0 1 9.600 2.400c0 3.800-3 7.300-9.600 11.900z"/></symbol>
+    <symbol id="i-star" viewBox="0 0 24 24"><path d="m12 2 3 6.500 7.100.8-5.300 4.800 1.500 7L12 17.500l-6.300 3.600 1.500-7L1.900 9.300 9 8.500z"/></symbol>
+    <symbol id="i-coin" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#ffb800"/><circle cx="12" cy="12" r="7" fill="#ffe27a"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24"><path d="M7.500 10V7.500a4.500 4.500 0 0 1 9 0V10" fill="none" stroke="currentColor" stroke-width="2.600"/><rect x="4.500" y="10" width="15" height="11" rx="2.500" fill="currentColor"/></symbol>
+    <symbol id="i-boost" viewBox="0 0 24 24"><path d="M13.500 1.500 4 13.500h6.500L8.500 22.500 20 9.500h-7z" fill="currentColor"/></symbol>
+    <symbol id="i-flip" viewBox="0 0 24 24"><path d="M19.500 12a7.500 7.500 0 1 1-2.600-5.700" fill="none" stroke="currentColor" stroke-width="3"/><path d="m20.500 1.800.4 7.200-6.900-1.700z" fill="currentColor"/></symbol>
+    <symbol id="i-machine" viewBox="0 0 24 24"><circle cx="12" cy="12" r="7.500" fill="none" stroke="currentColor" stroke-width="2.600"/><path d="M12 1.500v6M12 16.500v6M1.500 12h6M16.500 12h6" stroke="currentColor" stroke-width="2.600"/></symbol>
+    <symbol id="i-scatter" viewBox="0 0 24 24"><circle cx="12" cy="19" r="2.600" fill="currentColor"/><path d="M12 13V3M8.500 14 4 5M15.500 14 20 5" stroke="currentColor" stroke-width="2.800" stroke-linecap="round"/></symbol>
+    <symbol id="i-cannon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="5.500" fill="currentColor"/><circle cx="12" cy="12" r="9.500" fill="none" stroke="currentColor" stroke-width="2.200"/></symbol>
+    <symbol id="i-missile" viewBox="0 0 48 48"><g transform="rotate(45 24 24)"><path d="M24 3c4.600 4 6.600 9 6.600 15v14H17.400V18c0-6 2-11 6.600-15z" fill="currentColor"/><path d="m17.400 23-6 7v5l6-2zM30.600 23l6 7v5l-6-2z" fill="currentColor"/><path d="M17.400 12.500h13.200v3H17.400z" fill="#e63946"/><path d="M20.500 35c0 5 1.500 8.500 3.500 11 2-2.500 3.500-6 3.500-11z" fill="#ffb02e"/></g></symbol>
+    <symbol id="i-cup" viewBox="0 0 24 24"><path d="M6 2.500h12V5h3.500v2.500A4.500 4.500 0 0 1 17 12a5.500 5.500 0 0 1-3.500 2.600V18H17v3.500H7V18h3.500v-3.400A5.500 5.500 0 0 1 7 12a4.500 4.500 0 0 1-4.500-4.500V5H6zm0 4.700H4.700c0 1 .5 1.800 1.400 2.200zm12 0-.1 2.200c.9-.4 1.400-1.200 1.400-2.200z" fill="currentColor"/></symbol>
+    <symbol id="i-pause" viewBox="0 0 24 24"><path d="M6 4h4.500v16H6zM13.500 4H18v16h-4.500z" fill="currentColor"/></symbol>
+    <symbol id="i-sound" viewBox="0 0 24 24"><path d="M3 9h4l6-5v16l-6-5H3z" fill="currentColor"/><path class="waves" d="M16 8.500a5 5 0 0 1 0 7M18.500 5.500a9 9 0 0 1 0 13" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round"/><path class="mute" d="m16 9 6 6m0-6-6 6" stroke="currentColor" stroke-width="2.400" stroke-linecap="round"/></symbol>
+    <symbol id="i-prev" viewBox="0 0 24 24"><path d="M15.500 4 7.500 12l8 8" fill="none" stroke="currentColor" stroke-width="3.400"/></symbol>
+    <symbol id="i-next" viewBox="0 0 24 24"><path d="m8.500 4 8 8-8 8" fill="none" stroke="currentColor" stroke-width="3.400"/></symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 2l8.500 3v6.500c0 5-3.500 8.500-8.500 10.500-5-2-8.500-5.500-8.500-10.500V5z" fill="#4fc3ff"/></symbol>
+    <symbol id="i-magnet" viewBox="0 0 24 24"><path d="M4 3v9.500a8 8 0 0 0 16 0V3h-5v9.500a3 3 0 0 1-6 0V3z" fill="#ff4d5e"/><path d="M4 3h5v4.500H4zM15 3h5v4.500h-5z" fill="#eaf6ff"/></symbol>
+  </svg>
+
+  <main id="title" class="screen" hidden>
+    <h1><img src="/logo.webp" alt="Stunt World" width="1000" height="878"></h1>
+    <div class="stack"><div class="pair"><button id="play" class="big">Play</button><button id="race" class="big">Race</button></div><div class="pair"><button id="to-garage" class="plain">Garage</button><button id="to-ranks" class="plain">Leaderboard</button></div><div class="steer" role="group" aria-label="Steering" hidden><button data-steer="drag">Drag</button><button data-steer="tilt">Tilt</button></div></div>
+    <p id="how"></p>
+  </main>
+
+  <section id="map" class="screen" hidden aria-labelledby="map-h">
+    <header><button class="back icon" aria-label="Back"><svg><use href="#i-prev"/></svg></button><h2 id="map-h">Levels</h2><span class="purse" role="group" aria-label="Your stars"><svg><use id="total-icon" href="#i-star"/></svg><b id="star-total"></b></span><span class="purse"><svg><use href="#i-coin"/></svg><b data-coins>0</b></span></header>
+    <ol id="boards"></ol>
+  </section>
+
+  <section id="garage" class="screen" hidden aria-labelledby="garage-h">
+    <header><button class="back icon" aria-label="Back"><svg><use href="#i-prev"/></svg></button><h2 id="garage-h">Garage</h2><span class="purse"><svg><use href="#i-coin"/></svg><b data-coins>0</b></span></header>
+    <div class="sheet">
+      <div class="who"><button id="prev" class="icon" aria-label="Vehicle before"><svg><use href="#i-prev"/></svg></button><div aria-live="polite"><h3 id="car-name"></h3><p id="car-line"></p></div><button id="next" class="icon" aria-label="Next vehicle"><svg><use href="#i-next"/></svg></button></div>
+      <div id="cars" role="group" aria-label="Vehicles"></div>
+      <dl id="bars"></dl>
+      <div id="paints" role="group" aria-label="Paint"></div>
+      <button id="choose" class="big">Drive this one</button>
+    </div>
+  </section>
+
+  <section id="ranks" class="screen" hidden aria-labelledby="ranks-h">
+    <header><button class="back icon" aria-label="Back"><svg><use href="#i-prev"/></svg></button><h2 id="ranks-h">Leaderboard</h2></header>
+    <div class="who"><button id="ranks-prev" class="icon" aria-label="List before"><svg><use href="#i-prev"/></svg></button><div><select id="ranks-pick" aria-label="Which list"></select><p id="ranks-sub"></p></div><button id="ranks-next" class="icon" aria-label="Next list"><svg><use href="#i-next"/></svg></button></div>
+    <div class="ranks-box"><p id="ranks-note" role="status"></p><button id="ranks-again" class="plain" hidden>Try again</button><ol id="ranks-list"></ol></div>
+    <footer><span id="ranks-me"></span><button id="ranks-rename">Change name</button><button id="ranks-leave">Leave</button></footer>
+  </section>
+
+  <section id="hud" hidden>
+    <div class="top"><div><div id="hearts" role="img"></div><div id="place" role="img" hidden></div></div><div class="mid"><div id="progress"><i></i><div id="dots"></div></div><div class="counts"><span><svg><use href="#i-coin"/></svg><b id="coin-n">0</b><small id="coin-goal"></small></span><span id="score">0</span></div></div><button id="pause" class="icon" aria-label="Pause"><svg><use href="#i-pause"/></svg></button></div>
+    <div id="extras"></div><div id="call" role="status"></div>
+    <div id="pads"><button id="missile" class="gone" aria-label="Missile"><svg><use href="#i-missile"/></svg><b id="missiles"></b></button><button id="fire" class="gone" aria-label="Fire"><svg><use id="fire-icon" href="#i-machine"/></svg><b id="ammo"></b></button><button id="boost" aria-label="Boost"><span class="ring"></span><svg><use id="boost-icon" href="#i-boost"/></svg><b id="boost-word">Boost</b></button></div>
+  </section>
+
+  <section id="panel" class="screen" hidden role="dialog" aria-labelledby="panel-h">
+    <div class="card"><h2 id="panel-h"></h2><ul id="panel-stars"></ul><ol id="panel-race" hidden></ol><p id="panel-text"></p><button id="panel-rank" hidden></button><div class="steer" role="group" aria-label="Steering" hidden><button data-steer="drag">Drag</button><button data-steer="tilt">Tilt</button></div><div class="stack"><button id="panel-main" class="big"></button><button id="panel-alt" class="plain"></button><button id="panel-third" class="plain"></button></div></div>
+  </section>
+
+  <button id="sound" class="icon" aria-label="Sound"><svg><use href="#i-sound"/></svg></button>
+  <div id="loading"><img src="/logo.webp" alt="" width="1000" height="878"><p id="load-text" role="status">Loading</p></div>
+  <noscript>Stunt World needs JavaScript to run.</noscript>
+</body>
+</html>
