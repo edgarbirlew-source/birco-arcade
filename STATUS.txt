@@ -1,0 +1,6 @@
+result success
+status compiled-only (check mode, nothing uploaded)
+version 1.0.0 (106)
+commit f523a04f6150fe4d843390dd2ca801243332ddba
+branch claude/shred-world-ipad-check
+run 52117459691
