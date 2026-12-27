@@ -35,3 +35,6 @@ On EVERY task:
 5. Cite episode ids (like #12) when you rely on memory.
 Never store secrets, keys, tokens, passwords, raw tool output or whole files.
 If the connector is down, retry once, then work from AGENTS.md and STATUS.md and say "GATEWAY DOWN".
+
+## Store submissions (Edgar 2026-12-27)
+There is already an App Store Submissions head. Do not submit to any store yourself. When your app is ready, write "READY FOR STORE SUBMISSION" at the top of your STATUS.md. The submissions head takes over from there.
