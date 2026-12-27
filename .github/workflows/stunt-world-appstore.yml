@@ -5,6 +5,12 @@ name: Stunt World App Store listing
 # Uses the App Store Connect API key secrets and never prints them.
 on:
   workflow_dispatch:
+    inputs:
+      setup:
+        description: listing (default), or a store/asc-setup.mjs mode
+        type: choice
+        options: [listing, status, basics, declare, build]
+        default: listing
 
 permissions:
   contents: read
@@ -25,7 +31,15 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: { node-version: '22' }
+      - name: Store setup
+        if: inputs.setup != 'listing'
+        env:
+          MODE: ${{ inputs.setup }}
+        run: |
+          git clone -q --depth 1 -b stw-store-shots "https://github.com/$GITHUB_REPOSITORY" "$RUNNER_TEMP/setup"
+          node stunt-world/app/store/asc-setup.mjs "$MODE" "$RUNNER_TEMP/setup"
       - name: Fill the product page
+        if: inputs.setup == 'listing'
         run: |
           git clone -q --depth 1 -b stw-store-shots "https://github.com/$GITHUB_REPOSITORY" "$RUNNER_TEMP/shots"
           node store/asc-listing.mjs stunt-world/app/store/ios/listing-iphone.json "$RUNNER_TEMP/shots/iphone"
