@@ -1,16 +1,16 @@
 {
-  "_note": "Every store and ad id for Stunt World. These are Google's public TEST ids: replace all six with the ids of the Stunt World apps in BIRCO's AdMob account (ca-app-pub-5250558350593664) before a release. The build workflows refuse to upload while a test id is here.",
+  "_note": "Every store and ad id for Stunt World. Real ids of the Stunt World apps in BIRCO's AdMob account (created 2026-12-27). Not secret. Never tap real ads yourself.",
   "productId": "stuntworld_no_ads",
   "admob": {
     "android": {
-      "appId": "ca-app-pub-3940256099942544~3347511713",
-      "rewarded": "ca-app-pub-3940256099942544/5224354917",
-      "interstitial": "ca-app-pub-3940256099942544/1033173712"
+      "appId": "ca-app-pub-5250558350593664~3609533249",
+      "rewarded": "ca-app-pub-5250558350593664/5441489669",
+      "interstitial": "ca-app-pub-5250558350593664/6754571337"
     },
     "ios": {
-      "appId": "ca-app-pub-3940256099942544~1458002511",
-      "rewarded": "ca-app-pub-3940256099942544/1712485313",
-      "interstitial": "ca-app-pub-3940256099942544/4411468910"
+      "appId": "ca-app-pub-5250558350593664~9324894351",
+      "rewarded": "ca-app-pub-5250558350593664/2512073993",
+      "interstitial": "ca-app-pub-5250558350593664/7084697649"
     }
   },
   "childDirected": true,
