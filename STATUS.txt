@@ -1,0 +1,6 @@
+result success
+status uploaded 1.0.0 (105) to TestFlight
+version 1.0.0 (105)
+commit 7dc3ff20146e7d16ec254945722eb62907e769a4
+branch claude/stunt-world-real-ads
+run 52154365938
