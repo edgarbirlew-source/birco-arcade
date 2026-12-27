@@ -1,6 +1,8 @@
 // BIRCO store-app monetization, shared by every BIRCO game's Capacitor app (bundle it with esbuild).
 //   1. Full Game: one non-consumable purchase that unlocks everything and removes all ads and promos.
-//   2. Rewarded ads (Google AdMob): only when the player taps to watch for a reward. No banners, no interstitials.
+//   2. Rewarded ads (Google AdMob): only when the player taps to watch for a reward. No banners.
+//   3. Ads between levels, only for a game whose ids name an `interstitial` unit (Edgar, 2026-12-27). The game decides when; it must be
+//      after a level has ended, never as one begins (Google Play's ad rules).
 // The game talks to window.BircoStore; the web version has no BircoStore, so it stays free with no ads.
 //
 // const cfg = { productId: 'mygame_full_game',
@@ -9,7 +11,7 @@
 // installBircoStore(cfg)
 import { Capacitor } from '@capacitor/core';
 import { NativePurchases, PURCHASE_TYPE } from '@capgo/native-purchases';
-import { AdMob, RewardAdPluginEvents, AdmobConsentStatus, MaxAdContentRating } from '@capacitor-community/admob';
+import { AdMob, InterstitialAdPluginEvents, RewardAdPluginEvents, AdmobConsentStatus, MaxAdContentRating } from '@capacitor-community/admob';
 
 const TEST_PUB = 'ca-app-pub-3940256099942544/'; // Google's official test ad units
 
@@ -20,11 +22,13 @@ export function installBircoStore(cfg) {
   const ID = cfg.productId;
   const good = (p) => p.productIdentifier === ID && (platform !== 'android' || p.purchaseState === '1' || p.purchaseState == null);
   const unit = (cfg.admob && cfg.admob[platform] && cfg.admob[platform].rewarded) || '';
+  const betweenUnit = (cfg.admob && cfg.admob[platform] && cfg.admob[platform].interstitial) || '';
   const testing = unit.startsWith(TEST_PUB);
 
   let adsState = 'off'; // off -> starting -> ready | none (no consent / no fill)
   let privacyRequired = false;
   let loaded = null;
+  let between = false; // an ad between levels is loaded
 
   async function startAds() {
     if (!unit || adsState !== 'off') return;
@@ -36,7 +40,7 @@ export function installBircoStore(cfg) {
       privacyRequired = info.privacyOptionsRequirementStatus === 'REQUIRED';
       if (!info.canRequestAds) { adsState = 'none'; return; }
       // ... then Apple's App Tracking Transparency prompt (iPhone only, asked once).
-      if (platform === 'ios' && !cfg.childDirected) {
+      if (platform === 'ios' && !cfg.childDirected && !cfg.noTracking) {
         const t = await AdMob.trackingAuthorizationStatus().catch(() => null);
         if (t && t.status === 'notDetermined') await AdMob.requestTrackingAuthorization().catch(() => {});
       }
@@ -47,13 +51,19 @@ export function installBircoStore(cfg) {
       });
       adsState = 'ready';
       preload();
+      preloadBetween();
     } catch (e) {
       adsState = 'none';
     }
   }
   function preload() {
     if (adsState !== 'ready' || loaded) return;
-    loaded = AdMob.prepareRewardVideoAd({ adId: unit, isTesting: testing, npa: !!cfg.childDirected }).then(() => true, () => { loaded = null; return false; });
+    loaded = AdMob.prepareRewardVideoAd({ adId: unit, isTesting: testing, npa: !!cfg.childDirected || !!cfg.noTracking }).then(() => true, () => { loaded = null; return false; });
+  }
+  function preloadBetween() {
+    if (adsState !== 'ready' || between || !betweenUnit) return;
+    AdMob.prepareInterstitial({ adId: betweenUnit, isTesting: betweenUnit.startsWith(TEST_PUB), npa: !!cfg.childDirected || !!cfg.noTracking })
+      .then(() => { between = true; }, () => { setTimeout(preloadBetween, 60000); });
   }
 
   window.BircoStore = {
@@ -94,6 +104,19 @@ export function installBircoStore(cfg) {
           finally { h.remove(); loaded = null; setTimeout(preload, 500); }
           return rewarded;
         } catch (e) { loaded = null; setTimeout(preload, 2000); return false; }
+      },
+      // Shows one ad between levels if one has loaded; never keeps the player waiting for it. Resolves true once it has been closed.
+      async between() {
+        if (adsState !== 'ready' || !between) return false;
+        between = false;
+        const hooks = [];
+        try {
+          const closed = new Promise((done) => { hooks.push(AdMob.addListener(InterstitialAdPluginEvents.Dismissed, () => done(true)), AdMob.addListener(InterstitialAdPluginEvents.FailedToShow, () => done(false))); });
+          await Promise.all(hooks);
+          await AdMob.showInterstitial();
+          return await Promise.race([closed, new Promise((done) => { setTimeout(() => done(true), 120000); })]); // never leaves the player stuck if the phone does not say it closed
+        } catch (e) { return false; }
+        finally { hooks.forEach((h) => h.then((x) => x.remove(), () => {})); setTimeout(preloadBetween, 500); }
       },
       privacyRequired: () => privacyRequired,
       privacyOptions: () => AdMob.showPrivacyOptionsForm(),

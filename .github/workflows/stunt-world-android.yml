@@ -37,6 +37,7 @@ jobs:
           npx cap add android
           npm run assets -- --android
           npx cap sync android
+          node native-config.mjs android
       - name: Set version
         working-directory: stunt-world/app/android
         run: |
@@ -52,7 +53,7 @@ jobs:
           sed -i '/<style name="AppTheme.NoActionBar"/a\        <item name="android:windowBackground">@color/stw_navy</item>' $S
           echo '<resources><color name="stw_navy">#0b1830</color></resources>' > app/src/main/res/values/stw_colors.xml
           grep -q "@color/stw_navy" $S
-          echo "VERSION_LABEL=$NAME-$CODE" >> "$GITHUB_ENV"
+          echo "VERSION_LABEL=$NAME-$CODE$(grep -q 3940256099942544 ../monetization.json && echo -TESTADS)" >> "$GITHUB_ENV"
       - name: Build
         working-directory: stunt-world/app/android
         run: ./gradlew --no-daemon bundleRelease assembleDebug
@@ -60,7 +61,8 @@ jobs:
         run: |
           APK=stunt-world/app/android/app/build/outputs/apk/debug/app-debug.apk
           "$(ls -d $ANDROID_HOME/build-tools/* | sort -V | tail -1)/aapt2" dump badging "$APK" | grep -E "^package|dkVersion|uses-permission|application-label:|native-code" | tee "$RUNNER_TEMP/badging.txt"
-          ! grep -E "AD_ID|LOCATION|CAMERA|RECORD_AUDIO|BILLING" "$RUNNER_TEMP/badging.txt"
+          grep -q "com.android.vending.BILLING" "$RUNNER_TEMP/badging.txt"
+          ! grep -E "AD_ID|TOPICS|LOCATION|CAMERA|RECORD_AUDIO" "$RUNNER_TEMP/badging.txt"
       - name: Start it on an Android phone emulator
         timeout-minutes: 15
         run: |
@@ -75,15 +77,21 @@ jobs:
           $ANDROID_HOME/emulator/emulator -avd phone -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -memory 4096 > "$RUNNER_TEMP/emu.log" 2>&1 &
           ADB=$ANDROID_HOME/platform-tools/adb; timeout 180 $ADB wait-for-device
           timeout 400 bash -c "until [ \"\$($ADB shell getprop sys.boot_completed | tr -d '\r')\" = 1 ]; do sleep 3; done"
+          # The emulator draws 3D without a graphics chip, so a small screen keeps it able to answer. Pictures are tried a few times.
+          $ADB shell wm size 540x1200; $ADB shell wm density 210
           $ADB install -r stunt-world/app/android/app/build/outputs/apk/debug/app-debug.apk
-          $ADB shell cmd connectivity airplane-mode enable
-          $ADB shell am start -W -n com.birco.stuntworld/.MainActivity; sleep 75
-          mkdir -p "$RUNNER_TEMP/shots"; $ADB exec-out screencap -p > "$RUNNER_TEMP/shots/android.png"
-          # a look at a level too: taps Play, then level 1 (places on a 1080 x 2400 screen)
-          $ADB shell input tap 330 1800; sleep 15; $ADB exec-out screencap -p > "$RUNNER_TEMP/shots/android-levels.png"
-          $ADB shell input tap 540 420; sleep 60; $ADB exec-out screencap -p > "$RUNNER_TEMP/shots/android-drive.png"
-          $ADB logcat -d | grep -E "Capacitor/Console|FATAL|AndroidRuntime" | tail -30 | tee "$RUNNER_TEMP/shots/android-log.txt"
-          $ADB shell pidof com.birco.stuntworld
+          mkdir -p "$RUNNER_TEMP/shots"
+          shot() { for n in 1 2 3 4; do timeout 60 $ADB exec-out screencap -p > "$RUNNER_TEMP/shots/$1.png" && [ -s "$RUNNER_TEMP/shots/$1.png" ] && return 0; echo "no picture yet ($1, try $n)"; sleep 10; done; rm -f "$RUNNER_TEMP/shots/$1.png"; echo "::warning::no picture $1"; }
+          tap() { timeout 60 $ADB shell input tap "$1" "$2" || echo "::warning::tap did not go through"; }
+          $ADB shell am start -W -n com.birco.stuntworld/.MainActivity; sleep 75; shot android
+          # a look at a level too: taps Play, then level 1 (places on a 540 x 1200 screen)
+          tap 165 900; sleep 15; shot android-levels
+          tap 270 210; sleep 60; shot android-drive
+          (timeout 90 $ADB logcat -d || true) > "$RUNNER_TEMP/logcat.txt"
+          grep -E "Capacitor/Console|FATAL|AndroidRuntime|Ads *:" "$RUNNER_TEMP/logcat.txt" | tail -40 | tee "$RUNNER_TEMP/shots/android-log.txt" || true
+          if grep -A3 "FATAL EXCEPTION" "$RUNNER_TEMP/logcat.txt" | grep -q "com.birco.stuntworld"; then echo "the app crashed"; exit 1; fi
+          ls "$RUNNER_TEMP"/shots/android.png
+          timeout 60 $ADB shell pidof com.birco.stuntworld
           $ADB emu kill || true
       - name: Sign the bundle with the BIRCO games upload key
         env:

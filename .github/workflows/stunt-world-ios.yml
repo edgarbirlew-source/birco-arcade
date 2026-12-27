@@ -51,6 +51,7 @@ jobs:
           npx cap add ios
           npm run assets -- --ios
           npx cap sync ios
+          node native-config.mjs ios ${{ inputs.mode == 'upload' && 'release' || '' }}
       - name: Set version
         working-directory: stunt-world/app/ios/App
         run: |
