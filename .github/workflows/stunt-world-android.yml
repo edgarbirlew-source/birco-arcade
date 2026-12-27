@@ -37,6 +37,7 @@ jobs:
           npx cap add android
           npm run assets -- --android
           npx cap sync android
+          node native-config.mjs android
       - name: Set version
         working-directory: stunt-world/app/android
         run: |
@@ -52,7 +53,7 @@ jobs:
           sed -i '/<style name="AppTheme.NoActionBar"/a\        <item name="android:windowBackground">@color/stw_navy</item>' $S
           echo '<resources><color name="stw_navy">#0b1830</color></resources>' > app/src/main/res/values/stw_colors.xml
           grep -q "@color/stw_navy" $S
-          echo "VERSION_LABEL=$NAME-$CODE" >> "$GITHUB_ENV"
+          echo "VERSION_LABEL=$NAME-$CODE$(grep -q 3940256099942544 ../monetization.json && echo -TESTADS)" >> "$GITHUB_ENV"
       - name: Build
         working-directory: stunt-world/app/android
         run: ./gradlew --no-daemon bundleRelease assembleDebug
@@ -60,7 +61,8 @@ jobs:
         run: |
           APK=stunt-world/app/android/app/build/outputs/apk/debug/app-debug.apk
           "$(ls -d $ANDROID_HOME/build-tools/* | sort -V | tail -1)/aapt2" dump badging "$APK" | grep -E "^package|dkVersion|uses-permission|application-label:|native-code" | tee "$RUNNER_TEMP/badging.txt"
-          ! grep -E "AD_ID|LOCATION|CAMERA|RECORD_AUDIO|BILLING" "$RUNNER_TEMP/badging.txt"
+          grep -q "com.android.vending.BILLING" "$RUNNER_TEMP/badging.txt"
+          ! grep -E "AD_ID|TOPICS|LOCATION|CAMERA|RECORD_AUDIO" "$RUNNER_TEMP/badging.txt"
       - name: Start it on an Android phone emulator
         timeout-minutes: 15
         run: |
@@ -76,7 +78,6 @@ jobs:
           ADB=$ANDROID_HOME/platform-tools/adb; timeout 180 $ADB wait-for-device
           timeout 400 bash -c "until [ \"\$($ADB shell getprop sys.boot_completed | tr -d '\r')\" = 1 ]; do sleep 3; done"
           $ADB install -r stunt-world/app/android/app/build/outputs/apk/debug/app-debug.apk
-          $ADB shell cmd connectivity airplane-mode enable
           $ADB shell am start -W -n com.birco.stuntworld/.MainActivity; sleep 75
           mkdir -p "$RUNNER_TEMP/shots"; $ADB exec-out screencap -p > "$RUNNER_TEMP/shots/android.png"
           # a look at a level too: taps Play, then level 1 (places on a 1080 x 2400 screen)

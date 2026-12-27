@@ -1,12 +1,15 @@
-// Store-app bridge for Stunt World: full screen, splash screen, a screen that stays on while driving, and the Android back button.
-// No purchases, ads, analytics, tracking or accounts, and no network calls.
+// Store-app bridge for Stunt World: ads and the No ads purchase (shared BIRCO module), full screen, splash screen, a screen that stays on while driving, and the Android back button.
+// No analytics, tracking or accounts. The game's side of ads and the purchase is src/money.js in birco-stunt-cars.
 import { Capacitor } from '@capacitor/core';
 import { App } from '@capacitor/app';
 import { KeepAwake } from '@capacitor-community/keep-awake';
 import { StatusBar } from '@capacitor/status-bar';
 import { SplashScreen } from '@capacitor/splash-screen';
+import { installBircoStore } from '../../../birco/native/monetize.js';
+import cfg from '../monetization.json';
 
 if (Capacitor.isNativePlatform()) {
+  installBircoStore(cfg);
   StatusBar.hide().catch(() => {});
   addEventListener('load', () => setTimeout(() => SplashScreen.hide().catch(() => {}), 300));
 
@@ -19,15 +22,8 @@ if (Capacitor.isNativePlatform()) {
   Object.defineProperty(navigator, 'wakeLock', { configurable: true, value: { request } });
 
   // Back does what the back arrow on the screen does. On the title screen it leaves the app.
-  const press = (code) => dispatchEvent(new KeyboardEvent('keydown', { code }));
   App.addListener('backButton', () => {
-    const screen = document.body.dataset.screen;
-    if (!screen) location.href = '/'; // privacy or help page
-    else if (screen === 'play') press('Escape');
-    else if (screen === 'panel') {
-      press('Escape'); // goes on driving after a pause
-      if (document.body.dataset.screen === 'panel') [...document.querySelectorAll('#panel .stack button')].find((b) => !b.hidden && ['Levels', 'Races', 'Back'].includes(b.textContent))?.click();
-    } else if (screen === 'map' || screen === 'garage') document.querySelector(`#${screen} .back`).click();
-    else App.minimizeApp();
+    if (!document.body.dataset.screen) location.href = '/'; // privacy or help page
+    else if (!window.stuntBack?.()) App.minimizeApp();
   });
 }

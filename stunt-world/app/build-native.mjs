@@ -9,10 +9,12 @@ const from = process.env.STW_GAME_DIR; if (!from) throw new Error('set STW_GAME_
 rmSync('www', { recursive: true, force: true });
 cpSync(from, 'www', { recursive: true, filter: (f) => !/(^|\/)(\.git|WEB\.txt)$/.test(f) });
 
-// The app must be the store build: no leaderboard, so nothing leaves the device.
+// The app must be the store build: no leaderboard, and with the game's side of ads and the No ads purchase.
 for (const f of readdirSync('www/assets').filter((n) => n.endsWith('.js'))) if (readFileSync(`www/assets/${f}`, 'utf8').includes('/api/')) throw new Error(`${f} talks to the score service; make it with npm run build:store`);
 
-await build({ entryPoints: ['src/native.js'], bundle: true, format: 'iife', minify: true, outfile: 'www/native.js', target: 'es2020' });
+if (!readdirSync('www/assets').some((n) => n.endsWith('.js') && readFileSync(`www/assets/${n}`, 'utf8').includes('stunt-world-no-ads'))) throw new Error('this game build has no ads and purchase part');
+
+await build({ entryPoints: ['src/native.js'], bundle: true, format: 'iife', minify: true, outfile: 'www/native.js', target: 'es2020', nodePaths: ['node_modules'] });
 // Same rules as the live site, except that Capacitor needs its own inline bridge script.
 // iPhones serve the app from capacitor://localhost, which 'self' does not always cover, so it is named.
 const me = "'self' capacitor://localhost https://localhost";
