@@ -74,7 +74,7 @@ jobs:
           (yes || true) | $T/sdkmanager --install "$IMG" emulator platform-tools > /dev/null
           export ANDROID_AVD_HOME="$HOME/.android/avd"; mkdir -p "$ANDROID_AVD_HOME"   # avdmanager and the emulator look in different places by default
           echo no | $T/avdmanager create avd -n phone -k "$IMG" -d pixel_6 --force
-          $ANDROID_HOME/emulator/emulator -avd phone -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -memory 4096 > "$RUNNER_TEMP/emu.log" 2>&1 &
+          $ANDROID_HOME/emulator/emulator -avd phone -no-window -no-audio -no-boot-anim -no-snapshot -gpu swangle_indirect -memory 4096 > "$RUNNER_TEMP/emu.log" 2>&1 &
           ADB=$ANDROID_HOME/platform-tools/adb; timeout 180 $ADB wait-for-device
           timeout 400 bash -c "until [ \"\$($ADB shell getprop sys.boot_completed | tr -d '\r')\" = 1 ]; do sleep 3; done"
           # The emulator draws 3D without a graphics chip, so a small screen keeps it able to answer. Pictures are tried a few times.
@@ -84,9 +84,11 @@ jobs:
           shot() { for n in 1 2 3 4; do timeout 60 $ADB exec-out screencap -p > "$RUNNER_TEMP/shots/$1.png" && [ -s "$RUNNER_TEMP/shots/$1.png" ] && return 0; echo "no picture yet ($1, try $n)"; sleep 10; done; rm -f "$RUNNER_TEMP/shots/$1.png"; echo "::warning::no picture $1"; }
           tap() { timeout 60 $ADB shell input tap "$1" "$2" || echo "::warning::tap did not go through"; }
           $ADB shell am start -W -n com.birco.stuntworld/.MainActivity; sleep 75; shot android
-          # a look at a level too: taps Play, then level 1 (places on a 540 x 1200 screen)
-          tap 165 900; sleep 15; shot android-levels
-          tap 270 210; sleep 60; shot android-drive
+          # Two runs of level 1 without steering, so both end early (places on a 540 x 1200 screen). After the second an ad between levels is due.
+          tap 161 802; sleep 12; shot android-levels
+          tap 270 225; sleep 20; shot android-drive
+          sleep 70; shot android-results
+          tap 270 650; sleep 90; shot android-after-second-run
           (timeout 90 $ADB logcat -d || true) > "$RUNNER_TEMP/logcat.txt"
           grep -E "Capacitor/Console|FATAL|AndroidRuntime|Ads *:" "$RUNNER_TEMP/logcat.txt" | tail -40 | tee "$RUNNER_TEMP/shots/android-log.txt" || true
           if grep -A3 "FATAL EXCEPTION" "$RUNNER_TEMP/logcat.txt" | grep -q "com.birco.stuntworld"; then echo "the app crashed"; exit 1; fi
