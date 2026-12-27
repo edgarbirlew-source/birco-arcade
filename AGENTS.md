@@ -38,3 +38,8 @@ If the connector is down, retry once, then work from AGENTS.md and STATUS.md and
 
 ## Store submissions (Edgar 2026-12-27)
 There is already an App Store Submissions head. Do not submit to any store yourself. When your app is ready, write "READY FOR STORE SUBMISSION" at the top of your STATUS.md. The submissions head takes over from there.
+
+## Art and model assets (Edgar 2026-12-27)
+1. Before rendering or building any character or model asset, check edgarbirlew-source/birco-modelforge and reuse what fits. Never edit ModelForge from another project.
+2. Render imagery with Birco Post first. Use OpenArt only if Birco Post fails.
+3. Existing spending-approval rules still apply to paid renders.
