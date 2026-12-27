@@ -78,17 +78,18 @@ jobs:
           xcodebuild -project App.xcodeproj -scheme App -configuration Release -sdk iphonesimulator \
             -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO -derivedDataPath "$RUNNER_TEMP/dd" build | tail -20
           [ -n "$ASC_KEY_ID" ] || echo "STATUS=compiled-only (check mode, nothing uploaded)" >> "$GITHUB_ENV"
-      - name: Start it on an iPhone and an iPad simulator
+      - name: Start it on an iPad and an iPhone simulator
         if: env.ASC_KEY_ID == ''
         timeout-minutes: 35   # a first simulator boot on GitHub's Mac takes 7 minutes or more
         run: |
           APP=$(ls -d "$RUNNER_TEMP"/dd/Build/Products/Release-iphonesimulator/*.app); mkdir -p "$RUNNER_TEMP/shots"
-          for KIND in "iPhone" "iPad"; do
+          for KIND in "iPad" "iPhone"; do
             ID=$(xcrun simctl list devices available | grep "$KIND" | tail -1 | grep -oE '[0-9A-F-]{36}')
-            xcrun simctl boot "$ID"; xcrun simctl bootstatus "$ID"; xcrun simctl install "$ID" "$APP"
+            xcrun simctl boot "$ID"; xcrun simctl bootstatus "$ID" | tail -1; xcrun simctl install "$ID" "$APP"
             xcrun simctl launch "$ID" "$BUNDLE_ID"; sleep 60
             xcrun simctl io "$ID" screenshot "$RUNNER_TEMP/shots/$KIND.png"
             xcrun simctl spawn "$ID" launchctl list | grep "$BUNDLE_ID"
+            echo "$KIND ($ID) started and still running after 60 seconds"
             xcrun simctl shutdown "$ID"
           done
       - name: Sign and upload to TestFlight
