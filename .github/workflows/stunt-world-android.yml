@@ -84,9 +84,11 @@ jobs:
           shot() { for n in 1 2 3 4; do timeout 60 $ADB exec-out screencap -p > "$RUNNER_TEMP/shots/$1.png" && [ -s "$RUNNER_TEMP/shots/$1.png" ] && return 0; echo "no picture yet ($1, try $n)"; sleep 10; done; rm -f "$RUNNER_TEMP/shots/$1.png"; echo "::warning::no picture $1"; }
           tap() { timeout 60 $ADB shell input tap "$1" "$2" || echo "::warning::tap did not go through"; }
           $ADB shell am start -W -n com.birco.stuntworld/.MainActivity; sleep 75; shot android
-          # a look at a level too: taps Play, then level 1 (places on a 540 x 1200 screen)
-          tap 165 900; sleep 15; shot android-levels
-          tap 270 210; sleep 60; shot android-drive
+          # Two runs of level 1 without steering, so both end early (places on a 540 x 1200 screen). After the second an ad between levels is due.
+          tap 161 802; sleep 12; shot android-levels
+          tap 270 225; sleep 20; shot android-drive
+          sleep 70; shot android-results
+          tap 270 650; sleep 90; shot android-after-second-run
           (timeout 90 $ADB logcat -d || true) > "$RUNNER_TEMP/logcat.txt"
           grep -E "Capacitor/Console|FATAL|AndroidRuntime|Ads *:" "$RUNNER_TEMP/logcat.txt" | tail -40 | tee "$RUNNER_TEMP/shots/android-log.txt" || true
           if grep -A3 "FATAL EXCEPTION" "$RUNNER_TEMP/logcat.txt" | grep -q "com.birco.stuntworld"; then echo "the app crashed"; exit 1; fi
