@@ -1,0 +1,43 @@
+name: Freestyle Shred Windows
+
+# Makes the Microsoft Store package of Freestyle Shred: a PWABuilder (open source, by Microsoft) package of the live website, so there are
+# no ads and nothing to buy in it (the website has neither). Identity is from Partner Center > Freestyle Shred > Product identity (public).
+# The package is pushed to the freestyle-shred-windows-builds branch and uploaded in Partner Center.
+on:
+  workflow_dispatch:
+  push:
+    branches: [claude/freestyle-shred-windows]
+
+permissions:
+  contents: write
+
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ask PWABuilder for the package
+        run: |
+          curl -fsS https://freestyleshred.com/site.webmanifest -o manifest.json
+          jq -n --slurpfile m manifest.json '{
+            name: "Freestyle Shred", packageId: "BIRCOInc.FreestyleShred", version: "1.0.1.0",
+            publisher: { displayName: "BIRCO, Inc.", commonName: "CN=147EDDC1-5AD3-47BB-96CF-9B540C379607" },
+            url: "https://freestyleshred.com/", manifestUrl: "https://freestyleshred.com/site.webmanifest", manifest: $m[0],
+            resourceLanguage: "en-us", allowSigning: true, classicPackage: { generate: true, version: "1.0.0.0" },
+            images: { baseImage: "https://freestyleshred.com/icons/fs-512.png", backgroundColor: "#0b1f3f", padding: 0 }
+          }' > request.json
+          code=$(curl -sS -m 600 -o package.zip -w '%{http_code}' -H 'Content-Type: application/json' -H 'platform-identifier: birco-ci' \
+            --data-binary @request.json https://pwabuilder-windows-docker.azurewebsites.net/msix/generatezip)
+          echo "HTTP $code"
+          [ "$code" = 200 ] || { head -c 3000 package.zip; exit 1; }
+          unzip -l package.zip
+      - name: Check the identity inside the package
+        run: |
+          mkdir out && unzip -q -j package.zip '*.msixbundle' '*.appxbundle' '*.msix' '*.appx' -d out || true
+          ls -l out; [ -n "$(ls out)" ]
+          for f in out/*; do echo "== $f"; unzip -p "$f" AppxMetadata/AppxBundleManifest.xml 2>/dev/null | grep -o '<Identity[^>]*>' || unzip -p "$f" AppxManifest.xml | grep -o '<Identity[^>]*>'; done
+      - name: Publish to the freestyle-shred-windows-builds branch
+        run: |
+          cd out && printf 'commit %s\nrun %s\n' "$GITHUB_SHA" "$GITHUB_RUN_ID" > BUILD.txt && sha256sum -- *x* >> BUILD.txt
+          git init -q -b freestyle-shred-windows-builds && git add . \
+            && git -c user.name=freestyle-shred-ci -c user.email=freestyle-shred-ci@users.noreply.github.com commit -qm "Freestyle Shred Windows package" \
+            && git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${GITHUB_REPOSITORY}.git" freestyle-shred-windows-builds
