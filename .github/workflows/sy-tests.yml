@@ -1,0 +1,19 @@
+name: Smash Yard browser tests
+on:
+  push:
+    branches: ['claude/sy-1.0.2-tests']
+permissions:
+  contents: write
+jobs:
+  t:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '22' }
+      - run: npm i -g playwright && npx playwright install --with-deps chromium
+      - name: Tests
+        shell: bash
+        run: |
+          export NODE_PATH=$(npm root -g); cd smash-yard/app && npm ci && npm run build && node test-smoke.cjs
