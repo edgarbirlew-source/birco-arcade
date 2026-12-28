@@ -1,0 +1,7 @@
+App 6853181834 Stunt Arena
+In-app purchase 6853184376 No ads MISSING_METADATA
+Price before: unknown (GET /v1/inAppPurchasePriceSchedules/6853184376/manualPrices?include=inAppPurchasePricePoint,territory&limit=50 -> 404 ["There is no resource of type 'inAppPurchasePriceSchedules' with id '6853184376'"])
+US price point 1.99 eyJzIjoiNjg1MzE4NDM3NiIsInQiOiJVU0EiLCJwIjoiMTAwMjMifQ
+Price schedule set: US base 1.99 starting now
+Price after: USA 1.99 from now
+run 52328407068 result success
