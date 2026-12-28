@@ -1,0 +1,43 @@
+name: Chains and Treads iPhone device file
+
+# Builds an UNSIGNED .ipa of Chains and Treads for a rented real iPhone, for the screen recording App Review asks for.
+# Uses no secrets and never touches App Store Connect.
+on:
+  push:
+    branches: [claude/chains-device-ipa]
+
+permissions:
+  contents: write
+
+jobs:
+  ipa:
+    runs-on: macos-26
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '22' }
+      - name: Make the iPhone project
+        working-directory: chains-and-treads/app
+        run: |
+          git clone -q --depth 1 -b chains-web "https://github.com/$GITHUB_REPOSITORY" "$RUNNER_TEMP/web"
+          export CHAINS_WEB_DIR="$RUNNER_TEMP/web"
+          npm ci --no-audit --no-fund
+          npm run build
+          npx cap add ios
+          npm run assets -- --ios
+          npx cap sync ios
+          node native-config.mjs ios release
+      - name: Build for a real device and pack the .ipa
+        working-directory: chains-and-treads/app/ios/App
+        run: |
+          xcodebuild -project App.xcodeproj -scheme App -configuration Release -sdk iphoneos \
+            -destination 'generic/platform=iOS' CODE_SIGNING_ALLOWED=NO -derivedDataPath "$RUNNER_TEMP/dd" build | tail -20
+          mkdir -p "$RUNNER_TEMP/out/Payload"
+          cp -R "$RUNNER_TEMP"/dd/Build/Products/Release-iphoneos/*.app "$RUNNER_TEMP/out/Payload/"
+          cd "$RUNNER_TEMP/out" && zip -qry ChainsAndTreads-unsigned.ipa Payload && ls -l ChainsAndTreads-unsigned.ipa
+      - name: Put the .ipa on its own branch for the device cloud upload
+        run: |
+          cd "$RUNNER_TEMP/out" && git init -q -b chains-ios-device-file . && git add ChainsAndTreads-unsigned.ipa
+          git -c user.name=github-actions -c user.email=41898282+github-actions[bot]@users.noreply.github.com commit -qm "Unsigned Chains and Treads .ipa"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/$GITHUB_REPOSITORY" chains-ios-device-file
