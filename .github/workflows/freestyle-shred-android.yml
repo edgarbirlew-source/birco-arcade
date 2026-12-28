@@ -85,6 +85,7 @@ jobs:
           $ADB shell am start -W -n com.birco.freestyleshred/.MainActivity; sleep 75; shot android
           (timeout 90 $ADB logcat -d || true) > "$RUNNER_TEMP/logcat.txt"
           grep -E "Capacitor/Console|FATAL|AndroidRuntime|Ads *:" "$RUNNER_TEMP/logcat.txt" | tail -40 | tee "$RUNNER_TEMP/shots/android-log.txt" || true
+          echo "--- crash and process-death lines ---"; grep -E "F DEBUG|F libc|Fatal signal|has died|lowmemorykiller|Killing [0-9]+:|Render process|renderer .*(crash|gone)|com\.birco" "$RUNNER_TEMP/logcat.txt" | grep -v -E "F DEBUG +: +#([2-9][0-9])" | head -120 || true
           if grep -A3 "FATAL EXCEPTION" "$RUNNER_TEMP/logcat.txt" | grep -q "com.birco.freestyleshred"; then echo "the app crashed"; exit 1; fi
           ls "$RUNNER_TEMP"/shots/android.png
           timeout 60 $ADB shell pidof com.birco.freestyleshred
