@@ -1,0 +1,50 @@
+name: Shred World iPhone device file
+
+# Builds an UNSIGNED .ipa of Shred World for a rented real iPhone (the device cloud signs it itself).
+# Used to make the screen recording App Review asks for. Uses no secrets and never touches App Store Connect.
+on:
+  workflow_dispatch:
+  push:
+    branches: [claude/shred-world-device-ipa]
+
+permissions:
+  contents: write
+
+jobs:
+  ipa:
+    runs-on: macos-26
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '22' }
+      - name: Make the iPhone project
+        working-directory: shred-world/app
+        run: |
+          git clone -q --depth 1 -b shred-world-web "https://github.com/$GITHUB_REPOSITORY" "$RUNNER_TEMP/web" \
+            || git clone -q --depth 1 -b shred-world-web "https://x-access-token:${{ github.token }}@github.com/$GITHUB_REPOSITORY" "$RUNNER_TEMP/web"
+          export SW_GAME_DIR="$RUNNER_TEMP/web"
+          npm ci --no-audit --no-fund
+          npm run build
+          npx cap add ios
+          npm run assets -- --ios
+          npx cap sync ios
+      - name: Build for a real device and pack the .ipa
+        working-directory: shred-world/app/ios/App
+        run: |
+          xcodebuild -project App.xcodeproj -scheme App -configuration Release -sdk iphoneos \
+            -destination 'generic/platform=iOS' CODE_SIGNING_ALLOWED=NO -derivedDataPath "$RUNNER_TEMP/dd" build | tail -20
+          mkdir -p "$RUNNER_TEMP/out/Payload"
+          cp -R "$RUNNER_TEMP"/dd/Build/Products/Release-iphoneos/*.app "$RUNNER_TEMP/out/Payload/"
+          cd "$RUNNER_TEMP/out" && zip -qry ShredWorld-unsigned.ipa Payload && ls -l ShredWorld-unsigned.ipa
+      - uses: actions/upload-artifact@v4
+        with:
+          name: shred-world-unsigned-ipa
+          path: ${{ runner.temp }}/out/ShredWorld-unsigned.ipa
+          retention-days: 14
+          if-no-files-found: error
+      - name: Put the .ipa on its own branch for the device cloud upload
+        run: |
+          cd "$RUNNER_TEMP/out" && git init -q -b sw-ios-device-file . && git add ShredWorld-unsigned.ipa
+          git -c user.name=github-actions -c user.email=41898282+github-actions[bot]@users.noreply.github.com commit -qm "Unsigned Shred World .ipa"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/$GITHUB_REPOSITORY" sw-ios-device-file
