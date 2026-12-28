@@ -1,0 +1,18 @@
+{
+  "_note": "Every store and ad id for Chains and Treads. Real ids of the Chains and Treads apps in BIRCO's AdMob account (created 2026-12-28). Not secret. Never tap real ads yourself.",
+  "productId": "chainsandtreads_no_ads",
+  "admob": {
+    "android": {
+      "appId": "ca-app-pub-5250558350593664~9595612235",
+      "rewarded": "ca-app-pub-5250558350593664/7345899595",
+      "interstitial": "ca-app-pub-5250558350593664/8282530561"
+    },
+    "ios": {
+      "appId": "ca-app-pub-5250558350593664~5621754389",
+      "rewarded": "ca-app-pub-5250558350593664/6342286606",
+      "interstitial": "ca-app-pub-5250558350593664/3406654589"
+    }
+  },
+  "childDirected": true,
+  "maxAdContentRating": "General"
+}

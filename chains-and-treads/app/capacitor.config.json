@@ -1,0 +1,13 @@
+{
+  "appId": "com.birco.chainsandtreads",
+  "appName": "Chains and Treads",
+  "webDir": "www",
+  "backgroundColor": "#13212e",
+  "android": { "backgroundColor": "#13212e", "allowMixedContent": false, "webContentsDebuggingEnabled": false },
+  "ios": { "backgroundColor": "#13212e", "contentInset": "never", "scrollEnabled": true },
+  "plugins": {
+    "SplashScreen": { "launchAutoHide": true, "launchShowDuration": 4000, "backgroundColor": "#13212e", "showSpinner": false },
+    "StatusBar": { "overlaysWebView": true },
+    "SystemBars": { "insetsHandling": "css" }
+  }
+}
