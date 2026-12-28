@@ -1,0 +1,2 @@
+body { margin: 0 auto; max-width: 680px; padding: max(20px, env(safe-area-inset-top)) 20px 40px; background: #0b0e14; color: #f5f7fb; font: 16px/1.5 system-ui, sans-serif; }
+a { color: #35b4ff; } .date { color: #a9b3c3; } h1 { line-height: 1.2; }

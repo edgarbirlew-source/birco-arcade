@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>Stunt Arena</title>
+<meta name="description" content="A 3D arena stunt car game. Flip, roll and drift for points, grab coins and unlock new vehicles.">
+<meta name="theme-color" content="#0b0e14">
+<link rel="icon" href="/icon-48.png" type="image/png">
+<link rel="apple-touch-icon" href="/icon-180.png">
+<link rel="manifest" href="/app.webmanifest">
+<meta property="og:title" content="Stunt Arena">
+<meta property="og:description" content="Flip, roll and drift for points, grab coins and unlock new vehicles.">
+<meta property="og:image" content="https://stuntarenagame.com/share.jpg">
+<meta name="twitter:card" content="summary_large_image">
+  <script type="module" crossorigin src="/assets/index-BfvBErp_.js"></script>
+  <link rel="stylesheet" crossorigin href="/assets/index-DZr5hkHb.css">
+</head>
+<body>
+<canvas id="view" aria-label="Stunt Arena game"></canvas>
+<div id="load"><img class="logo" src="/logo.webp" width="960" height="572" alt="Stunt Arena"><p>Rolling out the ramps</p></div>
+
+<svg id="art" width="0" height="0" aria-hidden="true">
+  <!-- Shared paint for the drawn controls. They are drawn here, not loaded, so they are sharp at any size and always show. -->
+  <linearGradient id="g-glass" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2b3240" stop-opacity="0.86"/><stop offset="1" stop-color="#090c12" stop-opacity="0.86"/></linearGradient>
+  <linearGradient id="g-rim" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="0.75"/><stop offset="1" stop-color="#fff" stop-opacity="0.16"/></linearGradient>
+  <radialGradient id="g-knob" cx="0.5" cy="0.2" r="0.9"><stop offset="0" stop-color="#5a6475"/><stop offset="0.55" stop-color="#232935"/><stop offset="1" stop-color="#0d1118"/></radialGradient>
+</svg>
+
+<main id="menu" hidden>
+  <header><h1><img class="logo" src="/logo.webp" width="960" height="572" alt="Stunt Arena"></h1><div class="purse"><i class="coin"></i><span id="purse">0</span></div><button id="sound" class="round" aria-label="Sound"><svg viewBox="0 0 48 48" aria-hidden="true"><path class="solid" d="M11 19.5h6l8-6.5v22l-8-6.5h-6z"/><path class="on" d="M30 19c2.5 3 2.5 7 0 10M34.5 15c5 5.5 5 12.5 0 18"/><path class="off" d="M31 20l8 8M39 20l-8 8"/></svg></button></header>
+  <section class="panel">
+    <div class="picker"><button id="prev" class="round" aria-label="Previous vehicle"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M28 14 18 24l10 10"/></svg></button><div><h2 id="car-name"></h2><p id="car-kind"></p></div><button id="next" class="round" aria-label="Next vehicle"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M20 14l10 10-10 10"/></svg></button></div>
+    <dl id="stats"></dl>
+    <div id="paints" role="group" aria-label="Paint"></div>
+    <button id="arena-now" aria-haspopup="dialog"><img id="arena-pic" alt=""><span><small id="arena-no"></small><b id="arena-name"></b></span><i id="arena-stars"></i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+    <button id="play" class="big">Play</button>
+    <p id="fine" hidden><button id="to-shop">No ads</button><button id="ad-choices" hidden>Ad choices</button><a href="/privacy.html">Privacy</a></p>
+  </section>
+</main>
+
+<section id="arenas" hidden role="dialog" aria-modal="true" aria-label="Arenas"><header><h2>Arenas</h2><p id="arenas-total"></p><button id="arenas-close" class="round" aria-label="Back"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M16 16l16 16M32 16L16 32"/></svg></button></header><div id="arena-list"></div></section>
+
+<div id="hud" hidden>
+  <div class="score"><span id="score">0</span><div id="combo" hidden><b id="combo-x">x2</b><i><u id="combo-bar"></u></i></div></div>
+  <div class="clock"><span id="time">2:00</span><div id="goal"><u id="goal-bar"></u><em></em><em></em><em></em></div></div>
+  <div class="right"><div class="purse"><i class="coin"></i><span id="got">0</span></div><button id="pause" class="round" aria-label="Pause"><svg viewBox="0 0 48 48" aria-hidden="true"><path class="solid" d="M16 14h5.5v20H16zM26.5 14H32v20h-5.5z"/></svg></button></div>
+  <p id="live"></p><p id="call" aria-live="polite"></p><p id="tip"></p>
+  <div id="stick"><svg viewBox="0 0 132 132" aria-hidden="true"><circle class="well" cx="66" cy="66" r="64"/><circle class="rim" cx="66" cy="66" r="64"/><path class="way" d="M66 9l5 6H61zM66 123l5-6H61zM9 66l6-5v10zM123 66l-6-5v10z"/></svg><i><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="30.5" fill="url(#g-knob)"/><circle class="rim" cx="32" cy="32" r="30.5"/><circle class="dish" cx="32" cy="32" r="19"/></svg></i></div>
+  <div id="pedals">
+    <button data-key="boost" class="boost" aria-label="Boost"><svg viewBox="0 0 72 72" aria-hidden="true"><circle class="glass" cx="36" cy="36" r="34"/><circle class="rim" cx="36" cy="36" r="34"/><circle class="gauge" cx="36" cy="36" r="33"/><circle id="boost-left" class="gauge full" cx="36" cy="36" r="33" pathLength="100" transform="rotate(-90 36 36)"/><g class="icon"><path class="solid" d="M36 12.5 49 24v7L36 19.5 23 31v-7zM36 23 49 34.5v7L36 30 23 41.5v-7z"/></g><text x="36" y="56">BOOST</text></svg></button>
+    <button data-key="drift" class="drift" aria-label="Drift"><svg viewBox="0 0 72 72" aria-hidden="true"><circle class="glass" cx="36" cy="36" r="34"/><circle class="rim" cx="36" cy="36" r="34"/><g class="icon"><path d="M22 40c0-12 7-19.5 19-20.5M32 41c0-7 4-11.5 11-12.5"/><path class="solid" d="M41 12l11 7.5-9.5 9z"/></g><text x="36" y="56">DRIFT</text></svg></button>
+    <button data-key="brake" class="brake" aria-label="Brake"><svg viewBox="0 0 80 84" aria-hidden="true"><rect class="glass" x="1.5" y="1.5" width="77" height="81" rx="17"/><rect class="rim" x="1.5" y="1.5" width="77" height="81" rx="17"/><g class="bars"><path d="M23 20H61"/><path d="M22.4 33H60.4"/><path d="M21.8 46H59.8"/></g><text x="40.0" y="71">BRAKE</text></svg></button>
+    <button data-key="gas" class="gas" aria-label="Gas"><svg viewBox="0 0 84 118" aria-hidden="true"><rect class="glass" x="1.5" y="1.5" width="81" height="115" rx="17"/><rect class="rim" x="1.5" y="1.5" width="81" height="115" rx="17"/><g class="bars"><path d="M23 20H65"/><path d="M22.4 33H64.4"/><path d="M21.8 46H63.8"/><path d="M21.2 59H63.2"/><path d="M20.6 72H62.6"/></g><text x="42.0" y="105">GAS</text></svg></button>
+  </div>
+</div>
+
+<div id="sheet" hidden role="dialog" aria-modal="true"><div class="card"><h2 id="sheet-title"></h2><div id="sheet-stars"></div><p id="sheet-score"></p><ul id="sheet-list"></ul><button id="more" hidden></button><div class="row"><button id="again" class="big"></button><button id="home">Garage</button></div></div></div>
+<div id="ask" hidden role="dialog" aria-modal="true"><div class="card"><h2 id="ask-title"></h2><p id="ask-text"></p><div id="ask-buttons"></div></div></div>
+</body>
+</html>
