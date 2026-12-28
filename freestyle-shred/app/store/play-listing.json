@@ -1,0 +1,26 @@
+{
+  "language": "en-US",
+  "contactEmail": "support@bircoinc.com",
+  "contactWebsite": "https://freestyleshred.com",
+  "title": "Freestyle Shred",
+  "shortDescription": "Land skate, snow and surf tricks in 3D arenas. Beat the clock and win stars!",
+  "fullDescription": "Drop in and freestyle!\n\nFreestyle Shred is a 3D trick game on three kinds of boards: skate, snow and surf. Ride anywhere in closed arenas, fly off half pipes and kickers, grind rails and put together the biggest score before the clock runs out.\n\n- 12 events: half pipe, big air, rail and bowl arenas, by day, at sunset and at night\n- Skate park, snow park or ocean cove: pick your board type for every event\n- Grab, Spin and Jump: one, two or three taps and the stick pick dozens of tricks\n- Win up to 3 stars per event. 2 stars open the next one\n- Earn coins as you ride and unlock riders, boards, outfits and gear\n- Play upright or sideways, on a phone or a tablet, with no connection needed\n\nFree to play, with ads. One purchase, No ads, takes them all away. Coins are earned by riding and never sold. No account needed.\n\nPrivacy policy: https://freestyleshred.com/privacy.html",
+  "images": {
+    "icon": [
+      "play/icon.png"
+    ],
+    "featureGraphic": [
+      "play/feature.png"
+    ],
+    "phoneScreenshots": [
+      "play-phone/*.png"
+    ],
+    "sevenInchScreenshots": [
+      "play-tab7/*.png"
+    ],
+    "tenInchScreenshots": [
+      "play-tab10/*.png"
+    ]
+  },
+  "subscriptions": []
+}
