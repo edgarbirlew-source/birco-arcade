@@ -1,0 +1,47 @@
+name: Stunt Arena App Store listing
+
+# Fills the Stunt Arena product page in App Store Connect (texts, categories, iPhone and iPad screenshots) from
+# stunt-arena/app/store/ios and the sta-store-shots branch. By hand only. The app record must exist. Submits nothing.
+# Uses the App Store Connect API key secrets and never prints them.
+on:
+  workflow_dispatch:
+    inputs:
+      setup:
+        description: listing (default), or a store/asc-setup.mjs mode
+        type: choice
+        options: [listing, status, basics, declare, build]
+        default: listing
+
+permissions:
+  contents: read
+
+concurrency:
+  group: sta-appstore
+  cancel-in-progress: false
+
+jobs:
+  listing:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+      ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+      ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '22' }
+      - name: Store setup
+        if: inputs.setup != 'listing'
+        env:
+          MODE: ${{ inputs.setup }}
+        run: |
+          git clone -q --depth 1 -b sta-store-shots "https://github.com/$GITHUB_REPOSITORY" "$RUNNER_TEMP/setup"
+          node stunt-arena/app/store/asc-setup.mjs "$MODE" "$RUNNER_TEMP/setup"
+      - name: Fill the product page
+        if: inputs.setup == 'listing'
+        run: |
+          git clone -q --depth 1 -b sta-store-shots "https://github.com/$GITHUB_REPOSITORY" "$RUNNER_TEMP/shots"
+          node store/asc-listing.mjs stunt-arena/app/store/ios/listing-iphone.json "$RUNNER_TEMP/shots/iphone"
+          node store/asc-listing.mjs stunt-arena/app/store/ios/listing-iphone-medium.json "$RUNNER_TEMP/shots/iphone-medium"
+          node store/asc-listing.mjs stunt-arena/app/store/ios/listing-ipad.json "$RUNNER_TEMP/shots/ipad"
