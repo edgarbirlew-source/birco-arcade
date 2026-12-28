@@ -1,16 +1,16 @@
 {
-  "_note": "Every store and ad id for Freestyle Shred. Google's test ids until the AdMob apps exist. Not secret. Never tap real ads yourself.",
+  "_note": "Every store and ad id for Freestyle Shred. Real ids of the Freestyle Shred apps in BIRCO's AdMob account (created 2026-12-28). Not secret. Never tap real ads yourself.",
   "productId": "freestyleshred_no_ads",
   "admob": {
     "android": {
-      "appId": "ca-app-pub-3940256099942544~3347511713",
-      "rewarded": "ca-app-pub-3940256099942544/5224354917",
-      "interstitial": "ca-app-pub-3940256099942544/1033173712"
+      "appId": "ca-app-pub-5250558350593664~8782184475",
+      "rewarded": "ca-app-pub-5250558350593664/6758656367",
+      "interstitial": "ca-app-pub-5250558350593664/3338286105"
     },
     "ios": {
-      "appId": "ca-app-pub-3940256099942544~1458002511",
-      "rewarded": "ca-app-pub-3940256099942544/1712485313",
-      "interstitial": "ca-app-pub-3940256099942544/4411468910"
+      "appId": "ca-app-pub-5250558350593664~4842939467",
+      "rewarded": "ca-app-pub-5250558350593664/6640759373",
+      "interstitial": "ca-app-pub-5250558350593664/7706429030"
     }
   },
   "childDirected": true,
