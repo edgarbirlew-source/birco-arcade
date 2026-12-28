@@ -61,7 +61,8 @@ const ver = (await api('GET', `/v1/apps/${app.id}/appStoreVersions?filter[platfo
 if (!ver) throw new Error('no version that can be edited');
 console.log('App', app.id, 'version', ver.attributes.versionString, ver.attributes.appStoreState);
 const mode = process.argv[2], dir = process.argv[3];
-const territories = async () => (await all('/v1/territories?limit=200')).map((t) => t.id);
+// China mainland stays off: it needs extra government filings.
+const territories = async () => (await all('/v1/territories?limit=200')).map((t) => t.id).filter((t) => t !== 'CHN');
 const info = (await api('GET', `/v1/apps/${app.id}/appInfos`)).data[0];
 const iap = async () => (await api('GET', `/v1/apps/${app.id}/inAppPurchasesV2?limit=10`)).data.find((p) => p.attributes.productId === 'throttlesend_no_ads');
 
@@ -98,6 +99,20 @@ if (mode === 'basics') {
         included: terr.map((t, i) => ({ type: 'territoryAvailabilities', id: '${t' + i + '}', attributes: { available: true }, relationships: { territory: rel('territories', t) } })) });
       return terr.length + ' territories';
     });
+  await step('No ads: create at $1.99', async () => {
+    let p = await iap();
+    if (!p) p = (await api('POST', '/v2/inAppPurchases', { data: { type: 'inAppPurchases', attributes: { name: 'No ads', productId: 'throttlesend_no_ads', inAppPurchaseType: 'NON_CONSUMABLE' }, relationships: { app: rel('apps', app.id) } } })).data;
+    const locs = (await api('GET', `/v2/inAppPurchases/${p.id}/inAppPurchaseLocalizations`)).data;
+    if (!locs.length) await api('POST', '/v1/inAppPurchaseLocalizations', { data: { type: 'inAppPurchaseLocalizations', attributes: { locale: 'en-US', name: 'No ads', description: 'Removes the ads for good. One purchase.' }, relationships: { inAppPurchaseV2: rel('inAppPurchases', p.id) } } });
+    const terr = await territories();
+    await api('POST', '/v1/inAppPurchaseAvailabilities', { data: { type: 'inAppPurchaseAvailabilities', attributes: { availableInNewTerritories: true },
+      relationships: { inAppPurchase: rel('inAppPurchases', p.id), availableTerritories: { data: terr.map((t) => ({ type: 'territories', id: t })) } } } });
+    let point = null, next = `/v2/inAppPurchases/${p.id}/pricePoints?filter[territory]=USA&limit=200`;
+    while (next && !point) { const j = await api('GET', next); point = j.data.find((x) => x.attributes.customerPrice === '1.99') || null; next = j.links?.next || null; }
+    await api('POST', '/v1/inAppPurchasePriceSchedules', { data: { type: 'inAppPurchasePriceSchedules', relationships: { inAppPurchase: rel('inAppPurchases', p.id), baseTerritory: rel('territories', 'USA'), manualPrices: { data: [{ type: 'inAppPurchasePrices', id: '${price1}' }] } } },
+      included: [{ type: 'inAppPurchasePrices', id: '${price1}', attributes: { startDate: null }, relationships: { inAppPurchaseV2: rel('inAppPurchases', p.id), inAppPurchasePricePoint: rel('inAppPurchasePricePoints', point.id) } }] });
+    return p.id;
+  });
   await step('No ads: review note and picture', async () => {
     const p = await iap();
     await api('PATCH', `/v2/inAppPurchases/${p.id}`, { data: { type: 'inAppPurchases', id: p.id, attributes: { reviewNote: 'Tap "No ads" on the garage screen, tap Buy, then answer the sum for grown-ups. "Restore purchase" is on the same card.', familySharable: false } } });
