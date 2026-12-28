@@ -89,6 +89,15 @@ jobs:
           ls "$RUNNER_TEMP"/shots/android.png
           timeout 60 $ADB shell pidof com.birco.freestyleshred
           $ADB emu kill || true
+      - name: Keep the start-up log and picture
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: start-up
+          path: |
+            ${{ runner.temp }}/logcat.txt
+            ${{ runner.temp }}/shots
+          if-no-files-found: ignore
       - name: Sign the bundle with the BIRCO games upload key
         env:
           KS_B64: ${{ secrets.ANDROID_KEYSTORE_B64 }}
