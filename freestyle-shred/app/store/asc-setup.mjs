@@ -1,5 +1,6 @@
 // Freestyle Shred App Store Connect setup through the API, for what asc-listing.mjs does not fill. Reads ASC_* from the environment, never prints them.
 // node freestyle-shred/app/store/asc-setup.mjs basics <shots dir> : privacy URL, review details, free price, all territories, "No ads" review picture and note.
+// node freestyle-shred/app/store/asc-setup.mjs iap               : make the "No ads" purchase ($1.99, not in China mainland). Run before basics.
 // node freestyle-shred/app/store/asc-setup.mjs declare           : age rating and content rights (store/LISTING.md).
 // node freestyle-shred/app/store/asc-setup.mjs build             : attach the newest processed build.
 // node freestyle-shred/app/store/asc-setup.mjs status            : builds and purchase state.
@@ -65,7 +66,33 @@ const territories = async () => (await all('/v1/territories?limit=200')).map((t)
 const info = (await api('GET', `/v1/apps/${app.id}/appInfos`)).data[0];
 const iap = async () => (await api('GET', `/v1/apps/${app.id}/inAppPurchasesV2?limit=10`)).data.find((p) => p.attributes.productId === 'freestyleshred_no_ads');
 
-if (mode === 'basics') {
+if (mode === 'iap') {
+  let p = await iap();
+  await step('No ads: record', async () => {
+    if (p) return 'already there';
+    p = (await api('POST', '/v2/inAppPurchases', { data: { type: 'inAppPurchases', attributes: { name: 'No ads', productId: 'freestyleshred_no_ads', inAppPurchaseType: 'NON_CONSUMABLE', familySharable: false }, relationships: { app: rel('apps', app.id) } } })).data;
+    return 'made';
+  });
+  await step('No ads: name and description', async () => {
+    const have = (await api('GET', `/v2/inAppPurchases/${p.id}/inAppPurchaseLocalizations`)).data.find((l) => l.attributes.locale === 'en-US');
+    if (have) return 'already there';
+    await api('POST', '/v1/inAppPurchaseLocalizations', { data: { type: 'inAppPurchaseLocalizations', attributes: { locale: 'en-US', name: 'No ads', description: 'Takes away all ads for good' }, relationships: { inAppPurchaseV2: rel('inAppPurchases', p.id) } } });
+  });
+  await step('No ads: countries', async () => {
+    const terr = (await territories()).filter((t) => t !== 'CHN');
+    await api('POST', '/v1/inAppPurchaseAvailabilities', { data: { type: 'inAppPurchaseAvailabilities', attributes: { availableInNewTerritories: true },
+      relationships: { inAppPurchase: rel('inAppPurchases', p.id), availableTerritories: { data: terr.map((t) => ({ type: 'territories', id: t })) } } } });
+    return terr.length + ' territories';
+  });
+  await step('No ads: price', async () => {
+    let point = null, next = `/v2/inAppPurchases/${p.id}/pricePoints?filter[territory]=USA&limit=200`;
+    while (next && !point) { const j = await api('GET', next); point = j.data.find((x) => x.attributes.customerPrice === '1.99') || null; next = j.links?.next || null; }
+    await api('POST', '/v1/inAppPurchasePriceSchedules', { data: { type: 'inAppPurchasePriceSchedules', relationships: { inAppPurchase: rel('inAppPurchases', p.id), baseTerritory: rel('territories', 'USA'),
+      manualPrices: { data: [{ type: 'inAppPurchasePrices', id: '${price1}' }] } } },
+      included: [{ type: 'inAppPurchasePrices', id: '${price1}', attributes: { startDate: null }, relationships: { inAppPurchaseV2: rel('inAppPurchases', p.id), inAppPurchasePricePoint: rel('inAppPurchasePricePoints', point.id) } }] });
+    return '$1.99';
+  });
+} else if (mode === 'basics') {
   await step('privacy policy URL', async () => {
     const loc = (await api('GET', `/v1/appInfos/${info.id}/appInfoLocalizations`)).data.find((l) => l.attributes.locale === 'en-US');
     await patch('appInfoLocalizations', loc.id, { privacyPolicyUrl: 'https://freestyleshred.com/privacy.html' });
@@ -95,7 +122,7 @@ if (mode === 'basics') {
       const terr = await territories();
       await api('POST', '/v2/appAvailabilities', { data: { type: 'appAvailabilities', attributes: { availableInNewTerritories: true },
         relationships: { app: rel('apps', app.id), territoryAvailabilities: { data: terr.map((t, i) => ({ type: 'territoryAvailabilities', id: '${t' + i + '}' })) } } },
-        included: terr.map((t, i) => ({ type: 'territoryAvailabilities', id: '${t' + i + '}', attributes: { available: true }, relationships: { territory: rel('territories', t) } })) });
+        included: terr.map((t, i) => ({ type: 'territoryAvailabilities', id: '${t' + i + '}', attributes: { available: t !== 'CHN' }, relationships: { territory: rel('territories', t) } })) });
       return terr.length + ' territories';
     });
   await step('No ads: review note and picture', async () => {

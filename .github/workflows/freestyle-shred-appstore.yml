@@ -9,7 +9,7 @@ on:
       setup:
         description: listing (default), or a store/asc-setup.mjs mode
         type: choice
-        options: [listing, status, basics, declare, build]
+        options: [listing, status, iap, basics, declare, build]
         default: listing
 
 permissions:
