@@ -1,0 +1,30 @@
+{
+  "appId": "com.birco.throttlesend",
+  "appName": "Throttle Send",
+  "webDir": "www",
+  "backgroundColor": "#0b0e14",
+  "android": {
+    "backgroundColor": "#0b0e14",
+    "allowMixedContent": false,
+    "webContentsDebuggingEnabled": false
+  },
+  "ios": {
+    "backgroundColor": "#0b0e14",
+    "contentInset": "never",
+    "scrollEnabled": true
+  },
+  "plugins": {
+    "SplashScreen": {
+      "launchAutoHide": true,
+      "launchShowDuration": 4000,
+      "backgroundColor": "#0b0e14",
+      "showSpinner": false
+    },
+    "StatusBar": {
+      "overlaysWebView": true
+    },
+    "SystemBars": {
+      "insetsHandling": "css"
+    }
+  }
+}
