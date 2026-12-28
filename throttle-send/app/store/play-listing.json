@@ -1,0 +1,26 @@
+{
+  "language": "en-US",
+  "contactEmail": "support@bircoinc.com",
+  "contactWebsite": "https://web-production-20ab6605.up.railway.app/support.html",
+  "title": "Throttle Send",
+  "shortDescription": "3D freestyle motocross: flips, loops and big air in 12 dirt arenas!",
+  "fullDescription": "Twist the throttle and send it!\n\nThrottle Send is a 3D freestyle motocross game. Ride your dirt bike around the arena, hit the big ramps, ride up the walls, loop the loop and pull tricks in the air. Finish the trick before you land, or you wreck.\n\n- 12 motocross arenas, each with up to 3 stars. Win 2 to open the next one\n- A button for every trick: Superman, Table Top, Can-Can, Whip, Heel Click, Lazy Boy, double flip and barrel roll\n- Backflips, front flips, 360 spins and wheelies\n- A loop-de-loop in every arena\n- Chain tricks into combos for big scores\n- Grab coins and unlock new bike and rider colors\n- Play upright or sideways, on a phone or a tablet, with no connection needed\n\nFree to play, with ads. One purchase, No ads, takes them all away. Coins are earned by riding and never sold. No account needed.\n\nPrivacy policy: https://web-production-20ab6605.up.railway.app/privacy.html",
+  "images": {
+    "icon": [
+      "play/icon.png"
+    ],
+    "featureGraphic": [
+      "play/feature.png"
+    ],
+    "phoneScreenshots": [
+      "play-phone/*.png"
+    ],
+    "sevenInchScreenshots": [
+      "play-tab7/*.png"
+    ],
+    "tenInchScreenshots": [
+      "play-tab10/*.png"
+    ]
+  },
+  "subscriptions": []
+}

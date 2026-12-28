@@ -1,0 +1,26 @@
+{
+  "name": "throttle-send-app",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Throttle Send store apps (Android and iPhone) for BIRCO, Inc. Capacitor shell around the Throttle Send web game.",
+  "scripts": {
+    "build": "node build-native.mjs",
+    "assets": "capacitor-assets generate --iconBackgroundColor '#13212e' --iconBackgroundColorDark '#13212e' --splashBackgroundColor '#13212e' --splashBackgroundColorDark '#13212e'"
+  },
+  "dependencies": {
+    "@capacitor-community/admob": "8.5.1",
+    "@capacitor-community/keep-awake": "8.0.1",
+    "@capacitor/android": "8.5.3",
+    "@capacitor/app": "8.1.3",
+    "@capacitor/core": "8.5.3",
+    "@capacitor/ios": "8.5.3",
+    "@capacitor/splash-screen": "8.0.2",
+    "@capacitor/status-bar": "8.0.4",
+    "@capgo/native-purchases": "8.9.16"
+  },
+  "devDependencies": {
+    "@capacitor/assets": "3.0.5",
+    "@capacitor/cli": "8.5.3",
+    "esbuild": "0.25.10"
+  }
+}

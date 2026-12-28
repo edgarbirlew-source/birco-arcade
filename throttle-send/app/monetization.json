@@ -1,0 +1,18 @@
+{
+  "_note": "Every store and ad id for Throttle Send. Real ids of the Throttle Send apps in BIRCO's AdMob account (created 2026-12-28). Not secret. Never tap real ads yourself.",
+  "productId": "throttlesend_no_ads",
+  "admob": {
+    "android": {
+      "appId": "ca-app-pub-5250558350593664~9865688514",
+      "rewarded": "ca-app-pub-5250558350593664/3052868156",
+      "interstitial": "ca-app-pub-5250558350593664/1388432690"
+    },
+    "ios": {
+      "appId": "ca-app-pub-5250558350593664~4731258826",
+      "rewarded": "ca-app-pub-5250558350593664/9482545132",
+      "interstitial": "ca-app-pub-5250558350593664/8169463465"
+    }
+  },
+  "childDirected": true,
+  "maxAdContentRating": "General"
+}
