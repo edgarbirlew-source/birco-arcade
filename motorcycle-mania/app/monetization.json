@@ -1,0 +1,18 @@
+{
+  "_note": "Every store and ad id for Motorcycle Mania. Not secret. Never tap real ads yourself.",
+  "productId": "motorcyclemania_no_ads",
+  "admob": {
+    "android": {
+      "appId": "ca-app-pub-3940256099942544~3347511713",
+      "rewarded": "ca-app-pub-3940256099942544/5224354917",
+      "interstitial": "ca-app-pub-3940256099942544/1033173712"
+    },
+    "ios": {
+      "appId": "ca-app-pub-3940256099942544~1458002511",
+      "rewarded": "ca-app-pub-3940256099942544/1712485313",
+      "interstitial": "ca-app-pub-3940256099942544/4411468910"
+    }
+  },
+  "childDirected": true,
+  "maxAdContentRating": "General"
+}

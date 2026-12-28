@@ -1,0 +1,13 @@
+{
+  "appId": "com.birco.motorcyclemania",
+  "appName": "Motorcycle Mania",
+  "webDir": "www",
+  "backgroundColor": "#0b1830",
+  "android": { "backgroundColor": "#0b1830", "allowMixedContent": false, "webContentsDebuggingEnabled": false },
+  "ios": { "backgroundColor": "#0b1830", "contentInset": "never", "scrollEnabled": true },
+  "plugins": {
+    "SplashScreen": { "launchAutoHide": true, "launchShowDuration": 4000, "backgroundColor": "#0b1830", "showSpinner": false },
+    "StatusBar": { "overlaysWebView": true },
+    "SystemBars": { "insetsHandling": "css" }
+  }
+}
