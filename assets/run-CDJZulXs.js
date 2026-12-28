@@ -1,0 +1,1 @@
+var e=1.5,t={x:3.1,y:1.2},n=n=>t.y*Math.min(1,Math.max(0,(Math.abs(n)-e)/(t.x-e)))**2;export{t as n,n as r,e as t};
