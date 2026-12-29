@@ -1,0 +1,50 @@
+name: Review iPhone device files
+
+# Builds UNSIGNED .ipa files for a rented real iPhone, for the screen recordings App Review asks for.
+# Uses no secrets and never touches App Store Connect.
+on:
+  push:
+    branches: [claude/review-device-ipas]
+
+permissions:
+  contents: write
+
+jobs:
+  ipa:
+    runs-on: macos-26
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { app: stunt-arena, web: stunt-arena-web, var: STA_GAME_DIR, file: StuntArena, out: stunt-arena-ios-device-file }
+          - { app: freestyle-shred, web: freestyle-shred-web, var: FS_WEB_DIR, file: FreestyleShred, out: freestyle-shred-ios-device-file }
+          - { app: throttle-send, web: throttle-web, var: THROTTLE_WEB_DIR, file: ThrottleSend, out: throttle-ios-device-file }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '22' }
+      - name: Make the iPhone project
+        working-directory: ${{ matrix.app }}/app
+        run: |
+          git clone -q --depth 1 -b "${{ matrix.web }}" "https://github.com/$GITHUB_REPOSITORY" "$RUNNER_TEMP/web"
+          export ${{ matrix.var }}="$RUNNER_TEMP/web"
+          npm ci --no-audit --no-fund
+          npm run build
+          npx cap add ios
+          npm run assets -- --ios
+          npx cap sync ios
+          node native-config.mjs ios release
+      - name: Build for a real device and pack the .ipa
+        working-directory: ${{ matrix.app }}/app/ios/App
+        run: |
+          xcodebuild -project App.xcodeproj -scheme App -configuration Release -sdk iphoneos \
+            -destination 'generic/platform=iOS' CODE_SIGNING_ALLOWED=NO -derivedDataPath "$RUNNER_TEMP/dd" build | tail -20
+          mkdir -p "$RUNNER_TEMP/out/Payload"
+          cp -R "$RUNNER_TEMP"/dd/Build/Products/Release-iphoneos/*.app "$RUNNER_TEMP/out/Payload/"
+          cd "$RUNNER_TEMP/out" && zip -qry ${{ matrix.file }}-unsigned.ipa Payload && ls -l ${{ matrix.file }}-unsigned.ipa
+      - name: Put the .ipa on its own branch for the device cloud upload
+        run: |
+          cd "$RUNNER_TEMP/out" && git init -q -b ${{ matrix.out }} . && git add ${{ matrix.file }}-unsigned.ipa
+          git -c user.name=github-actions -c user.email=41898282+github-actions[bot]@users.noreply.github.com commit -qm "Unsigned ${{ matrix.file }} .ipa"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/$GITHUB_REPOSITORY" ${{ matrix.out }}
