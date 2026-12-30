@@ -24,7 +24,7 @@ jobs:
             publisher: { displayName: "BIRCO, Inc.", commonName: "CN=147EDDC1-5AD3-47BB-96CF-9B540C379607" },
             url: "https://knoxensolarflare.com/", manifestUrl: "https://knoxensolarflare.com/manifest.json", manifest: $m[0],
             resourceLanguage: "en-us", allowSigning: true, classicPackage: { generate: true, version: "1.0.0.0" },
-            images: { baseImage: "https://raw.githubusercontent.com/edgarbirlew-source/birco-arcade/claude/knoxen-app/knoxen/app/store/icon-only.png", backgroundColor: "#0d0b08", padding: 0 }
+            images: { baseImage: "https://raw.githubusercontent.com/edgarbirlew-source/birco-arcade/main/knoxen/app/store/icon-only.png", backgroundColor: "#0d0b08", padding: 0 }
           }' > request.json
           # the service answers 202 with a placeholder page while it wakes up, so try a few times
           for try in 1 2 3 4 5; do
