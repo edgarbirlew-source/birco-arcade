@@ -1,0 +1,48 @@
+name: Knoxen Windows
+
+# Microsoft Store package of Knoxen: a PWABuilder package of https://knoxensolarflare.com (no ads, nothing to buy).
+# The package identity assumes the name "Knoxen: Solar Flare" is reserved in Partner Center under BIRCO, Inc.: compare
+# Partner Center > Product identity with packageId below before uploading. Result on knoxen-windows-builds.
+on:
+  workflow_dispatch:
+  push:
+    branches: [claude/knoxen-app]
+    paths: ['.github/workflows/knoxen-windows.yml']
+
+permissions:
+  contents: write
+
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ask PWABuilder for the package
+        run: |
+          curl -fsS https://knoxensolarflare.com/manifest.json -o manifest.json
+          jq -n --slurpfile m manifest.json '{
+            name: "Knoxen: Solar Flare", packageId: "BIRCOInc.KnoxenSolarFlare", version: "1.0.1.0",
+            publisher: { displayName: "BIRCO, Inc.", commonName: "CN=147EDDC1-5AD3-47BB-96CF-9B540C379607" },
+            url: "https://knoxensolarflare.com/", manifestUrl: "https://knoxensolarflare.com/manifest.json", manifest: $m[0],
+            resourceLanguage: "en-us", allowSigning: true, classicPackage: { generate: true, version: "1.0.0.0" },
+            images: { baseImage: "https://raw.githubusercontent.com/edgarbirlew-source/birco-arcade/main/knoxen/app/store/icon-only.png", backgroundColor: "#0d0b08", padding: 0 }
+          }' > request.json
+          # the service answers 202 with a placeholder page while it wakes up, so try a few times
+          for try in 1 2 3 4 5; do
+            code=$(curl -sS -m 600 -o package.zip -w '%{http_code}' -H 'Content-Type: application/json' -H 'platform-identifier: birco-ci' \
+              --data-binary @request.json https://pwabuilder-windows-docker.azurewebsites.net/msix/generatezip)
+            echo "try $try: HTTP $code"; [ "$code" = 200 ] && break; sleep 90
+          done
+          echo "HTTP $code"
+          [ "$code" = 200 ] || { head -c 3000 package.zip; exit 1; }
+          unzip -l package.zip
+      - name: Check the identity inside the package
+        run: |
+          mkdir out && unzip -q -j package.zip '*.msixbundle' '*.appxbundle' '*.msix' '*.appx' -d out || true
+          ls -l out; [ -n "$(ls out)" ]
+          for f in out/*; do echo "== $f"; unzip -p "$f" AppxMetadata/AppxBundleManifest.xml 2>/dev/null | grep -o '<Identity[^>]*>' || unzip -p "$f" AppxManifest.xml | grep -o '<Identity[^>]*>'; done
+      - name: Publish to the knoxen-windows-builds branch
+        run: |
+          cd out && printf 'commit %s\nrun %s\n' "$GITHUB_SHA" "$GITHUB_RUN_ID" > BUILD.txt && sha256sum -- *x* >> BUILD.txt
+          git init -q -b knoxen-windows-builds && git add . \
+            && git -c user.name=knoxen-ci -c user.email=knoxen-ci@users.noreply.github.com commit -qm "Knoxen Windows package" \
+            && git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${GITHUB_REPOSITORY}.git" knoxen-windows-builds

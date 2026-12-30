@@ -1,0 +1,13 @@
+{
+  "appId": "com.birco.knoxen",
+  "appName": "Knoxen",
+  "webDir": "www",
+  "backgroundColor": "#0d0b08",
+  "android": { "backgroundColor": "#0d0b08", "allowMixedContent": false, "webContentsDebuggingEnabled": false },
+  "ios": { "backgroundColor": "#0d0b08", "contentInset": "never", "scrollEnabled": false },
+  "plugins": {
+    "SplashScreen": { "launchAutoHide": true, "launchShowDuration": 4000, "backgroundColor": "#0d0b08", "showSpinner": false },
+    "StatusBar": { "overlaysWebView": true },
+    "SystemBars": { "insetsHandling": "css" }
+  }
+}
