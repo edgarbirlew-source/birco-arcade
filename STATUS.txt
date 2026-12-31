@@ -1,0 +1,6 @@
+result failure
+status compiled-only (check mode, nothing uploaded)
+version 1.1.0 (107)
+commit 08aec70b683ace1f98eec2e8710de421fe60ab2b
+branch claude/shred-world-ads
+run 52976165058
