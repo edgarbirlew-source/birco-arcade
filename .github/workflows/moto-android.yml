@@ -5,6 +5,11 @@ name: Motorcycle Mania Android
 # test APK to the moto-android-builds branch. Upload to Play: birco-project-tracker store-play-release.yml with bundle_url.
 on:
   workflow_dispatch:
+    inputs:
+      test_ads:
+        description: Google test ads (keep ticked for a build to try; untick for the store)
+        type: boolean
+        default: true
 
 permissions:
   contents: write
@@ -33,6 +38,7 @@ jobs:
           export MOTO_WEB_DIR="$RUNNER_TEMP/web"; cat "$MOTO_WEB_DIR/WEB.txt"
           npm ci --no-audit --no-fund
           npm audit --omit=dev --audit-level=high
+          ${{ inputs.test_ads && 'node test-ads.mjs' || 'true' }}
           npm run build
           npx cap add android
           npm run assets -- --android

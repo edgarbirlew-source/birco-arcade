@@ -1,6 +1,8 @@
 // BIRCO store-app monetization, shared by every BIRCO game's Capacitor app (bundle it with esbuild).
 //   1. Full Game: one non-consumable purchase that unlocks everything and removes all ads and promos.
-//   2. Rewarded ads (Google AdMob): only when the player taps to watch for a reward. No banners.
+//   2. Rewarded ads (Google AdMob): only when the player taps to watch for a reward.
+//   4. A banner, only for a game whose ids name a `banner` unit (Edgar, 2026-12-31). The game says when: menus and results, never
+//      during play or on a payment screen, and it keeps a 320 x 50 slot free for it at the foot of the screen.
 //   3. Ads between levels, only for a game whose ids name an `interstitial` unit (Edgar, 2026-12-27). The game decides when; it must be
 //      after a level has ended, never as one begins (Google Play's ad rules).
 // The game talks to window.BircoStore; the web version has no BircoStore, so it stays free with no ads.
@@ -11,7 +13,7 @@
 // installBircoStore(cfg)
 import { Capacitor } from '@capacitor/core';
 import { NativePurchases, PURCHASE_TYPE } from '@capgo/native-purchases';
-import { AdMob, InterstitialAdPluginEvents, RewardAdPluginEvents, AdmobConsentStatus, MaxAdContentRating } from '@capacitor-community/admob';
+import { AdMob, BannerAdPluginEvents, BannerAdPosition, BannerAdSize, InterstitialAdPluginEvents, RewardAdPluginEvents, AdmobConsentStatus, MaxAdContentRating } from '@capacitor-community/admob';
 
 const TEST_PUB = 'ca-app-pub-3940256099942544/'; // Google's official test ad units
 
@@ -24,11 +26,37 @@ export function installBircoStore(cfg) {
   const unit = (cfg.admob && cfg.admob[platform] && cfg.admob[platform].rewarded) || '';
   const betweenUnit = (cfg.admob && cfg.admob[platform] && cfg.admob[platform].interstitial) || '';
   const testing = unit.startsWith(TEST_PUB);
+  const bannerUnit = (cfg.admob && cfg.admob[platform] && cfg.admob[platform].banner) || '';
 
   let adsState = 'off'; // off -> starting -> ready | none (no consent / no fill)
   let privacyRequired = false;
   let loaded = null;
   let between = false; // an ad between levels is loaded
+  const bar = { wanted: false, made: false, loaded: false }; // the banner: asked for, on the phone, and with an ad in it
+  let barTurn = Promise.resolve(); // one banner call at a time, in order
+
+  /** Puts the banner where the game last asked. One still loading is removed, not hidden: an iPhone would show it when it arrives. */
+  async function placeBanner() {
+    if (adsState !== 'ready' || !bannerUnit) return;
+    if (bar.wanted && !bar.made) {
+      bar.made = true;
+      await AdMob.showBanner({ adId: bannerUnit, adSize: BannerAdSize.BANNER, position: BannerAdPosition.BOTTOM_CENTER, margin: 0, isTesting: bannerUnit.startsWith(TEST_PUB), npa: !!cfg.childDirected || !!cfg.noTracking });
+    } else if (bar.wanted) await AdMob.resumeBanner();
+    else if (bar.made && bar.loaded) await AdMob.hideBanner();
+    else if (bar.made) { bar.made = false; await AdMob.removeBanner(); }
+  }
+  function banner(on) {
+    if (on === bar.wanted && (bar.made || !on)) return; // nothing new (a banner that did not load is asked for again)
+    bar.wanted = on; barTurn = barTurn.then(placeBanner).catch(() => {});
+  }
+  function watchBanner() {
+    if (!bannerUnit) return;
+    AdMob.addListener(BannerAdPluginEvents.Loaded, () => { bar.loaded = true; if (!bar.wanted) AdMob.hideBanner().catch(() => {}); });
+    AdMob.addListener(BannerAdPluginEvents.FailedToLoad, () => { bar.made = bar.loaded = false; AdMob.removeBanner().catch(() => {}); }); // asked for again the next time a menu opens
+    // The banner is placed for the screen's width when it is made: after the phone is turned it is made anew.
+    let turned = null;
+    addEventListener('orientationchange', () => { clearTimeout(turned); turned = setTimeout(() => { barTurn = barTurn.then(async () => { if (!bar.made) return; bar.made = bar.loaded = false; await AdMob.removeBanner(); await placeBanner(); }).catch(() => {}); }, 400); });
+  }
 
   async function startAds() {
     if (!unit || adsState !== 'off') return;
@@ -50,6 +78,7 @@ export function installBircoStore(cfg) {
         maxAdContentRating: MaxAdContentRating[cfg.maxAdContentRating || 'General'] || MaxAdContentRating.General,
       });
       adsState = 'ready';
+      watchBanner();
       preload();
       preloadBetween();
     } catch (e) {
@@ -118,6 +147,9 @@ export function installBircoStore(cfg) {
         } catch (e) { return false; }
         finally { hooks.forEach((h) => h.then((x) => x.remove(), () => {})); setTimeout(preloadBetween, 500); }
       },
+      // true when this game has a banner and ads may be asked for: the game then keeps the slot free
+      hasBanner: () => adsState === 'ready' && !!bannerUnit,
+      banner,
       privacyRequired: () => privacyRequired,
       privacyOptions: () => AdMob.showPrivacyOptionsForm(),
     },
