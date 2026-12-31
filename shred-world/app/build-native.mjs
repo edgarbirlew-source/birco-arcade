@@ -11,8 +11,9 @@ const from = process.env.SW_GAME_DIR; if (!from) throw new Error('set SW_GAME_DI
 rmSync('www', { recursive: true, force: true });
 cpSync(from, 'www', { recursive: true, filter: (f) => !/(^|\/)(\.git|WEB\.txt)$/.test(f) });
 
-// The app must be the store build: no leaderboard, so nothing leaves the device.
+// The app must be the store build: no leaderboard, so the game itself sends nothing. From 1.1.0 it must bring its side of ads.
 for (const f of readdirSync('www/assets').filter((n) => n.endsWith('.js'))) if (readFileSync(`www/assets/${f}`, 'utf8').includes('/api/')) throw new Error(`${f} talks to the score service; make it with npm run build:store`);
+if (!readdirSync('www/assets').some((n) => n.endsWith('.js') && readFileSync(`www/assets/${n}`, 'utf8').includes('Watch an ad to open stop'))) throw new Error('this game build has no ads part');
 
 mkdirSync('www/video', { recursive: true });
 const film = JSON.parse(readFileSync('film.json', 'utf8'));

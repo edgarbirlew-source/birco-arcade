@@ -5,6 +5,13 @@ name: Shred World Android
 # test APK to the sw-android-builds branch. Upload to Play: birco-project-tracker store-play-release.yml with bundle_url.
 on:
   workflow_dispatch:
+    inputs:
+      web:
+        description: branch with the game's files
+        default: shred-world-web
+      out:
+        description: branch that gets the result (another name than the default makes an unsigned test build)
+        default: sw-android-builds
 
 permissions:
   contents: write
@@ -12,6 +19,10 @@ permissions:
 concurrency:
   group: sw-android
   cancel-in-progress: false
+
+env:
+  WEB: ${{ inputs.web }}
+  OUT_BRANCH: ${{ inputs.out }}
 
 defaults:
   run:
@@ -21,6 +32,8 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
+      - name: Only branches of its own
+        run: '[[ "$OUT_BRANCH" =~ ^sw-[a-z0-9-]+$ && "$WEB" =~ ^shred-world-web[a-z0-9-]*$ ]]'
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: '21' }
@@ -29,14 +42,16 @@ jobs:
       - name: Make the Android project
         working-directory: shred-world/app
         run: |
-          git clone -q --depth 1 -b shred-world-web "https://github.com/$GITHUB_REPOSITORY" "$RUNNER_TEMP/web"
+          git clone -q --depth 1 -b "$WEB" "https://github.com/$GITHUB_REPOSITORY" "$RUNNER_TEMP/web"
           export SW_GAME_DIR="$RUNNER_TEMP/web"; cat "$SW_GAME_DIR/WEB.txt"
           npm ci --no-audit --no-fund
           npm audit --omit=dev --audit-level=high
+          npm test
           npm run build
           npx cap add android
           npm run assets -- --android
           npx cap sync android
+          node native-config.mjs android
       - name: Set version
         working-directory: shred-world/app/android
         run: |
@@ -52,7 +67,7 @@ jobs:
           sed -i '/<style name="AppTheme.NoActionBar"/a\        <item name="android:windowBackground">@color/sw_navy</item>' $S
           echo '<resources><color name="sw_navy">#0b1f3f</color></resources>' > app/src/main/res/values/sw_colors.xml
           grep -q "@color/sw_navy" $S
-          echo "VERSION_LABEL=$NAME-$CODE" >> "$GITHUB_ENV"
+          echo "VERSION_LABEL=$NAME-$CODE$(grep -q 3940256099942544 ../monetization.json && echo -TESTADS)" >> "$GITHUB_ENV"
       - name: Build
         working-directory: shred-world/app/android
         run: ./gradlew --no-daemon bundleRelease assembleDebug
@@ -60,7 +75,7 @@ jobs:
         run: |
           APK=shred-world/app/android/app/build/outputs/apk/debug/app-debug.apk
           "$(ls -d $ANDROID_HOME/build-tools/* | sort -V | tail -1)/aapt2" dump badging "$APK" | grep -E "^package|dkVersion|uses-permission|application-label:|native-code" | tee "$RUNNER_TEMP/badging.txt"
-          ! grep -E "AD_ID|LOCATION|CAMERA|RECORD_AUDIO|BILLING" "$RUNNER_TEMP/badging.txt"
+          ! grep -E "AD_ID|TOPICS|ATTRIBUTION|LOCATION|CAMERA|RECORD_AUDIO|BILLING" "$RUNNER_TEMP/badging.txt"
       - name: Start it on an Android phone emulator
         timeout-minutes: 15
         run: |
@@ -76,13 +91,23 @@ jobs:
           ADB=$ANDROID_HOME/platform-tools/adb; timeout 180 $ADB wait-for-device
           timeout 400 bash -c "until [ \"\$($ADB shell getprop sys.boot_completed | tr -d '\r')\" = 1 ]; do sleep 3; done"
           $ADB install -r shred-world/app/android/app/build/outputs/apk/debug/app-debug.apk
-          $ADB shell cmd connectivity airplane-mode enable
-          $ADB shell am start -W -n com.birco.shredworld/.MainActivity; sleep 75
-          mkdir -p "$RUNNER_TEMP/shots"; $ADB exec-out screencap -p > "$RUNNER_TEMP/shots/android.png"
-          $ADB logcat -d | grep -E "Capacitor/Console|FATAL|AndroidRuntime" | tail -30 | tee "$RUNNER_TEMP/shots/android-log.txt"
+          mkdir -p "$RUNNER_TEMP/shots"
+          # Places are on a 540 x 1200 screen, small because the emulator draws 3D without a graphics chip.
+          $ADB shell wm size 540x1200; $ADB shell wm density 210
+          shot() { for n in 1 2 3 4; do timeout 60 $ADB exec-out screencap -p > "$RUNNER_TEMP/shots/$1.png" && [ -s "$RUNNER_TEMP/shots/$1.png" ] && return 0; sleep 10; done; rm -f "$RUNNER_TEMP/shots/$1.png"; echo "::warning::no picture $1"; }
+          tap() { timeout 60 $ADB shell input tap "$1" "$2" || echo "::warning::tap did not go through"; }
+          $ADB shell am start -W -n com.birco.shredworld/.MainActivity; sleep 90; shot android   # title with a banner
+          tap 270 851; sleep 25; shot android-map
+          tap 164 967; sleep 12; shot android-locked
+          tap 270 659; sleep 25; shot android-watch
+          # without a connection the game must start and offer no ads
+          $ADB shell am force-stop com.birco.shredworld; $ADB shell cmd connectivity airplane-mode enable
+          $ADB shell am start -W -n com.birco.shredworld/.MainActivity; sleep 75; shot android-offline
+          (timeout 90 $ADB logcat -d || true) | grep -E "Capacitor/Console|FATAL|AndroidRuntime|Ads *:" | tail -60 | tee "$RUNNER_TEMP/shots/android-log.txt"
           $ADB shell pidof com.birco.shredworld
           $ADB emu kill || true
       - name: Sign the bundle with the BIRCO games upload key
+        if: inputs.out == 'sw-android-builds'
         env:
           KS_B64: ${{ secrets.ANDROID_KEYSTORE_B64 }}
           KS_PASS: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
@@ -99,11 +124,11 @@ jobs:
       - name: Publish build files to the sw-android-builds branch
         run: |
           OUT=$RUNNER_TEMP/out; mkdir -p "$OUT"
-          cp "$RUNNER_TEMP/shred-world.aab" "$OUT/shred-world.aab"
+          [ ! -f "$RUNNER_TEMP/shred-world.aab" ] || cp "$RUNNER_TEMP/shred-world.aab" "$OUT/shred-world.aab"
           cp shred-world/app/android/app/build/outputs/apk/debug/app-debug.apk "$OUT/shred-world-test.apk"
           cp "$RUNNER_TEMP"/shots/* "$OUT/"
           printf 'version %s\ncommit %s\nbranch %s\nrun %s\n' "$VERSION_LABEL" "$GITHUB_SHA" "$GITHUB_REF_NAME" "$GITHUB_RUN_ID" > "$OUT/BUILD.txt"
-          cat "$RUNNER_TEMP/badging.txt" >> "$OUT/BUILD.txt"; (cd "$OUT" && sha256sum *.aab *.apk >> BUILD.txt)
-          cd "$OUT" && git init -q -b sw-android-builds && git add . \
+          cat "$RUNNER_TEMP/badging.txt" >> "$OUT/BUILD.txt"; (cd "$OUT" && sha256sum $(ls *.aab *.apk 2>/dev/null) >> BUILD.txt)
+          cd "$OUT" && git init -q -b "$OUT_BRANCH" && git add . \
             && git -c user.name=sw-ci -c user.email=sw-ci@users.noreply.github.com commit -qm "Shred World Android $VERSION_LABEL" \
-            && git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${GITHUB_REPOSITORY}.git" sw-android-builds
+            && git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${GITHUB_REPOSITORY}.git" "$OUT_BRANCH"
