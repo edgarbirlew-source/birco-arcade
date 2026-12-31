@@ -91,18 +91,34 @@ jobs:
           [ -n "$ASC_KEY_ID" ] || echo "STATUS=compiled-only (check mode, nothing uploaded)" >> "$GITHUB_ENV"
       - name: Start it on an iPad and an iPhone simulator
         if: env.ASC_KEY_ID == ''
-        timeout-minutes: 35   # a first simulator boot on GitHub's Mac takes 7 minutes or more
+        timeout-minutes: 60   # a first simulator boot on GitHub's Mac takes 7 minutes or more
         run: |
           APP=$(ls -d "$RUNNER_TEMP"/dd/Build/Products/Release-iphonesimulator/*.app); mkdir -p "$RUNNER_TEMP/shots"
-          for KIND in "iPad" "iPhone"; do
-            ID=$(xcrun simctl list devices available | grep "$KIND" | tail -1 | grep -oE '[0-9A-F-]{36}')
-            xcrun simctl boot "$ID"; xcrun simctl bootstatus "$ID" | tail -1; xcrun simctl install "$ID" "$APP"
-            xcrun simctl launch "$ID" "$BUNDLE_ID"; sleep 60
+          # Passes only when the app is still running after 60 seconds and its picture was taken.
+          start() {
+            xcrun simctl boot "$ID"; xcrun simctl bootstatus "$ID" | tail -1
+            xcrun simctl install "$ID" "$APP" && xcrun simctl launch "$ID" "$BUNDLE_ID" || return 1
+            sleep 60
+            xcrun simctl spawn "$ID" launchctl list | grep "$BUNDLE_ID" || { echo "$KIND: the app is not running"; return 1; }
             xcrun simctl io "$ID" screenshot "$RUNNER_TEMP/shots/$KIND.png"
-            xcrun simctl spawn "$ID" launchctl list | grep "$BUNDLE_ID"
-            echo "$KIND ($ID) started and still running after 60 seconds"
-            xcrun simctl shutdown "$ID"
+          }
+          FAILED=0
+          for KIND in "iPhone" "iPad"; do
+            ID=$(xcrun simctl list devices available | grep "$KIND" | tail -1 | grep -oE '[0-9A-F-]{36}')
+            # GitHub's Mac sometimes loses the simulator's screen ("Timeout waiting for screen surfaces"): restart it once.
+            if start || { echo "$KIND: second try"; xcrun simctl shutdown "$ID" || true; start; }; then
+              echo "$KIND ($ID) started and still running after 60 seconds"
+            else
+              echo "::error::$KIND did not pass"; FAILED=1
+            fi
+            xcrun simctl shutdown "$ID" || true
           done
+          # A crash of the app itself always counts, also when the second try worked.
+          for F in ~/Library/Logs/DiagnosticReports/App-*.ips; do
+            [ -e "$F" ] || continue
+            echo "::error::the app crashed: $(basename "$F")"; head -c 6000 "$F"; FAILED=1
+          done
+          exit $FAILED
       - name: Sign and upload to TestFlight
         if: env.ASC_KEY_ID != '' && steps.asc.outputs.app != 'none'
         working-directory: shred-world/app/ios/App
