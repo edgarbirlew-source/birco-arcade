@@ -1,0 +1,19 @@
+12-31 22:45:23.352  1057  1057 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-31 22:45:47.734  2051  2051 E Capacitor/Console: File:  - Line 6 - Msg: Error injecting safe area CSS: TypeError: Cannot read properties of null (reading 'style')
+12-31 22:45:47.734  2051  2051 E Capacitor/Console: File:  - Line 6 - Msg: Error injecting safe area CSS: TypeError: Cannot read properties of null (reading 'style')
+12-31 22:45:48.112  2051  2051 I Capacitor/Console: File:  - Line 349 - Msg: [object Object]
+12-31 22:45:48.112  2051  2051 I Capacitor/Console: File:  - Line 349 - Msg: [object Object]
+12-31 22:45:48.149  2051  2051 I Capacitor/Console: File:  - Line 333 - Msg: undefined
+12-31 22:45:48.358  2051  2051 I Capacitor/Console: File:  - Line 349 - Msg: [object Object]
+12-31 22:45:48.359  2051  2051 I Capacitor/Console: File:  - Line 349 - Msg: [object Object]
+12-31 22:45:48.904  2051  2051 I Capacitor/Console: File:  - Line 349 - Msg: [object Object]
+12-31 22:45:48.925  2051  2051 I Capacitor/Console: File:  - Line 333 - Msg: undefined
+12-31 22:45:52.950  2051  2051 E Capacitor/Console: File:  - Line 330 - Msg: [object Object]
+12-31 22:45:52.967  2051  2051 E Capacitor/Console: File:  - Line 330 - Msg: [object Object]
+12-31 22:45:52.969  2051  2051 I Capacitor/Console: File:  - Line 349 - Msg: [object Object]
+12-31 22:45:53.783  2051  2051 E Capacitor/Console: File:  - Line 330 - Msg: [object Object]
+12-31 22:45:58.224  1167  1167 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-31 22:45:59.382  1694  2379 I Ads     : Parental control value is stale. Refreshing.
+12-31 22:45:59.397  1694  2379 W Ads     : Play store is not installed or the service for parental controls is not available.
+12-31 22:45:59.397  1694  2379 I Ads     : Initialized AdMob in container 25.26.35 (260800-{{cl}})
+12-31 22:46:16.204  1694  3787 I Ads     : Initialized AdMob in container 25.26.35 (260800-{{cl}})

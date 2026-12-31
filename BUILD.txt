@@ -1,0 +1,17 @@
+version 1.0.0-104-TESTADS
+commit 99c15a441f7fdb90c04057bd10f19b3395df3859
+branch main
+run 53049889406
+package: name='com.birco.knoxen' versionCode='104' versionName='1.0.0' platformBuildVersionName='16' platformBuildVersionCode='36' compileSdkVersion='36' compileSdkVersionCodename='16'
+minSdkVersion:'24'
+targetSdkVersion:'36'
+uses-permission: name='android.permission.INTERNET'
+uses-permission: name='android.permission.ACCESS_NETWORK_STATE'
+uses-permission: name='com.android.vending.BILLING'
+uses-permission: name='android.permission.WAKE_LOCK'
+uses-permission: name='android.permission.FOREGROUND_SERVICE'
+uses-permission: name='com.birco.knoxen.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION'
+application-label:'Knoxen'
+native-code: 'arm64-v8a' 'armeabi-v7a' 'x86' 'x86_64'
+dfe882b70871629d10f3080e52abd51849e410e167fd8cff9d1d8f4348d469d0  knoxen.aab
+73e3c44392efcf823d70652d3ebfdbe6a07f57880fcafa3d41c2a98d7c17e127  knoxen-test.apk
