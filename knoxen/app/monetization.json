@@ -15,5 +15,18 @@
   },
   "childDirected": true,
   "noTracking": true,
-  "maxAdContentRating": "General"
+  "maxAdContentRating": "General",
+  "_realIds": {
+    "_note": "From Ads Manager (2026-12-31). Copy over admob for the real release build, not before. Banners exist there too but the app shows none.",
+    "android": {
+      "appId": "ca-app-pub-5250558350593664~2807654673",
+      "rewarded": "ca-app-pub-5250558350593664/5770584733",
+      "interstitial": "ca-app-pub-5250558350593664/9378657254"
+    },
+    "ios": {
+      "appId": "ca-app-pub-5250558350593664~4457503068",
+      "rewarded": "ca-app-pub-5250558350593664/7868409665",
+      "interstitial": "ca-app-pub-5250558350593664/2813248907"
+    }
+  }
 }
