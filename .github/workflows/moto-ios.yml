@@ -14,6 +14,10 @@ on:
         type: choice
         options: [check, upload]
         default: check
+      test_ads:
+        description: Google test ads (keep ticked for a build to try; untick for the store)
+        type: boolean
+        default: true
 
 permissions:
   contents: write
@@ -47,11 +51,12 @@ jobs:
           git clone -q --depth 1 -b moto-web "https://github.com/$GITHUB_REPOSITORY" "$RUNNER_TEMP/web"
           export MOTO_WEB_DIR="$RUNNER_TEMP/web"; cat "$MOTO_WEB_DIR/WEB.txt"
           npm ci --no-audit --no-fund
+          ${{ inputs.test_ads && 'node test-ads.mjs' || 'true' }}
           npm run build
           npx cap add ios
           npm run assets -- --ios
           npx cap sync ios
-          node native-config.mjs ios ${{ inputs.mode == 'upload' && 'release' || '' }}
+          node native-config.mjs ios ${{ inputs.mode == 'upload' && !inputs.test_ads && 'release' || '' }}
       - name: Set version
         working-directory: motorcycle-mania/app/ios/App
         run: |
