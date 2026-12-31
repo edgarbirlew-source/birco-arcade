@@ -1,0 +1,19 @@
+{
+  "_note": "Google's official TEST ids. Replace with Knoxen's real AdMob ids (from Ads Manager) before release. Never tap real ads yourself.",
+  "productId": "knoxen_remove_ads",
+  "admob": {
+    "android": {
+      "appId": "ca-app-pub-3940256099942544~3347511713",
+      "rewarded": "ca-app-pub-3940256099942544/5224354917",
+      "interstitial": "ca-app-pub-3940256099942544/1033173712"
+    },
+    "ios": {
+      "appId": "ca-app-pub-3940256099942544~1458002511",
+      "rewarded": "ca-app-pub-3940256099942544/1712485313",
+      "interstitial": "ca-app-pub-3940256099942544/4411468910"
+    }
+  },
+  "childDirected": true,
+  "noTracking": true,
+  "maxAdContentRating": "General"
+}
