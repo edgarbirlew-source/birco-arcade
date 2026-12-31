@@ -49,6 +49,7 @@ jobs:
           npx cap add ios
           npm run assets -- --ios
           npx cap sync ios
+          node native-config.mjs ios
       - name: Set version
         working-directory: knoxen/app/ios/App
         run: |

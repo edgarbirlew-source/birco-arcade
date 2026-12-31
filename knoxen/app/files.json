@@ -82,10 +82,11 @@
  "art/woods.webp": "48c5f8617c3324602d46bc3985d5a4d03ef7a7e4c8a789396cb897a378a6d389",
  "audio.js": "8726c7a3859bd44d08ba1e1c0cfb0b3b42ffb8e1b65ff64995541a2d8e6e9c4d",
  "chapters.js": "18e8d808b65a894c0bdd01a04007e43b7a37c64135d2fa9e6ad165fbe2def094",
- "game.js": "f1afe6314f8bc56f97df67f32e0c4d4c6198d37df880588cc223b8b3b2542cd9",
- "index.html": "df4912d3194bc98fafde4044c6ecd5003ad6c2767cbd1b0821535dd42e2fcf6d",
+ "game.js": "b0f4ffd0d1d5ace21f69bdc193851ff0a4ddbc5b65fcbfa6d9c46e1b79f076ad",
+ "index.html": "075b73284b936f6550063e7cf0a682ed264b3318eb23ff315a3d60f670ca5fd5",
  "manifest.json": "7e5c24ddd6ec30c2faa9eb623a69aa848eaa587ab459bab60017d75bdb2c7bd2",
- "privacy.html": "2df49bba7a795ffa4c692bf63768563a838941ec8456905a78a4ae02dcfe80de",
- "style.css": "35e3cf61b6c1386ead76b74e15bf48a72399b3180dd2a315f78ae48f9e2f4795",
- "support.html": "6baebb2b76c36c9ef615b95e727ca7b35c2c131a77cdd4c400a9b67418f032aa"
+ "privacy.html": "512f808f0e30826e23ab34ac5deeba385b3794b7a4af9ba486d1b6d9b324a8b4",
+ "shop.js": "c40a5e4a7f48872a372b505e8e1c6f55d5de3292d2c61f27a3276cdd3a4b881b",
+ "style.css": "b170e27240eec2df9ca793bb36a3cdb9da8c384f00005b3fca3e7241a5aac62a",
+ "support.html": "d362fa1601fc0f79a2dddeee8cb9387d64da02b62ec031ba7f5553d8f53df201"
 }

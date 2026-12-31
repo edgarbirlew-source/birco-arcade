@@ -2,18 +2,20 @@
   "name": "knoxen-app",
   "private": true,
   "version": "1.0.0",
-  "description": "Knoxen: Solar Flare store apps (Android and iPhone) for BIRCO, Inc. Capacitor shell around the web game.",
+  "description": "Knoxen: Solar Flare store apps (Android and iPhone) for BIRCO, Inc. Capacitor shell with ads and a remove-ads purchase around the web game.",
   "scripts": {
     "build": "node build-native.mjs",
     "assets": "capacitor-assets generate --iconBackgroundColor '#0d0b08' --iconBackgroundColorDark '#0d0b08' --splashBackgroundColor '#0d0b08' --splashBackgroundColorDark '#0d0b08'"
   },
   "dependencies": {
+    "@capacitor-community/admob": "8.5.1",
     "@capacitor/android": "8.5.3",
     "@capacitor/app": "8.1.3",
     "@capacitor/core": "8.5.3",
     "@capacitor/ios": "8.5.3",
     "@capacitor/splash-screen": "8.0.2",
-    "@capacitor/status-bar": "8.0.4"
+    "@capacitor/status-bar": "8.0.4",
+    "@capgo/native-purchases": "8.9.16"
   },
   "devDependencies": {
     "@capacitor/assets": "3.0.5",
