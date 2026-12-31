@@ -26,7 +26,8 @@ Capacitor bridge, bundled with esbuild into each app (`import { installBircoStor
 Needs `@capgo/native-purchases` and `@capacitor-community/admob` in the app. Gives the game `window.BircoStore`:
 
 - `full.price() / buy() / owned() / restore()` for the one non-consumable Full Game product.
-- `ads.start()` (Google consent form where required, then Apple's tracking prompt, then AdMob), `ads.available()`, `ads.show()` -> `true` only when the reward was earned. No banners.
+- `ads.start()` (Google consent form where required, then Apple's tracking prompt, then AdMob), `ads.available()`, `ads.show()` -> `true` only when the reward was earned.
+- `ads.hasBanner()` / `ads.banner(on)`: a 320 x 50 banner at the foot of the screen, only in a game whose `monetization.json` names a `banner` unit. Turn it on for menus and results only, and keep its slot free.
 - `ads.between()` shows an ad between levels, only in a game whose `monetization.json` names an `interstitial` unit. Call it after a level has ended, never as one begins.
 - `childDirected: true` or `noTracking: true` in `monetization.json`: ads that are not personalized, and no Apple tracking prompt.
 - `ads.privacyRequired() / privacyOptions()` for the "Privacy choices" button Google requires in the EEA/UK.

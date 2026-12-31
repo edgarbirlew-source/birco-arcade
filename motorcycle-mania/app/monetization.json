@@ -1,16 +1,18 @@
 {
-  "_note": "Every store and ad id for Motorcycle Mania. Real ids of the Motorcycle Mania apps in BIRCO's AdMob account (created 2026-12-28). Not secret. Never tap real ads yourself.",
+  "_note": "Every store and ad id for Motorcycle Mania. Real ids of the Motorcycle Mania apps in BIRCO's AdMob account (created 2026-12-28). Not secret. Never tap real ads yourself. The banner ids are still Google's test ids: put the real ones here before a release.",
   "productId": "motorcyclemania_no_ads",
   "admob": {
     "android": {
       "appId": "ca-app-pub-5250558350593664~4504504447",
       "rewarded": "ca-app-pub-5250558350593664/2931091994",
-      "interstitial": "ca-app-pub-5250558350593664/4121361064"
+      "interstitial": "ca-app-pub-5250558350593664/4121361064",
+      "banner": "ca-app-pub-3940256099942544/6300978111"
     },
     "ios": {
       "appId": "ca-app-pub-5250558350593664~3387910077",
       "rewarded": "ca-app-pub-5250558350593664/4725042477",
-      "interstitial": "ca-app-pub-5250558350593664/9785797468"
+      "interstitial": "ca-app-pub-5250558350593664/9785797468",
+      "banner": "ca-app-pub-3940256099942544/2934735716"
     }
   },
   "childDirected": true,
