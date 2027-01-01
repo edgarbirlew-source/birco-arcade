@@ -1,0 +1,199 @@
+app 6855231296 1.0 DEVELOPER_REJECTED
+OK   subtitle, privacy URL 
+OK   categories {
+  data: {
+    type: 'appInfos',
+    id: '92a64cbd-66cf-4fa2-a86b-914354898ce8',
+    attributes: {
+      appStoreState: 'DEVELOPER_REJECTED',
+      state: 'DEVELOPER_REJECTED',
+      appStoreAgeRating: 'FOUR_PLUS',
+      australiaAgeRating: null,
+      brazilAgeRating: 'L',
+      brazilAgeRatingV2: 'SELF_RATED_L',
+      franceAgeRating: null,
+      koreaAgeRating: 'ALL'
+    },
+    relationships: {
+      ageRatingDeclaration: [Object],
+      appInfoLocalizations: [Object],
+      primaryCategory: [Object],
+      primarySubcategoryOne: [Object],
+      primarySubcategoryTwo: [Object],
+      secondaryCategory: [Object],
+      secondarySubcategoryOne: [Object],
+      secondarySubcategoryTwo: [Object],
+      territoryAgeRatings: [Object]
+    },
+    links: {
+      self: 'https://api.appstoreconnect.apple.com/v1/appInfos/92a64cbd-66cf-4fa2-a86b-914354898ce8'
+    }
+  },
+  links: {
+    self: 'https://api.appstoreconnect.apple.com/v1/appInfos/92a64cbd-66cf-4fa2-a86b-914354898ce8'
+  }
+}
+OK   age rating 
+OK   content rights {
+  data: {
+    type: 'apps',
+    id: '6855231296',
+    attributes: {
+      accessibilityUrl: null,
+      name: 'Recon Jr.',
+      bundleId: 'com.birco.reconjr',
+      sku: 'reconjr',
+      primaryLocale: 'en-US',
+      isOrEverWasMadeForKids: false,
+      subscriptionStatusUrl: null,
+      subscriptionStatusUrlVersion: null,
+      subscriptionStatusUrlForSandbox: null,
+      subscriptionStatusUrlVersionForSandbox: null,
+      contentRightsDeclaration: 'DOES_NOT_USE_THIRD_PARTY_CONTENT',
+      streamlinedPurchasingEnabled: true,
+      groupPurchaseInvitationMode: 'APPLE_HOSTED'
+    },
+    relationships: {
+      accessibilityDeclarations: [Object],
+      ciProduct: [Object],
+      betaTesters: [Object],
+      betaGroups: [Object],
+      appStoreVersions: [Object],
+      appTags: [Object],
+      preReleaseVersions: [Object],
+      betaAppLocalizations: [Object],
+      builds: [Object],
+      betaLicenseAgreement: [Object],
+      betaAppReviewDetail: [Object],
+      appInfos: [Object],
+      appClips: [Object],
+      appPricePoints: [Object],
+      endUserLicenseAgreement: [Object],
+      appPriceSchedule: [Object],
+      appAvailabilityV2: [Object],
+      inAppPurchases: [Object],
+      subscriptionGroups: [Object],
+      retentionMessages: [Object],
+      gameCenterEnabledVersions: [Object],
+      performanceOverviews: [Object],
+      perfPowerMetrics: [Object],
+      appCustomProductPages: [Object],
+      inAppPurchasesV2: [Object],
+      promotedPurchases: [Object],
+      appEvents: [Object],
+      reviewSubmissions: [Object],
+      subscriptionGracePeriod: [Object],
+      customerReviews: [Object],
+      customerReviewSummarizations: [Object],
+      gameCenterDetail: [Object],
+      appStoreVersionExperimentsV2: [Object],
+      alternativeDistributionKey: [Object],
+      analyticsReportRequests: [Object],
+      marketplaceSearchDetail: [Object],
+      betaBackgroundAssetReviewSubmissions: [Object],
+      buildUploads: [Object],
+      backgroundAssets: [Object],
+      assetLibrary: [Object],
+      betaFeedbackScreenshotSubmissions: [Object],
+      betaFeedbackCrashSubmissions: [Object],
+      searchKeywords: [Object],
+      webhooks: [Object],
+      androidToIosAppMappingDetails: [Object]
+    },
+    links: {
+      self: 'https://api.appstoreconnect.apple.com/v1/apps/6855231296'
+    }
+  },
+  links: { self: 'https://api.appstoreconnect.apple.com/v1/apps/6855231296' }
+}
+OK   copyright {
+  data: {
+    type: 'appStoreVersions',
+    id: '79120e05-b1ad-425c-ac39-1465723babbd',
+    attributes: {
+      platform: 'IOS',
+      versionString: '1.0',
+      appStoreState: 'DEVELOPER_REJECTED',
+      appVersionState: 'DEVELOPER_REJECTED',
+      copyright: '2027 BIRCO, Inc.',
+      reviewType: 'APP_STORE',
+      releaseType: 'AFTER_APPROVAL',
+      earliestReleaseDate: null,
+      usesIdfa: null,
+      downloadable: true,
+      createdDate: '2027-01-01T12:29:06-08:00'
+    },
+    relationships: {
+      appStoreVersionLocalizations: [Object],
+      build: [Object],
+      appStoreVersionPhasedRelease: [Object],
+      gameCenterAppVersion: [Object],
+      routingAppCoverage: [Object],
+      appStoreReviewDetail: [Object],
+      appStoreVersionSubmission: [Object],
+      appClipDefaultExperience: [Object],
+      appStoreVersionExperiments: [Object],
+      appStoreVersionExperimentsV2: [Object],
+      customerReviews: [Object],
+      alternativeDistributionPackage: [Object]
+    },
+    links: {
+      self: 'https://api.appstoreconnect.apple.com/v1/appStoreVersions/79120e05-b1ad-425c-ac39-1465723babbd'
+    }
+  },
+  links: {
+    self: 'https://api.appstoreconnect.apple.com/v1/appStoreVersions/79120e05-b1ad-425c-ac39-1465723babbd'
+  }
+}
+OK   description {
+  data: {
+    type: 'appStoreVersionLocalizations',
+    id: '54385efb-6a13-42cf-a34c-ba69dbf0647c',
+    attributes: {
+      description: 'Recon Jr. is a gentle adventure for ages 3 to 6. Walk the trail with Recon the Raccoon, Chip and D.O.D.A. and play picture boards along the way.\n' +
+        '\n' +
+        'Six places to explore: Forest Trail, Ocean Shore, Mountain Trail, Rainforest, African Savanna and Arctic.\n' +
+        '\n' +
+        'Each child gets their own player, so progress and stickers are kept separately on your device.\n' +
+        '\n' +
+        'HOW IT WORKS\n' +
+        'The first part of the game is free. One purchase of $4.99 (prices vary by country) opens everything else in this app. It is not a subscription. A grown-up check comes before any purchase.\n' +
+        '\n' +
+        'MADE FOR FAMILIES\n' +
+        'No ads. No accounts. No data collected. Names and progress stay on your device.\n' +
+        '\n' +
+        'Terms of use: https://www.apple.com/legal/internet-services/itunes/dev/stdeula/\n' +
+        'Privacy policy: https://recon-the-raccoon.com/recon/privacy.html',
+      locale: 'en-US',
+      keywords: 'preschool,kids,learning,toddler,animals,nature,raccoon,puzzle,kindergarten,explorer',
+      marketingUrl: null,
+      promotionalText: 'Walk the trail with Recon the Raccoon and play friendly boards made for little explorers.',
+      supportUrl: 'https://recon-the-raccoon.com/recon/support.html',
+      whatsNew: null
+    },
+    relationships: {
+      appScreenshotSets: [Object],
+      appPreviewSets: [Object],
+      searchKeywords: [Object],
+      placements: [Object]
+    },
+    links: {
+      self: 'https://api.appstoreconnect.apple.com/v1/appStoreVersionLocalizations/54385efb-6a13-42cf-a34c-ba69dbf0647c'
+    }
+  },
+  links: {
+    self: 'https://api.appstoreconnect.apple.com/v1/appStoreVersionLocalizations/54385efb-6a13-42cf-a34c-ba69dbf0647c'
+  }
+}
+OK   pictures iphone 3 uploaded
+OK   pictures ipad 3 uploaded
+OK   review details phone copied from another BIRCO app
+OK   free app price 
+OK   countries (no China mainland) already set
+OK   reconjr_unlock 
+OK   reconjr_unlock price $4.99 
+OK   reconjr_unlock review picture 
+  encryption flag: PATCH /v1/builds/45a1f86e-45a0-4ec0-adbf-e05563bfc281 -> 409 ["You cannot update when the value is already set."] ""
+OK   attach newest build build 118
+OK   purchase state reconjr_unlock=READY_TO_SUBMIT
+DONE
