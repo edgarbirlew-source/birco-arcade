@@ -20,6 +20,19 @@ Used by every BIRCO game (Game Monetization and Growth Standard, 2026-11-15). Fi
 - Kids games (under 13): `BircoPromo.init({ game, kids: true })` shows only `kidsSafe` tiles and no outside links.
 - Links get `utm_source=<game>&utm_campaign=crosspromo` (plus the Play install `referrer` and the App Store `ct` token).
 
+## BIRCO's own ad between rounds: `house/`
+
+One card for one BIRCO app, with the link for the visitor's store (spec: birco-ads `cross-promo/`). `cards.json` and `icons/` ship inside the app.
+
+```js
+import { createHouse } from '…/birco/house/house.js';
+import { cards, icons } from '…/birco/house/data.js';   // esbuild: loader: { '.png': 'dataurl' }
+window.BircoHouse = createHouse({ game: 'your-id', platform: Capacitor.getPlatform(), cards, icons, support: 'support@bircoinc.com' });
+// kids games: add kids: true, appleAge: '9+' (the game's own Apple rating)
+```
+
+The game calls `await BircoHouse.show()` where it calls `ads.between()`, never for owners, and `BircoHouse.close()` from the Android back button. Google's ad always gets the slot: show the card only when `ads.between()` resolves false (see Chains and Treads' `src/money.js`). A product with no icon in `icons/` is not shown.
+
 ## 2. Store apps: `native/monetize.js`
 
 Capacitor bridge, bundled with esbuild into each app (`import { installBircoStore } from '…/birco/native/monetize.js'`).
