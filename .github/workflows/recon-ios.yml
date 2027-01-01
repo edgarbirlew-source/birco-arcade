@@ -1,0 +1,109 @@
+name: Recon apps iPhone
+
+# Builds the four Recon store apps (recon-apps/) on GitHub's Mac. check (default, and every pull request) only compiles for
+# the simulator and takes a picture. upload registers the bundle ID and, once the App Store Connect app record exists,
+# signs the build and sends it to TestFlight. Each upload run writes its result to the recon-<app>-ios-status branch.
+on:
+  pull_request:
+    paths: ['recon-apps/**', '.github/workflows/recon-ios.yml']
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: check (compile only) or upload (TestFlight)
+        type: choice
+        options: [check, upload]
+        default: check
+
+permissions:
+  contents: write
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  build:
+    runs-on: macos-26
+    strategy:
+      fail-fast: false
+      matrix:
+        app: [jr, trail, expedition, ruins]
+    env:
+      APP: ${{ matrix.app }}
+      ASC_KEY_ID: ${{ inputs.mode == 'upload' && secrets.ASC_KEY_ID || '' }}
+      ASC_ISSUER_ID: ${{ inputs.mode == 'upload' && secrets.ASC_ISSUER_ID || '' }}
+      ASC_KEY_P8: ${{ inputs.mode == 'upload' && secrets.ASC_KEY_P8 || '' }}
+      APPLE_TEAM_ID: ${{ inputs.mode == 'upload' && secrets.APPLE_TEAM_ID || '' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '22' }
+      - name: Make the iPhone project
+        working-directory: recon-apps
+        run: |
+          npm install --no-audit --no-fund
+          npm run build
+          npx cap add ios
+          npm run assets -- --ios
+          npx cap sync ios
+          /usr/libexec/PlistBuddy -c "Add :ITSAppUsesNonExemptEncryption bool false" ios/App/App/Info.plist || true
+          echo "BUNDLE_ID=$(node -p "require('./capacitor.config.json').appId")" >> "$GITHUB_ENV"
+          echo "APP_NAME=$(node -p "require('./capacitor.config.json').appName")" >> "$GITHUB_ENV"
+          echo "BUILD_NUMBER=$((100 + ${{ github.run_number }}))" >> "$GITHUB_ENV"
+          echo "STATUS=compiled-only" >> "$GITHUB_ENV"
+      - name: Register the bundle ID and look for the app record
+        id: asc
+        if: env.ASC_KEY_ID != ''
+        run: node throttle-send/app/scripts/asc.mjs ensure "$BUNDLE_ID" "$APP_NAME"
+      - name: Check it compiles and starts (simulator, unsigned)
+        if: env.ASC_KEY_ID == '' || steps.asc.outputs.app == 'none'
+        timeout-minutes: 40
+        working-directory: recon-apps/ios/App
+        run: |
+          xcodebuild -project App.xcodeproj -scheme App -configuration Release -sdk iphonesimulator \
+            -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO -derivedDataPath "$RUNNER_TEMP/dd" build | tail -20
+          APP_DIR=$(ls -d "$RUNNER_TEMP"/dd/Build/Products/Release-iphonesimulator/*.app); mkdir -p "$RUNNER_TEMP/shots"
+          ID=$(xcrun simctl list devices available | grep "iPhone" | tail -1 | grep -oE '[0-9A-F-]{36}')
+          xcrun simctl boot "$ID"; xcrun simctl bootstatus "$ID" | tail -1; xcrun simctl install "$ID" "$APP_DIR"
+          xcrun simctl launch "$ID" "$BUNDLE_ID"; sleep 45
+          xcrun simctl io "$ID" screenshot "$RUNNER_TEMP/shots/iphone.png"
+          xcrun simctl spawn "$ID" launchctl list | grep "$BUNDLE_ID"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: 'shot-${{ matrix.app }}', path: '${{ runner.temp }}/shots', if-no-files-found: ignore }
+      - name: Sign and upload to TestFlight
+        if: env.ASC_KEY_ID != '' && steps.asc.outputs.app != 'none'
+        working-directory: recon-apps/ios/App
+        run: |
+          mkdir -p ~/private_keys
+          KEY=~/private_keys/AuthKey_$ASC_KEY_ID.p8
+          printf '%s' "$ASC_KEY_P8" > "$KEY"
+          AUTH=(-allowProvisioningUpdates -authenticationKeyPath "$KEY" -authenticationKeyID "$ASC_KEY_ID" -authenticationKeyIssuerID "$ASC_ISSUER_ID")
+          xcodebuild -project App.xcodeproj -scheme App -configuration Release -destination 'generic/platform=iOS' \
+            -archivePath "$RUNNER_TEMP/App.xcarchive" "${AUTH[@]}" DEVELOPMENT_TEAM="$APPLE_TEAM_ID" CODE_SIGN_STYLE=Automatic \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
+            MARKETING_VERSION=1.0.0 CURRENT_PROJECT_VERSION="$BUILD_NUMBER" archive | tail -20
+          cat > "$RUNNER_TEMP/export.plist" <<PLIST
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0"><dict>
+            <key>method</key><string>app-store-connect</string>
+            <key>destination</key><string>upload</string>
+            <key>teamID</key><string>$APPLE_TEAM_ID</string>
+            <key>signingStyle</key><string>automatic</string>
+          </dict></plist>
+          PLIST
+          xcodebuild -exportArchive -archivePath "$RUNNER_TEMP/App.xcarchive" -exportOptionsPlist "$RUNNER_TEMP/export.plist" \
+            -exportPath "$RUNNER_TEMP/export" "${AUTH[@]}"
+          rm -f "$KEY"
+          echo "STATUS=uploaded 1.0.0 ($BUILD_NUMBER) to TestFlight" >> "$GITHUB_ENV"
+      - name: Write the result to the status branch
+        if: always() && env.ASC_KEY_ID != ''
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          OUT=$RUNNER_TEMP/status; mkdir -p "$OUT"
+          printf 'result %s\nstatus %s\nbundle %s\napp %s\nrun %s\n' "${{ job.status }}" "${STATUS:-failed early}" "$BUNDLE_ID" "${{ steps.asc.outputs.app }}" "$GITHUB_RUN_ID" > "$OUT/STATUS.txt"
+          cd "$OUT" && git init -q -b "recon-$APP-ios-status" && git add . \
+            && git -c user.name=recon-ci -c user.email=recon-ci@users.noreply.github.com commit -qm "Recon $APP iPhone: ${{ job.status }}" \
+            && git push -f "https://x-access-token:$GH_TOKEN@github.com/${GITHUB_REPOSITORY}.git" "recon-$APP-ios-status"

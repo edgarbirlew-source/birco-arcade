@@ -1,0 +1,55 @@
+[
+ {
+  "key": "jr",
+  "slug": "recon-3-6",
+  "id": "com.birco.reconjr",
+  "name": "Recon Jr.",
+  "ages": [
+   "3-6"
+  ],
+  "adventure": false,
+  "p": "reconjr",
+  "brand": "recon-3-6",
+  "color": "#2e7d32"
+ },
+ {
+  "key": "trail",
+  "slug": "recon-7-9",
+  "id": "com.birco.reconforesttrail",
+  "name": "Recon Forest Trail",
+  "ages": [
+   "7-9"
+  ],
+  "adventure": false,
+  "p": "reconforesttrail",
+  "brand": "recon-7-9",
+  "color": "#1b5e20"
+ },
+ {
+  "key": "expedition",
+  "slug": "recon-10-12",
+  "id": "com.birco.reconexpedition",
+  "name": "Recon Expedition",
+  "ages": [
+   "10-12"
+  ],
+  "adventure": false,
+  "p": "reconexpedition",
+  "brand": "recon-10-12",
+  "color": "#0d47a1"
+ },
+ {
+  "key": "ruins",
+  "slug": "recon-ruins",
+  "id": "com.birco.reconjungleruins",
+  "name": "Recon Jungle Ruins",
+  "ages": [
+   "7-9",
+   "10-12"
+  ],
+  "adventure": true,
+  "p": "reconjungleruins",
+  "brand": "recon-ruins",
+  "color": "#2f5d1e"
+ }
+]
