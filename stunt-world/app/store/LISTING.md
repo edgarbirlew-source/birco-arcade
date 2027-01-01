@@ -1,6 +1,6 @@
 # Stunt World: store listing kit
 
-Publisher: BIRCO, Inc. App id (both stores): `com.birco.stuntworld`. Version 1.0.0.
+Publisher: BIRCO, Inc. App id (both stores): `com.birco.stuntworld`. Version 1.0.1.
 Website https://stuntworldgame.com · Privacy https://stuntworldgame.com/privacy.html · Support https://stuntworldgame.com/support.html
 Game source: `edgarbirlew-source/birco-stunt-cars` (docs/STORE_APPS.md). This folder only wraps it for the stores.
 
@@ -45,9 +45,9 @@ stuntworldgame.com also needs AdMob's app-ads.txt line at /app-ads.txt once the 
 
 Screenshots for every size are on the `stw-store-shots` branch.
 
-## Content and privacy answers (true for 1.0.0)
+## Content and privacy answers (true for 1.0.1)
 
-Ads from Google AdMob and one purchase. No accounts, chat, analytics of our own or tracking. Coins, stars and choices are saved on the device and not sent.
+Ads from Google AdMob, cards for other BIRCO apps (marked "Ad", opened by a tap, nothing collected) and one purchase. No accounts, chat, analytics of our own or tracking. Coins, stars and choices are saved on the device and not sent.
 Ad requests are child-directed, not personalized and rated G. No Apple tracking question, no Android advertising id.
 Tilt steering reads the motion sensor while driving and neither keeps nor sends it.
 
