@@ -1,7 +1,7 @@
 name: Recon apps Android
 
 # Builds the four Recon store apps (recon-apps/) as Android bundles. On a pull request it only builds and checks.
-# Run by hand on main it signs each bundle with the BIRCO games upload key and pushes it to the recon-<app>-android branch.
+# Run by hand on main it signs each bundle with the BIRCO games upload key and puts it in a recon-<app>-android-<code> prerelease.
 on:
   pull_request:
     paths: ['recon-apps/**', '.github/workflows/recon-android.yml']
@@ -66,7 +66,7 @@ jobs:
           jarsigner -keystore "$RUNNER_TEMP/upload.p12" -storetype PKCS12 -storepass:env KS_PASS -keypass:env KEY_PASS \
             -sigalg SHA256withRSA -digestalg SHA-256 -signedjar "$OUT/app.aab" recon-apps/android/app/build/outputs/bundle/release/app-release.aab "$KEY_ALIAS" > /dev/null
           rm -f "$RUNNER_TEMP/upload.p12"
-          cp recon-apps/assets/icon-only.png "$OUT/icon-1024.png"; cp "$RUNNER_TEMP/badging.txt" "$OUT/BUILD.txt"
-          cd "$OUT" && git init -q -b "recon-$APP-android" && git add . \
-            && git -c user.name=recon-ci -c user.email=recon-ci@users.noreply.github.com commit -qm "Recon $APP Android" \
-            && git push -f "https://x-access-token:$GH_TOKEN@github.com/${GITHUB_REPOSITORY}.git" "recon-$APP-android"
+          cp "$OUT/app.aab" "$RUNNER_TEMP/recon-$APP.aab"
+          # a release, not a branch: the bundles are over GitHub's 100 MB limit for files in git
+          gh release create "recon-$APP-android-$((100 + ${{ github.run_number }}))" "$RUNNER_TEMP/recon-$APP.aab" recon-apps/assets/icon-only.png "$RUNNER_TEMP/badging.txt" \
+            --repo "$GITHUB_REPOSITORY" --prerelease --latest=false --target "$GITHUB_SHA" --title "Recon $APP Android" --notes "Signed Play upload bundle."
