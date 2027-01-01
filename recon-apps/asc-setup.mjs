@@ -149,8 +149,9 @@ for (const [kind, period, price, label] of [['yearly', 'ONE_YEAR', '19.99', 'Yea
   });
 }
 await step('attach newest build', async () => {
-  const builds = (await api('GET', `/v1/builds?filter[app]=${me.id}&filter[processingState]=VALID&sort=-uploadedDate&limit=5`)).data;
-  if (!builds.length) throw new Error('no processed build yet');
+  const builds = (await api('GET', `/v1/builds?filter[app]=${me.id}&filter[processingState]=VALID&sort=-uploadedDate&limit=5`)).data
+    .filter((b) => Number(b.attributes.version) >= 110); // 104 still had the test ad placeholder
+  if (!builds.length) throw new Error('build 110 or newer is not processed yet');
   try { await patch('builds', builds[0].id, { usesNonExemptEncryption: false }); } catch (e) { console.log('  encryption flag:', e.message.slice(0, 160)); }
   await patch('appStoreVersions', ver.id, undefined, { build: one('builds', builds[0].id) });
   return 'build ' + builds[0].attributes.version;
