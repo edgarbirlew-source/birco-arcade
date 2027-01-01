@@ -1,0 +1,18 @@
+version 1.0.1-104
+commit aba8be3e743cdc5e3fce6a40f6b3d77e878abd99
+branch main
+run 53192241120
+package: name='com.birco.stuntarena' versionCode='104' versionName='1.0.1' platformBuildVersionName='16' platformBuildVersionCode='36' compileSdkVersion='36' compileSdkVersionCodename='16'
+minSdkVersion:'24'
+targetSdkVersion:'36'
+uses-permission: name='android.permission.INTERNET'
+uses-permission: name='android.permission.VIBRATE'
+uses-permission: name='android.permission.ACCESS_NETWORK_STATE'
+uses-permission: name='com.android.vending.BILLING'
+uses-permission: name='android.permission.WAKE_LOCK'
+uses-permission: name='android.permission.FOREGROUND_SERVICE'
+uses-permission: name='com.birco.stuntarena.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION'
+application-label:'Stunt Arena'
+native-code: 'arm64-v8a' 'armeabi-v7a' 'x86' 'x86_64'
+d1daf557269e6ec38b1a0d2d4d835e1e63fa714158f35b496672de0c1efc17d6  stunt-arena.aab
+2a7f0bbde285376b3faae21165067ca1f3997def7f3f8d1bf6ec07cef1e02cc0  stunt-arena-test.apk
