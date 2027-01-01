@@ -1,7 +1,7 @@
 {
   "name": "chains-and-treads-app",
   "private": true,
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Chains and Treads store apps (Android and iPhone) for BIRCO, Inc. Capacitor shell around the Chains and Treads web game.",
   "scripts": {
     "build": "node build-native.mjs",
