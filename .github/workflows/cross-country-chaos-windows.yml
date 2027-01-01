@@ -1,56 +1,30 @@
+# Makes the Microsoft Store package of Cross Country Chaos (the live website inside Edge) with the Windows SDK; see
+# store-windows/build.py. The package is pushed to the cross-country-chaos-windows-builds branch and uploaded in
+# Partner Center (unsigned: the Store signs it).
 name: Cross Country Chaos Windows
-
-# Makes the Microsoft Store package of Cross Country Chaos with PWABuilder from the live website. The start address
-# carries ?app=android, the store-version flag (car-game src/storeapp.js), so the look-alike cars are left out; ads only
-# show inside the phone apps. Identity is from Partner Center > Cross Country Chaos > Product identity (public).
-# The package is pushed to the cross-country-chaos-windows-builds branch and uploaded in Partner Center.
 on:
   workflow_dispatch:
   push:
     branches: [claude/cross-country-chaos-windows]
-
 permissions:
   contents: write
-
-env:
-  SITE: https://cross-country-chaos.pages.dev
-
 jobs:
   package:
-    runs-on: ubuntu-latest
+    runs-on: windows-latest
     steps:
-      - name: Ask PWABuilder for the package
+      - uses: actions/checkout@v4
+      - name: Build the package
         run: |
-          curl -fsS "$SITE/manifest.webmanifest" -o manifest.json
-          jq -n --slurpfile m manifest.json --arg site "$SITE" '{
-            name: "Cross Country Chaos", packageId: "BIRCOInc.CrossCountryChaos", version: "1.0.1.0",
-            publisher: { displayName: "BIRCO, Inc.", commonName: "CN=147EDDC1-5AD3-47BB-96CF-9B540C379607" },
-            url: ($site + "/?app=android"), manifestUrl: ($site + "/manifest.webmanifest"), manifest: ($m[0] + {start_url: "/?app=android"}),
-            resourceLanguage: "en-us", allowSigning: true, classicPackage: { generate: true, version: "1.0.0.0" },
-            images: { baseImage: ($site + "/icons/icon-512.png"), backgroundColor: "#000000", padding: 0 }
-          }' > request.json
-          # The packaging service sometimes answers 202/409 while it warms up, so try again for a while.
-          for i in $(seq 1 30); do
-            code=$(curl -sS -m 600 -o package.zip -w '%{http_code}' -H 'Content-Type: application/json' -H 'platform-identifier: birco-ci' \
-              --data-binary @request.json https://pwabuilder-windows-docker.azurewebsites.net/msix/generatezip)
-            echo "HTTP $code"
-            [ "$code" = 200 ] && break
-            sleep 40
-          done
-          [ "$code" = 200 ] || { head -c 3000 package.zip; exit 1; }
-          unzip -l package.zip
-      - name: Check the identity inside the package
-        run: |
-          mkdir out && unzip -q -j package.zip '*.msixbundle' '*.appxbundle' '*.msix' '*.appx' -d out || true
-          ls -l out; [ -n "$(ls out)" ]
-          for f in out/*; do echo "== $f"; unzip -p "$f" AppxMetadata/AppxBundleManifest.xml 2>/dev/null | grep -o '<Identity[^>]*>' || unzip -p "$f" AppxManifest.xml | grep -o '<Identity[^>]*>'; done
-      - name: Check the start address
-        run: |
-          for f in out/*.msixbundle out/*.appxbundle; do [ -f "$f" ] || continue; mkdir -p x && unzip -q -o "$f" -d x; done
-          for f in x/*.msix x/*.appx; do [ -f "$f" ] && unzip -p "$f" AppxManifest.xml | grep -o 'app=android[^"]*\|StartPage="[^"]*"\|Parameters="[^"]*"' || true; done
+          python -m pip install --quiet pillow==11.0.0
+          python store-windows/build.py
       - name: Publish to the builds branch
+        shell: bash
         run: |
-          cd out && printf 'commit %s\nrun %s\n' "$GITHUB_SHA" "$GITHUB_RUN_ID" > BUILD.txt && sha256sum -- *x* >> BUILD.txt
-          git init -q -b cross-country-chaos-windows-builds && git add . \
-            && git -c user.name=cross-country-chaos-ci -c user.email=cross-country-chaos-ci@users.noreply.github.com commit -qm "Cross Country Chaos Windows package" \
-            && git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${GITHUB_REPOSITORY}.git" cross-country-chaos-windows-builds
+          cd out
+          git init -q
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add -A && git commit -qm "Cross Country Chaos Windows package"
+          git push -qf "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" HEAD:cross-country-chaos-windows-builds
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
