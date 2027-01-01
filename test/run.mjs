@@ -44,11 +44,25 @@ t('recon tile appears once a link is set', () => {
   const x = tiles(p, 'knockout-zoo', 'ios', false).find(i => i.id === 'recon-the-raccoon'); assert(x); assert.match(x.url, /youtube\.com\/watch\?v=abc&utm_source=knockout-zoo/);
 });
 t('ads: test IDs until real ones', () => {
-  const u = adUnit(ads, 'knockout-zoo', 'android'); assert.equal(u.rewarded, 'ca-app-pub-3940256099942544/5224354917'); assert(u.isTest);
-  const i = adUnit(ads, 'knockout-zoo', 'ios'); assert.equal(i.rewarded, 'ca-app-pub-3940256099942544/1712485313');
+  const tst = JSON.parse(JSON.stringify(ads)); tst.games['knockout-zoo'].test = true;
+  const u = adUnit(tst, 'knockout-zoo', 'android'); assert.equal(u.rewarded, 'ca-app-pub-3940256099942544/5224354917'); assert(u.isTest);
+  assert.equal(u.banner, 'ca-app-pub-3940256099942544/6300978111'); assert.equal(u.interstitial, 'ca-app-pub-3940256099942544/1033173712');
+  const i = adUnit(tst, 'knockout-zoo', 'ios'); assert.equal(i.rewarded, 'ca-app-pub-3940256099942544/1712485313');
+  assert.equal(i.banner, 'ca-app-pub-3940256099942544/2934735716'); assert.equal(i.interstitial, 'ca-app-pub-3940256099942544/4411468910');
   const real = JSON.parse(JSON.stringify(ads)); Object.assign(real.games['knockout-zoo'], { test: false, android: { appId: 'ca-app-pub-1~2', rewarded: 'ca-app-pub-1/3' } });
   const r = adUnit(real, 'knockout-zoo', 'android'); assert.equal(r.rewarded, 'ca-app-pub-1/3'); assert(!r.isTest);
   assert.equal(adUnit(ads, 'knockout-zoo', 'web'), null);
+});
+t('ads: knockout zoo real ids (BIRCO publisher, matches bircoinc.com/app-ads.txt)', () => {
+  const P = 'ca-app-pub-5250558350593664';
+  const a = adUnit(ads, 'knockout-zoo', 'android'), i = adUnit(ads, 'knockout-zoo', 'ios');
+  assert(!a.isTest && !i.isTest);
+  assert.deepEqual([a.appId, a.banner, a.interstitial, a.rewarded], [P + '~8787630316', P + '/6161466976', P + '/6153728111', P + '/9373063024']);
+  assert.deepEqual([i.appId, i.banner, i.interstitial, i.rewarded], [P + '~3335993083', P + '/4816595711', P + '/3503514048', P + '/5433818018']);
+});
+t('ads: games without banner/interstitial units get none', () => {
+  const x = JSON.parse(JSON.stringify(ads)); x.games['cash-diamond'].enabled = true;
+  const u = adUnit(x, 'cash-diamond', 'android'); assert.equal(u.banner, null); assert.equal(u.interstitial, null);
 });
 t('ads: kids games have ads off', () => { for (const g of ['sword-of-the-spirit', 'smash-yard']) assert.equal(adUnit(ads, g, 'android'), null); });
 t('ads: knockout zoo is child-directed, G-rated, no tracking', () => { const g = ads.games['knockout-zoo']; assert(g.childDirected && g.underAgeOfConsent && !g.requestTracking); assert.equal(g.maxAdContentRating, 'General'); });
@@ -56,13 +70,13 @@ t('skadnetwork list', () => { assert(ads.skAdNetworkIds.length >= 49); assert.eq
 t('manifest patch idempotent + AD_ID removed', () => {
   const m0 = '<?xml version="1.0"?>\n<manifest xmlns:android="http://schemas.android.com/apk/res/android">\n    <application\n        android:label="x">\n    </application>\n</manifest>';
   const ids = adIds(ads, 'knockout-zoo', 'android'); const m1 = patchManifest(m0, ids), m2 = patchManifest(m1, ids);
-  assert.equal(m1, m2); assert.match(m1, /APPLICATION_ID" android:value="ca-app-pub-3940256099942544~3347511713"/); assert.match(m1, /AD_ID" tools:node="remove"/); assert.match(m1, /xmlns:tools=/);
+  assert.equal(m1, m2); assert.match(m1, /APPLICATION_ID" android:value="ca-app-pub-5250558350593664~8787630316"/); assert.match(m1, /AD_ID" tools:node="remove"/); assert.match(m1, /xmlns:tools=/);
   assert(!/APPLICATION_ID/.test(patchManifest(m1, null)));
 });
 t('plist patch idempotent', () => {
   const p0 = '<?xml version="1.0"?>\n<plist version="1.0">\n<dict>\n\t<key>CFBundleName</key>\n\t<string>X</string>\n</dict>\n</plist>\n';
   const ids = adIds(ads, 'knockout-zoo', 'ios'); const p1 = patchPlist(p0, ids, ads), p2 = patchPlist(p1, ids, ads);
-  assert.equal(p1, p2); assert.match(p1, /GADApplicationIdentifier<\/key>\s*<string>ca-app-pub-3940256099942544~1458002511/); assert.equal((p1.match(/SKAdNetworkIdentifier/g) || []).length, ads.skAdNetworkIds.length);
+  assert.equal(p1, p2); assert.match(p1, /GADApplicationIdentifier<\/key>\s*<string>ca-app-pub-5250558350593664~3335993083/); assert.equal((p1.match(/SKAdNetworkIdentifier/g) || []).length, ads.skAdNetworkIds.length);
   assert.doesNotMatch(p1, /NSUserTrackingUsageDescription/); assert.equal(patchPlist(p1, null, ads).trim(), p0.trim());
 });
 t('plist: tracking text only for tracking games, and removed from old builds', () => {

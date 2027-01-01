@@ -1,13 +1,17 @@
 {
- "_about": "BIRCO AdMob IDs for every game. Rewarded ads ONLY. Until real IDs exist each game uses Google's official TEST IDs (test:true). To go live: paste the game's real appId + rewarded unit for each platform and set test:false. One file, one place.",
+ "_about": "BIRCO AdMob IDs for every game: rewarded, and (only where a game lists them) banner + interstitial. Google's TEST IDs are used while test:true or an ID is missing. To go live: paste the game's real IDs per platform and set test:false. One file, one place.",
  "testIds": {
   "android": {
    "appId": "ca-app-pub-3940256099942544~3347511713",
-   "rewarded": "ca-app-pub-3940256099942544/5224354917"
+   "rewarded": "ca-app-pub-3940256099942544/5224354917",
+   "banner": "ca-app-pub-3940256099942544/6300978111",
+   "interstitial": "ca-app-pub-3940256099942544/1033173712"
   },
   "ios": {
    "appId": "ca-app-pub-3940256099942544~1458002511",
-   "rewarded": "ca-app-pub-3940256099942544/1712485313"
+   "rewarded": "ca-app-pub-3940256099942544/1712485313",
+   "banner": "ca-app-pub-3940256099942544/2934735716",
+   "interstitial": "ca-app-pub-3940256099942544/4411468910"
   }
  },
  "skAdNetworkIds": [
@@ -66,20 +70,24 @@
  "games": {
   "knockout-zoo": {
    "enabled": true,
-   "test": true,
+   "test": false,
    "childDirected": true,
    "underAgeOfConsent": true,
    "maxAdContentRating": "General",
    "requestTracking": false,
    "android": {
-    "appId": "",
-    "rewarded": ""
+    "appId": "ca-app-pub-5250558350593664~8787630316",
+    "banner": "ca-app-pub-5250558350593664/6161466976",
+    "interstitial": "ca-app-pub-5250558350593664/6153728111",
+    "rewarded": "ca-app-pub-5250558350593664/9373063024"
    },
    "ios": {
-    "appId": "",
-    "rewarded": ""
+    "appId": "ca-app-pub-5250558350593664~3335993083",
+    "banner": "ca-app-pub-5250558350593664/4816595711",
+    "interstitial": "ca-app-pub-5250558350593664/3503514048",
+    "rewarded": "ca-app-pub-5250558350593664/5433818018"
    },
-   "_why": "Marketed to kids 8-14 (mixed audience): child-directed treatment + G-rated ads, no ad tracking, so no ATT prompt and no Advertising ID."
+   "_why": "Marketed to kids 8-14 (mixed audience): child-directed treatment + under age of consent + G-rated, non-personalized ads, no ad tracking, so no ATT prompt and no Advertising ID. Real IDs from BIRCO's AdMob account (pub-5250558350593664, matches bircoinc.com/app-ads.txt), created 2026-12-30; Edgar approved AdMob for KOZ 2027-01-01. Banner: auto-refresh must be Disabled on both banner units in AdMob; the game keeps one banner per app session, paused off menu screens."
   },
   "cash-diamond": {
    "enabled": false,
