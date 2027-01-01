@@ -26,12 +26,16 @@ for (const [name, sum] of Object.entries(film)) {
   writeFileSync(`www/video/${name}`, data);
 }
 
-await build({ entryPoints: ['src/native.js'], bundle: true, format: 'iife', minify: true, outfile: 'www/native.js', target: 'es2020' });
+// Icons for the BIRCO cards between rides.
+mkdirSync('www/cards', { recursive: true });
+const icons = readdirSync('../../birco/cards').filter((f) => f.endsWith('.webp')); for (const f of icons) cpSync(`../../birco/cards/${f}`, `www/cards/${f}`);
+
+await build({ define: { CARDS: JSON.stringify(icons.map((f) => f.replace('.webp', ''))) }, entryPoints: ['src/native.js'], bundle: true, format: 'iife', minify: true, outfile: 'www/native.js', target: 'es2020' });
 // Same rules as the live site, except that Capacitor needs its own inline bridge script.
 // iPhones serve the app from capacitor://localhost, which 'self' does not always cover, so it is named.
 const me = "'self' capacitor://localhost https://localhost";
 const csp = `<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src ${me} 'unsafe-inline'; style-src ${me} 'unsafe-inline'; img-src ${me} data: blob:; media-src ${me} blob:; font-src ${me}; connect-src ${me}; base-uri 'none'; form-action 'none'">`;
-for (const page of ['index.html', 'privacy.html', 'support.html']) {
+for (const page of ['index.html', 'privacy.html', 'support.html', 'privacy-ads.html', 'support-ads.html']) {
   const html = readFileSync(`www/${page}`, 'utf8'); if (html.split('<head>').length !== 2) throw new Error(`no single <head> in ${page}`);
   writeFileSync(`www/${page}`, html.replace('<head>', `<head>${csp}<script src="/native.js"></script>`).replace(/<link rel="manifest"[^>]*>/, ''));
 }
