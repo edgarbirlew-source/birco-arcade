@@ -20,6 +20,20 @@ Used by every BIRCO game (Game Monetization and Growth Standard, 2026-11-15). Fi
 - Kids games (under 13): `BircoPromo.init({ game, kids: true })` shows only `kidsSafe` tiles and no outside links.
 - Links get `utm_source=<game>&utm_campaign=crosspromo` (plus the Play install `referrer` and the App Store `ct` token).
 
+### The card between races: `between/`
+
+BIRCO's own products, shown between races, levels or rounds **only when AdMob has no ad** (and on the website, which has no AdMob).
+Spec and words: birco-ads `cross-promo/`. Load `between/cards.js` then `between/between.js` (a game built elsewhere copies both unchanged):
+
+```js
+const between = BircoBetween.create({ game: '<id in house-ads.json>', email: 'support@bircoinc.com' });
+await between.show(() => BircoStore.ads.between()); // store app; on the website: between.show()
+```
+
+The game keeps its own pacing, never calls it during play or for No ads buyers, and sends its back button to `between.close()`.
+Kids games add `kids: true, appleAge: 4, ask: (go) => <grown-up question, then go()>`.
+New product or link: edit `between/house-ads.json`, add its `icons/<id>.webp`, run `node birco/between/build.mjs`.
+
 ## 2. Store apps: `native/monetize.js`
 
 Capacitor bridge, bundled with esbuild into each app (`import { installBircoStore } from '…/birco/native/monetize.js'`).
