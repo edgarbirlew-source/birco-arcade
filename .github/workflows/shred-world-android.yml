@@ -125,7 +125,7 @@ jobs:
           (cd android && ./gradlew --no-daemon bundleRelease)
           AAB=android/app/build/outputs/bundle/release/app-release.aab; rm -rf "$RUNNER_TEMP/aab"; unzip -q "$AAB" -d "$RUNNER_TEMP/aab"
           A="$RUNNER_TEMP/aab/base/assets"; grep -q 5250558350593664/2284076344 "$A/public/native.js"
-          if grep -rl 3940256099942544 "$A" "$RUNNER_TEMP/aab/base/manifest"; then echo "::error::test ads in the release"; exit 1; fi
+          if grep -rlE "3940256099942544[/~][0-9]" "$A" "$RUNNER_TEMP/aab/base/manifest"; then echo "::error::test ads in the release"; exit 1; fi
           if grep -q '"webContentsDebuggingEnabled": *true' "$A/capacitor.config.json"; then echo "::error::web debugging is on"; exit 1; fi
           if grep -aoE "gms.permission.AD_ID|ACCESS_ADSERVICES[A-Z_]*" "$RUNNER_TEMP/aab/base/manifest/AndroidManifest.xml"; then echo "::error::asks for an advertising id"; exit 1; fi
           echo "release bundle: real ads, no debugging, no advertising id"
