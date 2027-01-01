@@ -1,0 +1,47 @@
+name: Recon apps App Store setup
+on:
+  workflow_dispatch:
+    inputs:
+      app:
+        description: which app (all, jr, trail, expedition, ruins)
+        default: all
+permissions:
+  contents: write
+jobs:
+  setup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      max-parallel: 1
+      matrix:
+        app: [jr, trail, expedition, ruins]
+    steps:
+      - uses: actions/checkout@v4
+        if: ${{ inputs.app == 'all' || inputs.app == matrix.app }}
+      - uses: actions/setup-node@v4
+        if: ${{ inputs.app == 'all' || inputs.app == matrix.app }}
+        with: { node-version: 22 }
+      - name: Fill in App Store Connect
+        if: ${{ inputs.app == 'all' || inputs.app == matrix.app }}
+        working-directory: recon-apps
+        shell: bash
+        env:
+          APP: ${{ matrix.app }}
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+        run: |
+          git clone -q --depth 1 -b "recon-shots-$APP" "https://github.com/$GITHUB_REPOSITORY" /tmp/pics
+          node asc-setup.mjs "/tmp/pics/$APP" 2>&1 | tee /tmp/asc.txt
+          exit ${PIPESTATUS[0]}
+      - name: Write the result to the status branch
+        if: ${{ always() && (inputs.app == 'all' || inputs.app == matrix.app) }}
+        run: |
+          mkdir -p /tmp/st && cp /tmp/asc.txt /tmp/st/STATUS.txt
+          cd /tmp/st
+          git init -q -b recon-${{ matrix.app }}-asc-status
+          git config user.name github-actions
+          git config user.email github-actions@users.noreply.github.com
+          git add . && git commit -qm "App Store setup result"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" recon-${{ matrix.app }}-asc-status

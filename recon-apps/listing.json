@@ -1,0 +1,73 @@
+{
+ "common": {
+  "privacy": "https://recon-the-raccoon.com/recon/privacy.html",
+  "support": "https://recon-the-raccoon.com/recon/support.html",
+  "footer": "HOW THE SUBSCRIPTION WORKS\nThe first part of the game is free. A subscription opens everything else in this app: $19.99 a year or $2.99 a month (prices vary by country). It renews automatically until cancelled at least 24 hours before the period ends. Manage or cancel it in your Apple account settings. A grown-up check comes before any purchase.\n\nMADE FOR FAMILIES\nNo ads. No accounts. No data collected. Names and progress stay on your device.\n\nTerms of use: https://www.apple.com/legal/internet-services/itunes/dev/stdeula/\nPrivacy policy: https://recon-the-raccoon.com/recon/privacy.html",
+  "notes": "No login or account. Add a player (a first name and age) if asked; if a grown-up check appears, solve the multiplication shown. The first part of the game is free. To see the subscription, tap a map or chapter marked Subscribers, choose Yearly or Monthly, then solve the grown-up multiplication. 'Restore purchase' is on the same card. The app has no ads, no analytics and collects no data. All game files are inside the app. Made by BIRCO, Inc.",
+  "subNote": "Tap a map or chapter marked Subscribers, choose the plan, then solve the grown-up multiplication. Restore purchase is on the same card."
+ },
+ "jr": {
+  "subtitle": "Trail games for ages 3-6",
+  "keywords": "preschool,kids,learning,toddler,animals,nature,raccoon,puzzle,kindergarten,explorer",
+  "promo": "Walk the trail with Recon the Raccoon and play friendly boards made for little explorers.",
+  "primary": "EDUCATION",
+  "secondary": "GAMES",
+  "subcategory": null,
+  "shots": [
+   "1",
+   "2",
+   "3",
+   "4",
+   "paywall"
+  ],
+  "description": "Recon Jr. is a gentle adventure for ages 3 to 6. Walk the trail with Recon the Raccoon, Chip and D.O.D.A. and play picture boards along the way.\n\nSix places to explore: Forest Trail, Ocean Shore, Mountain Trail, Rainforest, African Savanna and Arctic.\n\nEach child gets their own player, so progress and stickers are kept separately on your device."
+ },
+ "trail": {
+  "subtitle": "Nature facts for ages 7-9",
+  "keywords": "kids,nature,science,animals,park,3d,explore,raccoon,quiz,learning,hawaii,tundra",
+  "promo": "Explore 3D trails, answer real nature facts and earn explorer gear with Recon the Raccoon.",
+  "primary": "EDUCATION",
+  "secondary": "GAMES",
+  "subcategory": null,
+  "shots": [
+   "1",
+   "2",
+   "3",
+   "4",
+   "paywall"
+  ],
+  "description": "Recon Forest Trail is a 3D nature adventure for ages 7 to 9. Explore with Recon, Chip and D.O.D.A. and answer real nature facts to earn explorer gear.\n\nFive places to explore: Forest Trail, Seashore Cove, Mountain Lookout, Arctic Tundra and Hawai'i Volcanoes.\n\nTurn on Read to me to hear the story aloud."
+ },
+ "expedition": {
+  "subtitle": "Park science for ages 10-12",
+  "keywords": "kids,science,national park,geology,wildlife,3d,explore,raccoon,quiz,yellowstone,canyon",
+  "promo": "Take a 3D field expedition and earn gear by answering real science questions.",
+  "primary": "EDUCATION",
+  "secondary": "GAMES",
+  "subcategory": null,
+  "shots": [
+   "1",
+   "2",
+   "3",
+   "4",
+   "paywall"
+  ],
+  "description": "Recon Expedition is a 3D field trip for ages 10 to 12. Explore with Recon, Chip and D.O.D.A., follow the trail map and answer real science questions to earn gear.\n\nSix expeditions inspired by great American parks: Yellowstone, Everglades, Grand Canyon, Dry Tortugas, Great Smoky Mountains and Mammoth Cave. Watch Old Faithful erupt, count the bison, paddle a canoe and read the rock layers.\n\nThis app is not affiliated with or endorsed by the National Park Service."
+ },
+ "ruins": {
+  "subtitle": "3D puzzle adventure",
+  "keywords": "kids,platformer,temple,puzzle,adventure,jump,climb,treasure,raccoon,explorer,jungle",
+  "promo": "Run, jump, climb and solve puzzles through old temples with Recon the Raccoon.",
+  "primary": "GAMES",
+  "secondary": "EDUCATION",
+  "subcategory": "GAMES_ADVENTURE",
+  "shots": [
+   "1",
+   "2",
+   "3",
+   "4",
+   "paywall"
+  ],
+  "description": "Recon Jungle Ruins is a 3D adventure for ages 7 to 12. Pick your explorer, then run, jump and climb through old jungle temples.\n\nEleven connected chapters. Hop the stepping stones, pull the old lever, ride the moving stones, push the carved block and find the treasure at the top of the temple.\n\nPlay by dragging on the screen, or with a keyboard."
+ }
+}
