@@ -1,0 +1,18 @@
+version 1.0.1-102
+commit 7a60ad11ebe90e9e0e95d6e7a76e810d833d22f6
+branch main
+run 53192441536
+package: name='com.birco.chainsandtreads' versionCode='102' versionName='1.0.1' platformBuildVersionName='16' platformBuildVersionCode='36' compileSdkVersion='36' compileSdkVersionCodename='16'
+minSdkVersion:'24'
+targetSdkVersion:'36'
+uses-permission: name='android.permission.INTERNET'
+uses-permission: name='android.permission.VIBRATE'
+uses-permission: name='android.permission.ACCESS_NETWORK_STATE'
+uses-permission: name='com.android.vending.BILLING'
+uses-permission: name='android.permission.WAKE_LOCK'
+uses-permission: name='android.permission.FOREGROUND_SERVICE'
+uses-permission: name='com.birco.chainsandtreads.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION'
+application-label:'Chains and Treads'
+native-code: 'arm64-v8a' 'armeabi-v7a' 'x86' 'x86_64'
+0f656865b2a5a433c6eddd6aff5733ba767a2fa622a2e79c8f479ecb2b86df94  chains-and-treads.aab
+930f78d97ad35abc0018e7ef3c9d817c0b2ba233f75cc83b877e18545fcc0ba8  chains-and-treads-test.apk

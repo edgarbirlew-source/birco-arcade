@@ -1,0 +1,40 @@
+01-01 20:11:25.360  1549  2998 W Ads     : Play store is not installed or the service for parental controls is not available.
+01-01 20:11:25.360  1549  2998 I Ads     : Initialized AdMob in container 25.26.35 (260800-{{cl}})
+01-01 20:11:25.862  2282  2282 I Ads     : JS: The jsLoaded GMSG has been sent (https://googleads.g.doubleclick.net/mads/static/sdk/native/sdk-core-v40.html:1123)
+01-01 20:11:29.239  2282  2282 I Capacitor/Console: File:  - Line 333 - Msg: undefined
+01-01 20:11:29.239  2282  2282 I Capacitor/Console: File:  - Line 349 - Msg: [object Object]
+01-01 20:11:29.240  2282  2282 I Capacitor/Console: File:  - Line 349 - Msg: [object Object]
+01-01 20:11:30.913  2282  3229 I Ads     : This request is sent from a test device.
+01-01 20:11:31.398  2282  3160 W Ads     : Invoke Firebase method getInstance error.
+01-01 20:11:31.398  2282  3160 W Ads     : The Google Mobile Ads SDK will not integrate with Firebase. Admob/Firebase integration requires the latest Firebase SDK jar, but Firebase SDK is either missing or out of date
+01-01 20:11:31.413  2282  3229 I Ads     : This request is sent from a test device.
+01-01 20:11:33.486  2282  3107 W Ads     : Not retrying to fetch app settings
+01-01 20:11:39.739  2282  2282 I Ads     : JS: The jsLoaded GMSG has been sent (https://googleads.g.doubleclick.net/mads/static/mad/sdk/native/canary/sdk-core-v40-impl.js?q=canary-experiment&n=true&lv=sdk_20190107_RC02:1121)
+01-01 20:11:41.791  2282  2282 I Ads     : Received log message: <Google:HTML> You are currently using version 262180000.262180000.0 of the SDK, which is out of date. Please consider updating your SDK to the most recent SDK version to get the latest features and bug fixes. The latest SDK can be installed from https://goo.gle/android-install-instructions. More information about the SDK deprecation schedule is available at https://developers.google.com/admob/android/deprecation.
+01-01 20:11:41.866  2282  3491 I Ads     : SDK version: afma-sdk-a-v262180000.262180000.0
+01-01 20:11:41.866  2282  3491 I Ads     : HTTP timeout: 60000 milliseconds.
+01-01 20:11:41.880  2282  3489 I Ads     : SDK version: afma-sdk-a-v262180000.262180000.0
+01-01 20:11:41.880  2282  3489 I Ads     : HTTP timeout: 60000 milliseconds.
+01-01 20:11:49.140  2282  2282 I Ads     : JS: The jsLoaded GMSG has been sent (https://googleads.g.doubleclick.net/mads/static/sdk/native/sdk-core-v40.html:1123)
+01-01 20:11:56.559  2282  2282 E Ads     : JS: Refused to get unsafe header "X-Afma-Gcache-IsGcacheHit" (https://imasdk.googleapis.com/admob/sdkloader/gma_vast_video_player_20261215_01.0/simid_player_core.js:572)
+01-01 20:11:56.559  2282  2282 E Ads     : JS: Refused to get unsafe header "X-Afma-Gcache-IsDownloaded" (https://imasdk.googleapis.com/admob/sdkloader/gma_vast_video_player_20261215_01.0/simid_player_core.js:572)
+01-01 20:11:56.559  2282  2282 E Ads     : JS: Refused to get unsafe header "X-Afma-Gcache-CachedBytes" (https://imasdk.googleapis.com/admob/sdkloader/gma_vast_video_player_20261215_01.0/simid_player_core.js:572)
+01-01 20:11:56.560  2282  2282 E Ads     : JS: Refused to get unsafe header "X-Afma-Gcache-IsGcacheHit" (https://imasdk.googleapis.com/admob/sdkloader/gma_vast_video_player_20261215_01.0/simid_player_core.js:572)
+01-01 20:11:56.560  2282  2282 E Ads     : JS: Refused to get unsafe header "X-Afma-Gcache-IsDownloaded" (https://imasdk.googleapis.com/admob/sdkloader/gma_vast_video_player_20261215_01.0/simid_player_core.js:572)
+01-01 20:11:56.562  2282  2282 E Ads     : JS: Refused to get unsafe header "X-Afma-Gcache-CachedBytes" (https://imasdk.googleapis.com/admob/sdkloader/gma_vast_video_player_20261215_01.0/simid_player_core.js:572)
+01-01 20:11:56.566  2282  2282 E Ads     : JS: Refused to get unsafe header "X-Afma-Gcache-IsGcacheHit" (https://imasdk.googleapis.com/admob/sdkloader/gma_vast_video_player_20261215_01.0/simid_player_core.js:572)
+01-01 20:11:56.566  2282  2282 E Ads     : JS: Refused to get unsafe header "X-Afma-Gcache-IsDownloaded" (https://imasdk.googleapis.com/admob/sdkloader/gma_vast_video_player_20261215_01.0/simid_player_core.js:572)
+01-01 20:11:56.566  2282  2282 E Ads     : JS: Refused to get unsafe header "X-Afma-Gcache-CachedBytes" (https://imasdk.googleapis.com/admob/sdkloader/gma_vast_video_player_20261215_01.0/simid_player_core.js:572)
+01-01 20:11:56.570  2282  2282 E Ads     : JS: Refused to get unsafe header "X-Afma-Gcache-IsGcacheHit" (https://imasdk.googleapis.com/admob/sdkloader/gma_vast_video_player_20261215_01.0/simid_player_core.js:572)
+01-01 20:11:56.571  2282  2282 E Ads     : JS: Refused to get unsafe header "X-Afma-Gcache-IsDownloaded" (https://imasdk.googleapis.com/admob/sdkloader/gma_vast_video_player_20261215_01.0/simid_player_core.js:572)
+01-01 20:11:56.571  2282  2282 E Ads     : JS: Refused to get unsafe header "X-Afma-Gcache-CachedBytes" (https://imasdk.googleapis.com/admob/sdkloader/gma_vast_video_player_20261215_01.0/simid_player_core.js:572)
+01-01 20:11:57.205  2282  2282 I Capacitor/Console: File:  - Line 333 - Msg: {"adUnitId":"ca-app-pub-5250558350593664/8282530561"}
+01-01 20:11:57.205  2282  2282 I Capacitor/Console: File: https://localhost/native.js - Line 1 - Msg: BircoAds: between-levels ad loaded
+01-01 20:12:01.490  2282  2282 E Ads     : JS: Refused to get unsafe header "X-Afma-Gcache-IsGcacheHit" (https://imasdk.googleapis.com/admob/sdkloader/gma_vast_video_player_20261215_01.0/simid_player_core.js:572)
+01-01 20:12:01.492  2282  2282 E Ads     : JS: Refused to get unsafe header "X-Afma-Gcache-IsDownloaded" (https://imasdk.googleapis.com/admob/sdkloader/gma_vast_video_player_20261215_01.0/simid_player_core.js:572)
+01-01 20:12:01.492  2282  2282 E Ads     : JS: Refused to get unsafe header "X-Afma-Gcache-CachedBytes" (https://imasdk.googleapis.com/admob/sdkloader/gma_vast_video_player_20261215_01.0/simid_player_core.js:572)
+01-01 20:12:01.500  2282  2282 E Ads     : JS: Refused to get unsafe header "X-Afma-Gcache-IsGcacheHit" (https://imasdk.googleapis.com/admob/sdkloader/gma_vast_video_player_20261215_01.0/simid_player_core.js:572)
+01-01 20:12:01.500  2282  2282 E Ads     : JS: Refused to get unsafe header "X-Afma-Gcache-IsDownloaded" (https://imasdk.googleapis.com/admob/sdkloader/gma_vast_video_player_20261215_01.0/simid_player_core.js:572)
+01-01 20:12:01.500  2282  2282 E Ads     : JS: Refused to get unsafe header "X-Afma-Gcache-CachedBytes" (https://imasdk.googleapis.com/admob/sdkloader/gma_vast_video_player_20261215_01.0/simid_player_core.js:572)
+01-01 20:12:03.110  2282  2282 I Capacitor/Console: File:  - Line 333 - Msg: {"adUnitId":"ca-app-pub-5250558350593664/7345899595"}
+01-01 20:12:03.115  2282  2282 I Capacitor/Console: File: https://localhost/native.js - Line 1 - Msg: BircoAds: rewarded ad loaded

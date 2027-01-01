@@ -1,0 +1,5 @@
+BircoAds: consent NOT_REQUIRED, ads allowed
+BircoAds: between-levels ad loaded
+BircoAds: rewarded ad loaded
+OK: a rewarded ad loaded
+OK: a between-levels ad loaded
