@@ -1,0 +1,17 @@
+{
+  "_note": "The real ad ids of Shred World in BIRCO's AdMob account. Not secret. Only a release build uses them (workflow input release). Never tap real ads yourself.",
+  "admob": {
+    "android": {
+      "appId": "ca-app-pub-5250558350593664~8758876007",
+      "banner": "ca-app-pub-5250558350593664/3666331427",
+      "interstitial": "ca-app-pub-5250558350593664/2284076344",
+      "rewarded": "ca-app-pub-5250558350593664/9526685273"
+    },
+    "ios": {
+      "appId": "ca-app-pub-5250558350593664~8657913000",
+      "banner": "ca-app-pub-5250558350593664/5052253646",
+      "interstitial": "ca-app-pub-5250558350593664/7254222648",
+      "rewarded": "ca-app-pub-5250558350593664/1956773286"
+    }
+  }
+}

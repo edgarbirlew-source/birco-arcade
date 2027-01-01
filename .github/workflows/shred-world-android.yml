@@ -1,10 +1,21 @@
 name: Shred World Android
 
 # Builds the Shred World Android bundle (.aab) from shred-world/app (Capacitor around the game files on the shred-world-web branch).
-# The bundle is signed with the BIRCO games upload key (repo secrets ANDROID_KEYSTORE_*/ANDROID_KEY_*) and pushed with a
-# test APK to the sw-android-builds branch. Upload to Play: birco-project-tracker store-play-release.yml with bundle_url.
+# A test APK with Google's test ads goes to the result branch. With `release` a bundle with real ads, signed with the BIRCO games upload
+# key (repo secrets ANDROID_KEYSTORE_*/ANDROID_KEY_*), goes with it. Nothing here talks to Google Play. Upload to Play: birco-project-tracker store-play-release.yml with bundle_url.
 on:
   workflow_dispatch:
+    inputs:
+      web:
+        description: branch with the game's files
+        default: shred-world-web
+      out:
+        description: branch that gets the result
+        default: sw-ads-android-test
+      release:
+        description: make the signed bundle for Google Play, with real ads (the test app always has Google's test ads)
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -12,6 +23,10 @@ permissions:
 concurrency:
   group: sw-android
   cancel-in-progress: false
+
+env:
+  WEB: ${{ inputs.web }}
+  OUT_BRANCH: ${{ inputs.out }}
 
 defaults:
   run:
@@ -21,6 +36,8 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
+      - name: Only branches of its own
+        run: '[[ "$OUT_BRANCH" =~ ^sw-[a-z0-9-]+$ && "$WEB" =~ ^shred-world-web[a-z0-9-]*$ ]]'
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: '21' }
@@ -29,14 +46,18 @@ jobs:
       - name: Make the Android project
         working-directory: shred-world/app
         run: |
-          git clone -q --depth 1 -b shred-world-web "https://github.com/$GITHUB_REPOSITORY" "$RUNNER_TEMP/web"
+          git clone -q --depth 1 -b "$WEB" "https://github.com/$GITHUB_REPOSITORY" "$RUNNER_TEMP/web"
           export SW_GAME_DIR="$RUNNER_TEMP/web"; cat "$SW_GAME_DIR/WEB.txt"
           npm ci --no-audit --no-fund
           npm audit --omit=dev --audit-level=high
+          npm test
           npm run build
+          # only the test app may be looked into, for test-rides.mjs; the release step below puts this back
+          sed -i 's/"webContentsDebuggingEnabled": false/"webContentsDebuggingEnabled": true/' capacitor.config.json; grep -q '"webContentsDebuggingEnabled": true' capacitor.config.json
           npx cap add android
           npm run assets -- --android
           npx cap sync android
+          node native-config.mjs android
       - name: Set version
         working-directory: shred-world/app/android
         run: |
@@ -55,14 +76,14 @@ jobs:
           echo "VERSION_LABEL=$NAME-$CODE" >> "$GITHUB_ENV"
       - name: Build
         working-directory: shred-world/app/android
-        run: ./gradlew --no-daemon bundleRelease assembleDebug
+        run: ./gradlew --no-daemon assembleDebug
       - name: Show what the app asks for
         run: |
           APK=shred-world/app/android/app/build/outputs/apk/debug/app-debug.apk
           "$(ls -d $ANDROID_HOME/build-tools/* | sort -V | tail -1)/aapt2" dump badging "$APK" | grep -E "^package|dkVersion|uses-permission|application-label:|native-code" | tee "$RUNNER_TEMP/badging.txt"
-          ! grep -E "AD_ID|LOCATION|CAMERA|RECORD_AUDIO|BILLING" "$RUNNER_TEMP/badging.txt"
+          ! grep -E "AD_ID|TOPICS|ATTRIBUTION|LOCATION|CAMERA|RECORD_AUDIO|BILLING" "$RUNNER_TEMP/badging.txt"
       - name: Start it on an Android phone emulator
-        timeout-minutes: 15
+        timeout-minutes: 65   # the emulator has no graphics chip, so each ride takes minutes
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules > /dev/null
           sudo udevadm control --reload-rules; sudo udevadm trigger --name-match=kvm
@@ -76,13 +97,40 @@ jobs:
           ADB=$ANDROID_HOME/platform-tools/adb; timeout 180 $ADB wait-for-device
           timeout 400 bash -c "until [ \"\$($ADB shell getprop sys.boot_completed | tr -d '\r')\" = 1 ]; do sleep 3; done"
           $ADB install -r shred-world/app/android/app/build/outputs/apk/debug/app-debug.apk
-          $ADB shell cmd connectivity airplane-mode enable
-          $ADB shell am start -W -n com.birco.shredworld/.MainActivity; sleep 75
-          mkdir -p "$RUNNER_TEMP/shots"; $ADB exec-out screencap -p > "$RUNNER_TEMP/shots/android.png"
-          $ADB logcat -d | grep -E "Capacitor/Console|FATAL|AndroidRuntime" | tail -30 | tee "$RUNNER_TEMP/shots/android-log.txt"
+          mkdir -p "$RUNNER_TEMP/shots"
+          # Places are on a 540 x 1200 screen, small because the emulator draws 3D without a graphics chip.
+          $ADB shell wm size 540x1200; $ADB shell wm density 210
+          shot() { for n in 1 2 3 4; do timeout 60 $ADB exec-out screencap -p > "$RUNNER_TEMP/shots/$1.png" && [ -s "$RUNNER_TEMP/shots/$1.png" ] && return 0; sleep 10; done; rm -f "$RUNNER_TEMP/shots/$1.png"; echo "::warning::no picture $1"; }
+          tap() { timeout 60 $ADB shell input tap "$1" "$2" || echo "::warning::tap did not go through"; }
+          $ADB shell am start -W -n com.birco.shredworld/.MainActivity; sleep 90; shot android   # title with a banner
+          tap 270 851; sleep 25; shot android-map
+          tap 164 967; sleep 12; shot android-locked
+          tap 270 659; sleep 25; shot android-watch
+          # rides, and what comes after them
+          $ADB shell am force-stop com.birco.shredworld; $ADB shell am start -W -n com.birco.shredworld/.MainActivity; sleep 90
+          node shred-world/app/test-rides.mjs $ADB "$RUNNER_TEMP/shots"
+          # without a connection the game must start and offer no ads
+          $ADB shell am force-stop com.birco.shredworld; $ADB shell cmd connectivity airplane-mode enable
+          $ADB shell am start -W -n com.birco.shredworld/.MainActivity; sleep 75; shot android-offline
+          (timeout 90 $ADB logcat -d || true) | grep -E "Capacitor/Console|FATAL|AndroidRuntime|Ads *:" | tail -60 | tee "$RUNNER_TEMP/shots/android-log.txt"
           $ADB shell pidof com.birco.shredworld
           $ADB emu kill || true
+      - name: Make the release bundle with real ads
+        working-directory: shred-world/app
+        run: |
+          TEST=$(node -p "require('./monetization.json').admob.android.appId"); REAL=$(node -p "require('./monetization.release.json').admob.android.appId")
+          cp monetization.release.json monetization.json; git checkout -q capacitor.config.json
+          SW_GAME_DIR="$RUNNER_TEMP/web" npm run build; npx cap sync android
+          sed -i "s#$TEST#$REAL#" android/app/src/main/AndroidManifest.xml; grep -q "$REAL" android/app/src/main/AndroidManifest.xml
+          (cd android && ./gradlew --no-daemon bundleRelease)
+          AAB=android/app/build/outputs/bundle/release/app-release.aab; rm -rf "$RUNNER_TEMP/aab"; unzip -q "$AAB" -d "$RUNNER_TEMP/aab"
+          A="$RUNNER_TEMP/aab/base/assets"; grep -q 5250558350593664/2284076344 "$A/public/native.js"
+          if grep -rlE "3940256099942544[/~][0-9]" "$A" "$RUNNER_TEMP/aab/base/manifest"; then echo "::error::test ads in the release"; exit 1; fi
+          if grep -q '"webContentsDebuggingEnabled": *true' "$A/capacitor.config.json"; then echo "::error::web debugging is on"; exit 1; fi
+          if grep -aoE "gms.permission.AD_ID|ACCESS_ADSERVICES[A-Z_]*" "$RUNNER_TEMP/aab/base/manifest/AndroidManifest.xml"; then echo "::error::asks for an advertising id"; exit 1; fi
+          echo "release bundle: real ads, no debugging, no advertising id"
       - name: Sign the bundle with the BIRCO games upload key
+        if: inputs.release
         env:
           KS_B64: ${{ secrets.ANDROID_KEYSTORE_B64 }}
           KS_PASS: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
@@ -96,14 +144,15 @@ jobs:
             -sigalg SHA256withRSA -digestalg SHA-256 -signedjar "$RUNNER_TEMP/shred-world.aab" "$AAB" "$KEY_ALIAS" > /dev/null
           jarsigner -verify "$RUNNER_TEMP/shred-world.aab" | tail -1
           rm -f "$RUNNER_TEMP/upload.p12"
-      - name: Publish build files to the sw-android-builds branch
+      - name: Publish build files to the result branch
+        if: always()
         run: |
           OUT=$RUNNER_TEMP/out; mkdir -p "$OUT"
-          cp "$RUNNER_TEMP/shred-world.aab" "$OUT/shred-world.aab"
-          cp shred-world/app/android/app/build/outputs/apk/debug/app-debug.apk "$OUT/shred-world-test.apk"
-          cp "$RUNNER_TEMP"/shots/* "$OUT/"
-          printf 'version %s\ncommit %s\nbranch %s\nrun %s\n' "$VERSION_LABEL" "$GITHUB_SHA" "$GITHUB_REF_NAME" "$GITHUB_RUN_ID" > "$OUT/BUILD.txt"
-          cat "$RUNNER_TEMP/badging.txt" >> "$OUT/BUILD.txt"; (cd "$OUT" && sha256sum *.aab *.apk >> BUILD.txt)
-          cd "$OUT" && git init -q -b sw-android-builds && git add . \
+          [ ! -f "$RUNNER_TEMP/shred-world.aab" ] || cp "$RUNNER_TEMP/shred-world.aab" "$OUT/shred-world.aab"
+          cp shred-world/app/android/app/build/outputs/apk/debug/app-debug.apk "$OUT/shred-world-test.apk" || true
+          cp "$RUNNER_TEMP"/shots/* "$OUT/" || true
+          printf 'result ${{ job.status }}\nversion %s\ncommit %s\nbranch %s\nrun %s\n' "$VERSION_LABEL" "$GITHUB_SHA" "$GITHUB_REF_NAME" "$GITHUB_RUN_ID" > "$OUT/BUILD.txt"
+          cat "$RUNNER_TEMP/badging.txt" >> "$OUT/BUILD.txt" || true; (cd "$OUT" && sha256sum $(ls *.aab *.apk 2>/dev/null) >> BUILD.txt)
+          cd "$OUT" && git init -q -b "$OUT_BRANCH" && git add . \
             && git -c user.name=sw-ci -c user.email=sw-ci@users.noreply.github.com commit -qm "Shred World Android $VERSION_LABEL" \
-            && git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${GITHUB_REPOSITORY}.git" sw-android-builds
+            && git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${GITHUB_REPOSITORY}.git" "$OUT_BRANCH"

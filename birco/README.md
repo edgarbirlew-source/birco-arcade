@@ -48,3 +48,9 @@ Needs `@capgo/native-purchases` and `@capacitor-community/admob` in the app. Giv
 
 Keep every ID in the app's `monetization.json` (see `app/monetization.json`): Google's test IDs until AdMob gives real ones.
 `app/native-config.mjs` writes the AdMob app ID into AndroidManifest/Info.plist, plus `NSUserTrackingUsageDescription` and Google's SKAdNetwork IDs (`app/skadnetwork.txt`).
+
+## 3. Between races: `cards/between.js`
+
+One full-screen card for another BIRCO game, in turn, packed in the app: no request, no tracking. List: `cards/house-ads.json` (copied from birco-ads, `cross-promo/`),
+icons: `cards/<id>.webp`; a card without an icon here is not shown. Kids mode shows only `kidSafe` cards and asks a grown-up sum before the store opens.
+The head of `between.js` shows how to call it; `shred-world/app/src/native.js` and `ads.js` show it only when AdMob has no ad. Not for games in Apple's Kids Category.
