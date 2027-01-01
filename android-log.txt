@@ -1,0 +1,40 @@
+01-01 20:26:11.488  2124  2124 E Capacitor/Console: File:  - Line 330 - Msg: [object Object]
+01-01 20:26:11.507  2124  2124 I Capacitor/Console: File:  - Line 349 - Msg: [object Object]
+01-01 20:26:15.331  2124  2124 I Capacitor/Console: File:  - Line 333 - Msg: {"status":"NOT_REQUIRED","isConsentFormAvailable":false,"canRequestAds":true,"privacyOptionsRequirementStatus":"NOT_REQUIRED"}
+01-01 20:26:15.336  2124  2124 I Capacitor/Console: File: https://localhost/native.js - Line 1 - Msg: BircoAds: consent NOT_REQUIRED, ads allowed
+01-01 20:26:15.336  2124  2124 I Capacitor/Console: File:  - Line 349 - Msg: [object Object]
+01-01 20:26:23.130  1673  2622 I Ads     : Parental control value is stale. Refreshing.
+01-01 20:26:23.136  1673  2622 W Ads     : Play store is not installed or the service for parental controls is not available.
+01-01 20:26:23.148  1673  2622 I Ads     : Initialized AdMob in container 25.26.35 (260800-{{cl}})
+01-01 20:26:28.071  2124  2124 I Capacitor/Console: File:  - Line 333 - Msg: undefined
+01-01 20:26:28.072  2124  2124 I Capacitor/Console: File:  - Line 349 - Msg: [object Object]
+01-01 20:26:28.297  2124  2124 I Capacitor/Console: File:  - Line 349 - Msg: [object Object]
+01-01 20:26:28.732  2124  2124 I Ads     : JS: The jsLoaded GMSG has been sent (https://googleads.g.doubleclick.net/mads/static/sdk/native/sdk-core-v40.html:1123)
+01-01 20:26:34.868  2124  3227 I Ads     : This request is sent from a test device.
+01-01 20:26:36.721  2124  3234 W Ads     : Invoke Firebase method getInstance error.
+01-01 20:26:36.721  2124  3234 W Ads     : The Google Mobile Ads SDK will not integrate with Firebase. Admob/Firebase integration requires the latest Firebase SDK jar, but Firebase SDK is either missing or out of date
+01-01 20:26:37.195  2124  3227 I Ads     : This request is sent from a test device.
+01-01 20:26:39.346  2124  3226 W Ads     : Not retrying to fetch app settings
+01-01 20:26:45.842  2124  2124 I Ads     : JS: The jsLoaded GMSG has been sent (https://googleads.g.doubleclick.net/mads/static/mad/sdk/native/production/sdk-core-v40-impl.js?n=true&lv=sdk_20190107_RC02:1116)
+01-01 20:26:47.531  2124  2124 I Ads     : Received log message: <Google:HTML> You are currently using version 262180000.262180000.0 of the SDK, which is out of date. Please consider updating your SDK to the most recent SDK version to get the latest features and bug fixes. The latest SDK can be installed from https://goo.gle/android-install-instructions. More information about the SDK deprecation schedule is available at https://developers.google.com/admob/android/deprecation.
+01-01 20:26:47.552  2124  3536 I Ads     : SDK version: afma-sdk-a-v262180000.262180000.0
+01-01 20:26:47.552  2124  3536 I Ads     : HTTP timeout: 60000 milliseconds.
+01-01 20:26:47.560  2124  3276 I Ads     : SDK version: afma-sdk-a-v262180000.262180000.0
+01-01 20:26:47.560  2124  3276 I Ads     : HTTP timeout: 60000 milliseconds.
+01-01 20:26:57.357  2124  2124 I Ads     : JS: The jsLoaded GMSG has been sent (https://googleads.g.doubleclick.net/mads/static/sdk/native/sdk-core-v40.html:1123)
+01-01 20:27:07.407  2124  2124 I Capacitor/Console: File:  - Line 333 - Msg: {"adUnitId":"ca-app-pub-5250558350593664/1388432690"}
+01-01 20:27:07.407  2124  2124 I Capacitor/Console: File: https://localhost/native.js - Line 1 - Msg: BircoAds: between-levels ad loaded
+01-01 20:27:07.408  2124  2124 E Ads     : JS: Refused to get unsafe header "X-Afma-Gcache-IsGcacheHit" (https://imasdk.googleapis.com/admob/sdkloader/gma_vast_video_player_20261215_01.0/simid_player_core.js:572)
+01-01 20:27:07.408  2124  2124 E Ads     : JS: Refused to get unsafe header "X-Afma-Gcache-IsDownloaded" (https://imasdk.googleapis.com/admob/sdkloader/gma_vast_video_player_20261215_01.0/simid_player_core.js:572)
+01-01 20:27:07.408  2124  2124 E Ads     : JS: Refused to get unsafe header "X-Afma-Gcache-CachedBytes" (https://imasdk.googleapis.com/admob/sdkloader/gma_vast_video_player_20261215_01.0/simid_player_core.js:572)
+01-01 20:27:07.408  2124  2124 E Ads     : JS: Refused to get unsafe header "X-Afma-Gcache-IsGcacheHit" (https://imasdk.googleapis.com/admob/sdkloader/gma_vast_video_player_20261215_01.0/simid_player_core.js:572)
+01-01 20:27:07.411  2124  2124 E Ads     : JS: Refused to get unsafe header "X-Afma-Gcache-IsDownloaded" (https://imasdk.googleapis.com/admob/sdkloader/gma_vast_video_player_20261215_01.0/simid_player_core.js:572)
+01-01 20:27:07.411  2124  2124 E Ads     : JS: Refused to get unsafe header "X-Afma-Gcache-CachedBytes" (https://imasdk.googleapis.com/admob/sdkloader/gma_vast_video_player_20261215_01.0/simid_player_core.js:572)
+01-01 20:27:07.991  2124  2124 E Ads     : JS: Refused to get unsafe header "X-Afma-Gcache-IsGcacheHit" (https://imasdk.googleapis.com/admob/sdkloader/gma_vast_video_player_20261215_01.0/simid_player_core.js:572)
+01-01 20:27:07.992  2124  2124 E Ads     : JS: Refused to get unsafe header "X-Afma-Gcache-IsDownloaded" (https://imasdk.googleapis.com/admob/sdkloader/gma_vast_video_player_20261215_01.0/simid_player_core.js:572)
+01-01 20:27:07.993  2124  2124 E Ads     : JS: Refused to get unsafe header "X-Afma-Gcache-CachedBytes" (https://imasdk.googleapis.com/admob/sdkloader/gma_vast_video_player_20261215_01.0/simid_player_core.js:572)
+01-01 20:27:08.577  2124  2124 E Ads     : JS: Refused to get unsafe header "X-Afma-Gcache-IsGcacheHit" (https://imasdk.googleapis.com/admob/sdkloader/gma_vast_video_player_20261215_01.0/simid_player_core.js:572)
+01-01 20:27:08.579  2124  2124 E Ads     : JS: Refused to get unsafe header "X-Afma-Gcache-IsDownloaded" (https://imasdk.googleapis.com/admob/sdkloader/gma_vast_video_player_20261215_01.0/simid_player_core.js:572)
+01-01 20:27:08.579  2124  2124 E Ads     : JS: Refused to get unsafe header "X-Afma-Gcache-CachedBytes" (https://imasdk.googleapis.com/admob/sdkloader/gma_vast_video_player_20261215_01.0/simid_player_core.js:572)
+01-01 20:27:15.439  2124  2124 I Capacitor/Console: File:  - Line 333 - Msg: {"adUnitId":"ca-app-pub-5250558350593664/3052868156"}
+01-01 20:27:15.439  2124  2124 I Capacitor/Console: File: https://localhost/native.js - Line 1 - Msg: BircoAds: rewarded ad loaded

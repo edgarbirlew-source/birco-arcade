@@ -1,0 +1,18 @@
+version 1.0.1-103
+commit 7a60ad11ebe90e9e0e95d6e7a76e810d833d22f6
+branch main
+run 53192439053
+package: name='com.birco.throttlesend' versionCode='103' versionName='1.0.1' platformBuildVersionName='16' platformBuildVersionCode='36' compileSdkVersion='36' compileSdkVersionCodename='16'
+minSdkVersion:'24'
+targetSdkVersion:'36'
+uses-permission: name='android.permission.INTERNET'
+uses-permission: name='android.permission.VIBRATE'
+uses-permission: name='android.permission.ACCESS_NETWORK_STATE'
+uses-permission: name='com.android.vending.BILLING'
+uses-permission: name='android.permission.WAKE_LOCK'
+uses-permission: name='android.permission.FOREGROUND_SERVICE'
+uses-permission: name='com.birco.throttlesend.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION'
+application-label:'Throttle Send'
+native-code: 'arm64-v8a' 'armeabi-v7a' 'x86' 'x86_64'
+133d817801f5980e00ab9c5c185c6f7b485b3399ebb5f2236417fb89ef6ae1ba  throttle-send.aab
+d679376869756635b771151c7f2d0beaaf5ea55c0435d654c0ee069ec810a6f0  throttle-send-test.apk
