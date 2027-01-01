@@ -1,0 +1,32 @@
+{
+  "_note": "Google's official TEST ids. Replace with Knoxen's real AdMob ids (from Ads Manager) before release. Never tap real ads yourself.",
+  "productId": "knoxen_remove_ads",
+  "admob": {
+    "android": {
+      "appId": "ca-app-pub-3940256099942544~3347511713",
+      "rewarded": "ca-app-pub-3940256099942544/5224354917",
+      "interstitial": "ca-app-pub-3940256099942544/1033173712"
+    },
+    "ios": {
+      "appId": "ca-app-pub-3940256099942544~1458002511",
+      "rewarded": "ca-app-pub-3940256099942544/1712485313",
+      "interstitial": "ca-app-pub-3940256099942544/4411468910"
+    }
+  },
+  "childDirected": true,
+  "noTracking": true,
+  "maxAdContentRating": "General",
+  "_realIds": {
+    "_note": "From Ads Manager (2026-12-31). Copy over admob for the real release build, not before. Banners exist there too but the app shows none.",
+    "android": {
+      "appId": "ca-app-pub-5250558350593664~2807654673",
+      "rewarded": "ca-app-pub-5250558350593664/5770584733",
+      "interstitial": "ca-app-pub-5250558350593664/9378657254"
+    },
+    "ios": {
+      "appId": "ca-app-pub-5250558350593664~4457503068",
+      "rewarded": "ca-app-pub-5250558350593664/7868409665",
+      "interstitial": "ca-app-pub-5250558350593664/2813248907"
+    }
+  }
+}

@@ -38,6 +38,7 @@ jobs:
           npx cap add android
           npm run assets -- --android
           npx cap sync android
+          node native-config.mjs android
       - name: Set version
         working-directory: knoxen/app/android
         run: |
@@ -51,7 +52,7 @@ jobs:
           sed -i '/<style name="AppTheme.NoActionBar"/a\        <item name="android:windowBackground">@color/kx_dark</item>' $S
           echo '<resources><color name="kx_dark">#0d0b08</color></resources>' > app/src/main/res/values/kx_colors.xml
           grep -q "@color/kx_dark" $S
-          echo "VERSION_LABEL=$NAME-$CODE" >> "$GITHUB_ENV"
+          echo "VERSION_LABEL=$NAME-$CODE$(grep -q 3940256099942544 ../monetization.json && echo -TESTADS)" >> "$GITHUB_ENV"
       - name: Build
         working-directory: knoxen/app/android
         run: ./gradlew --no-daemon bundleRelease assembleDebug
@@ -59,7 +60,8 @@ jobs:
         run: |
           APK=knoxen/app/android/app/build/outputs/apk/debug/app-debug.apk
           "$(ls -d $ANDROID_HOME/build-tools/* | sort -V | tail -1)/aapt2" dump badging "$APK" | grep -E "^package|dkVersion|uses-permission|application-label:|native-code" | tee "$RUNNER_TEMP/badging.txt"
-          ! grep -E "AD_ID|LOCATION|CAMERA|RECORD_AUDIO|BILLING" "$RUNNER_TEMP/badging.txt"
+          grep -q "com.android.vending.BILLING" "$RUNNER_TEMP/badging.txt"
+          ! grep -E "AD_ID|TOPICS|LOCATION|CAMERA|RECORD_AUDIO" "$RUNNER_TEMP/badging.txt"
       - name: Start it on an Android phone emulator
         timeout-minutes: 15
         run: |
@@ -78,7 +80,7 @@ jobs:
           $ADB shell cmd connectivity airplane-mode enable
           $ADB shell am start -W -n com.birco.knoxen/.MainActivity; sleep 75
           mkdir -p "$RUNNER_TEMP/shots"; $ADB exec-out screencap -p > "$RUNNER_TEMP/shots/android.png"
-          $ADB logcat -d | grep -E "Capacitor/Console|FATAL|AndroidRuntime" | tail -30 | tee "$RUNNER_TEMP/shots/android-log.txt"
+          $ADB logcat -d | grep -E "Capacitor/Console|FATAL|AndroidRuntime|Ads *:" | tail -30 | tee "$RUNNER_TEMP/shots/android-log.txt"
           $ADB shell pidof com.birco.knoxen
           $ADB emu kill || true
       - name: Sign the bundle with the BIRCO games upload key

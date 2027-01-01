@@ -19,7 +19,7 @@ for (const [name, sum] of Object.entries(JSON.parse(readFileSync('files.json', '
   writeFileSync(`www/${name}`, data);
 }
 
-await build({ entryPoints: ['src/native.js'], bundle: true, format: 'iife', minify: true, outfile: 'www/native.js', target: 'es2020' });
+await build({ entryPoints: ['src/native.js'], bundle: true, format: 'iife', minify: true, outfile: 'www/native.js', target: 'es2020', nodePaths: ['node_modules'] });
 // Capacitor needs its own inline bridge script; iPhones serve the app from capacitor://localhost.
 const me = "'self' capacitor://localhost https://localhost";
 const csp = `<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src ${me} 'unsafe-inline'; style-src ${me} 'unsafe-inline'; img-src ${me} data: blob:; media-src ${me} blob:; font-src ${me}; connect-src ${me}; base-uri 'none'; form-action 'none'">`;
