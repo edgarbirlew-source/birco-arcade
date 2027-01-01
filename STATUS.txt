@@ -1,0 +1,199 @@
+app 6855232513 1.0 DEVELOPER_REJECTED
+OK   subtitle, privacy URL 
+OK   categories {
+  data: {
+    type: 'appInfos',
+    id: '3892d3c4-a342-45a6-ae18-7c1286ebf45e',
+    attributes: {
+      appStoreState: 'DEVELOPER_REJECTED',
+      state: 'DEVELOPER_REJECTED',
+      appStoreAgeRating: 'FOUR_PLUS',
+      australiaAgeRating: null,
+      brazilAgeRating: 'L',
+      brazilAgeRatingV2: 'SELF_RATED_L',
+      franceAgeRating: null,
+      koreaAgeRating: 'ALL'
+    },
+    relationships: {
+      ageRatingDeclaration: [Object],
+      appInfoLocalizations: [Object],
+      primaryCategory: [Object],
+      primarySubcategoryOne: [Object],
+      primarySubcategoryTwo: [Object],
+      secondaryCategory: [Object],
+      secondarySubcategoryOne: [Object],
+      secondarySubcategoryTwo: [Object],
+      territoryAgeRatings: [Object]
+    },
+    links: {
+      self: 'https://api.appstoreconnect.apple.com/v1/appInfos/3892d3c4-a342-45a6-ae18-7c1286ebf45e'
+    }
+  },
+  links: {
+    self: 'https://api.appstoreconnect.apple.com/v1/appInfos/3892d3c4-a342-45a6-ae18-7c1286ebf45e'
+  }
+}
+OK   age rating 
+OK   content rights {
+  data: {
+    type: 'apps',
+    id: '6855232513',
+    attributes: {
+      accessibilityUrl: null,
+      name: 'Recon Expedition',
+      bundleId: 'com.birco.reconexpedition',
+      sku: 'reconexpedition',
+      primaryLocale: 'en-US',
+      isOrEverWasMadeForKids: false,
+      subscriptionStatusUrl: null,
+      subscriptionStatusUrlVersion: null,
+      subscriptionStatusUrlForSandbox: null,
+      subscriptionStatusUrlVersionForSandbox: null,
+      contentRightsDeclaration: 'DOES_NOT_USE_THIRD_PARTY_CONTENT',
+      streamlinedPurchasingEnabled: true,
+      groupPurchaseInvitationMode: 'APPLE_HOSTED'
+    },
+    relationships: {
+      accessibilityDeclarations: [Object],
+      ciProduct: [Object],
+      betaTesters: [Object],
+      betaGroups: [Object],
+      appStoreVersions: [Object],
+      appTags: [Object],
+      preReleaseVersions: [Object],
+      betaAppLocalizations: [Object],
+      builds: [Object],
+      betaLicenseAgreement: [Object],
+      betaAppReviewDetail: [Object],
+      appInfos: [Object],
+      appClips: [Object],
+      appPricePoints: [Object],
+      endUserLicenseAgreement: [Object],
+      appPriceSchedule: [Object],
+      appAvailabilityV2: [Object],
+      inAppPurchases: [Object],
+      subscriptionGroups: [Object],
+      retentionMessages: [Object],
+      gameCenterEnabledVersions: [Object],
+      performanceOverviews: [Object],
+      perfPowerMetrics: [Object],
+      appCustomProductPages: [Object],
+      inAppPurchasesV2: [Object],
+      promotedPurchases: [Object],
+      appEvents: [Object],
+      reviewSubmissions: [Object],
+      subscriptionGracePeriod: [Object],
+      customerReviews: [Object],
+      customerReviewSummarizations: [Object],
+      gameCenterDetail: [Object],
+      appStoreVersionExperimentsV2: [Object],
+      alternativeDistributionKey: [Object],
+      analyticsReportRequests: [Object],
+      marketplaceSearchDetail: [Object],
+      betaBackgroundAssetReviewSubmissions: [Object],
+      buildUploads: [Object],
+      backgroundAssets: [Object],
+      assetLibrary: [Object],
+      betaFeedbackScreenshotSubmissions: [Object],
+      betaFeedbackCrashSubmissions: [Object],
+      searchKeywords: [Object],
+      webhooks: [Object],
+      androidToIosAppMappingDetails: [Object]
+    },
+    links: {
+      self: 'https://api.appstoreconnect.apple.com/v1/apps/6855232513'
+    }
+  },
+  links: { self: 'https://api.appstoreconnect.apple.com/v1/apps/6855232513' }
+}
+OK   copyright {
+  data: {
+    type: 'appStoreVersions',
+    id: 'e0e00154-c181-49fc-900a-e3bc698055b3',
+    attributes: {
+      platform: 'IOS',
+      versionString: '1.0',
+      appStoreState: 'DEVELOPER_REJECTED',
+      appVersionState: 'DEVELOPER_REJECTED',
+      copyright: '2027 BIRCO, Inc.',
+      reviewType: 'APP_STORE',
+      releaseType: 'AFTER_APPROVAL',
+      earliestReleaseDate: null,
+      usesIdfa: null,
+      downloadable: true,
+      createdDate: '2027-01-01T12:33:14-08:00'
+    },
+    relationships: {
+      appStoreVersionLocalizations: [Object],
+      build: [Object],
+      appStoreVersionPhasedRelease: [Object],
+      gameCenterAppVersion: [Object],
+      routingAppCoverage: [Object],
+      appStoreReviewDetail: [Object],
+      appStoreVersionSubmission: [Object],
+      appClipDefaultExperience: [Object],
+      appStoreVersionExperiments: [Object],
+      appStoreVersionExperimentsV2: [Object],
+      customerReviews: [Object],
+      alternativeDistributionPackage: [Object]
+    },
+    links: {
+      self: 'https://api.appstoreconnect.apple.com/v1/appStoreVersions/e0e00154-c181-49fc-900a-e3bc698055b3'
+    }
+  },
+  links: {
+    self: 'https://api.appstoreconnect.apple.com/v1/appStoreVersions/e0e00154-c181-49fc-900a-e3bc698055b3'
+  }
+}
+OK   description {
+  data: {
+    type: 'appStoreVersionLocalizations',
+    id: '442b3630-83d3-41e1-a2af-aeff0c0affb0',
+    attributes: {
+      description: 'Recon Expedition is a 3D field trip for ages 10 to 12. Explore with Recon, Chip and D.O.D.A., follow the trail map and answer real science questions to earn gear.\n' +
+        '\n' +
+        'Six expeditions inspired by great American parks: Yellowstone, Everglades, Grand Canyon, Dry Tortugas, Great Smoky Mountains and Mammoth Cave. Watch Old Faithful erupt, count the bison, paddle a canoe and read the rock layers.\n' +
+        '\n' +
+        'This app is not affiliated with or endorsed by the National Park Service.\n' +
+        '\n' +
+        'HOW IT WORKS\n' +
+        'The first part of the game is free. One purchase of $4.99 (prices vary by country) opens everything else in this app. It is not a subscription. A grown-up check comes before any purchase.\n' +
+        '\n' +
+        'MADE FOR FAMILIES\n' +
+        'No ads. No accounts. No data collected. Names and progress stay on your device.\n' +
+        '\n' +
+        'Terms of use: https://www.apple.com/legal/internet-services/itunes/dev/stdeula/\n' +
+        'Privacy policy: https://recon-the-raccoon.com/recon/privacy.html',
+      locale: 'en-US',
+      keywords: 'kids,science,national park,geology,wildlife,3d,explore,raccoon,quiz,yellowstone,canyon',
+      marketingUrl: null,
+      promotionalText: 'Take a 3D field expedition and earn gear by answering real science questions.',
+      supportUrl: 'https://recon-the-raccoon.com/recon/support.html',
+      whatsNew: null
+    },
+    relationships: {
+      appScreenshotSets: [Object],
+      appPreviewSets: [Object],
+      searchKeywords: [Object],
+      placements: [Object]
+    },
+    links: {
+      self: 'https://api.appstoreconnect.apple.com/v1/appStoreVersionLocalizations/442b3630-83d3-41e1-a2af-aeff0c0affb0'
+    }
+  },
+  links: {
+    self: 'https://api.appstoreconnect.apple.com/v1/appStoreVersionLocalizations/442b3630-83d3-41e1-a2af-aeff0c0affb0'
+  }
+}
+OK   pictures iphone 3 uploaded
+OK   pictures ipad 3 uploaded
+OK   review details phone copied from another BIRCO app
+OK   free app price 
+OK   countries (no China mainland) already set
+OK   reconexpedition_unlock 
+OK   reconexpedition_unlock price $4.99 
+OK   reconexpedition_unlock review picture 
+  encryption flag: PATCH /v1/builds/e7a9786b-193e-45be-8d15-5aa399d41e32 -> 409 ["You cannot update when the value is already set."] ""
+OK   attach newest build build 118
+OK   purchase state reconexpedition_unlock=READY_TO_SUBMIT
+DONE
