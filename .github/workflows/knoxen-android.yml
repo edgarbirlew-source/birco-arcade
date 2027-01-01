@@ -80,8 +80,13 @@ jobs:
           $ADB shell cmd connectivity airplane-mode enable
           $ADB shell am start -W -n com.birco.knoxen/.MainActivity; sleep 75
           mkdir -p "$RUNNER_TEMP/shots"; $ADB exec-out screencap -p > "$RUNNER_TEMP/shots/android.png"
-          $ADB logcat -d | grep -E "Capacitor/Console|FATAL|AndroidRuntime|Ads *:" | tail -30 | tee "$RUNNER_TEMP/shots/android-log.txt"
+          $ADB logcat -d > "$RUNNER_TEMP/logcat.txt"
+          grep -E "Capacitor/Console|FATAL|AndroidRuntime|Ads *:" "$RUNNER_TEMP/logcat.txt" | tail -30 | tee "$RUNNER_TEMP/shots/android-log.txt"
           $ADB shell pidof com.birco.knoxen
+          # again with a connection, to see whether ads load
+          $ADB shell am force-stop com.birco.knoxen; $ADB shell cmd connectivity airplane-mode disable; sleep 15; $ADB logcat -c
+          $ADB shell am start -W -n com.birco.knoxen/.MainActivity; sleep 60; $ADB logcat -d > "$RUNNER_TEMP/logcat.txt"
+          bash ci/check-ads.sh "$RUNNER_TEMP/logcat.txt" | tee "$RUNNER_TEMP/shots/android-ads.txt"
           $ADB emu kill || true
       - name: Sign the bundle with the BIRCO games upload key
         env:

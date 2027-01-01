@@ -88,6 +88,7 @@ jobs:
           if grep -A3 "FATAL EXCEPTION" "$RUNNER_TEMP/logcat.txt" | grep -q "com.birco.freestyleshred"; then echo "the app crashed"; exit 1; fi
           ls "$RUNNER_TEMP"/shots/android.png
           timeout 60 $ADB shell pidof com.birco.freestyleshred
+          bash ci/check-ads.sh "$RUNNER_TEMP/logcat.txt" | tee "$RUNNER_TEMP/shots/android-ads.txt"
           $ADB emu kill || true
       - name: Keep the start-up log and picture
         if: always()

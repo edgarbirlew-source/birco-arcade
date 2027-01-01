@@ -5,6 +5,11 @@ name: Stunt World Android
 # test APK to the stw-android-builds branch. Upload to Play: birco-project-tracker store-play-release.yml with bundle_url.
 on:
   workflow_dispatch:
+    inputs:
+      publish:
+        description: sign the bundle and replace the files on stw-android-builds (off = only build and try it)
+        type: boolean
+        default: true
 
 permissions:
   contents: write
@@ -94,8 +99,10 @@ jobs:
           if grep -A3 "FATAL EXCEPTION" "$RUNNER_TEMP/logcat.txt" | grep -q "com.birco.stuntworld"; then echo "the app crashed"; exit 1; fi
           ls "$RUNNER_TEMP"/shots/android.png
           timeout 60 $ADB shell pidof com.birco.stuntworld
+          bash ci/check-ads.sh "$RUNNER_TEMP/logcat.txt" | tee "$RUNNER_TEMP/shots/android-ads.txt"
           $ADB emu kill || true
       - name: Sign the bundle with the BIRCO games upload key
+        if: inputs.publish
         env:
           KS_B64: ${{ secrets.ANDROID_KEYSTORE_B64 }}
           KS_PASS: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
@@ -110,6 +117,7 @@ jobs:
           jarsigner -verify "$RUNNER_TEMP/stunt-world.aab" | tail -1
           rm -f "$RUNNER_TEMP/upload.p12"
       - name: Publish build files to the stw-android-builds branch
+        if: inputs.publish
         run: |
           OUT=$RUNNER_TEMP/out; mkdir -p "$OUT"
           cp "$RUNNER_TEMP/stunt-world.aab" "$OUT/stunt-world.aab"
