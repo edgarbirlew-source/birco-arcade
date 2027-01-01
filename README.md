@@ -51,3 +51,12 @@ This branch (`birco-shared` in edgarbirlew-source/birco-arcade) is the source of
   allowed screen (the SDK keeps refreshing an open banner, so closing it is what guarantees no load on game screens).
 - Switch: the game's build passes `banner:{network, mode:'off'|'test'|'on'}`. Keep `off` until `node test/banner.mjs` and the
   game's own screen test pass (Knockout Zoo: knockout-zoo/app/test/banner-screens.mjs).
+
+## AdMob banner + between-rounds ad (Knockout Zoo, Edgar 2027-01-01)
+- `ads.json` games may list `banner` and `interstitial` units next to `rewarded` (Google test units stand in while `test:true`).
+- `banner:{network:'admob', mode:'ads', screens:[...]}` takes the banner unit from `ads.json`. It is loaded once per session and
+  only paused / resumed (set the unit's automatic refresh to Disabled in AdMob). Hidden under any sheet or full-screen ad.
+- `await BircoGrowth.ads.between()` after a round is saved: `true` = an AdMob interstitial was shown; `false` = none ready, so
+  the game may show BIRCO's own card (`birco/between/` on main). Never while playing, never for Full Game owners (nothing loads).
+- Every request: child-directed, under age of consent, max rating G, non-personalized (`npa`), no tracking prompt.
+- Tests: `node test/run.mjs && node test/banner.mjs && node test/between.mjs`.

@@ -76,7 +76,10 @@
     var real = g[platform] || {};
     var test = adsCfg.testIds[platform];
     var useTest = g.test || !real.rewarded || !real.appId;
-    return { appId: useTest ? test.appId : real.appId, rewarded: useTest ? test.rewarded : real.rewarded, isTest: useTest, cfg: g };
+    var src = useTest ? test : real;
+    // banner / interstitial: only for games that list a real unit for them (test IDs stand in while test:true)
+    return { appId: src.appId, rewarded: src.rewarded, banner: real.banner ? (useTest ? test.banner : real.banner) : null,
+      interstitial: real.interstitial ? (useTest ? test.interstitial : real.interstitial) : null, isTest: useTest, cfg: g };
   }
 
   // Bottom banner. Google's official test banner units (AdMob, build switch 'test').
@@ -102,6 +105,7 @@
   // ---------- state ----------
   var O = null, promo = null, playing = false, promoShown = false, resultCount = 0, sheet = null;
   var ad = { ready: false, loading: false, unit: null, inited: false, canRequest: true, err: '' };
+  var it = { ready: false, loading: false };
   var bn = { unit: null, net: null, ready: false, screens: [], screen: null, overlays: 0, forOwners: false, created: false, visible: false, slot: false, q: null, err: '' };
 
   function platformOf() {
@@ -134,7 +138,8 @@
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function close() { if (sheet) { sheet.remove(); sheet = null; banner.overlay(false); } }
   function show(html, wire) {
-    banner.overlay(true); close(); css(); sheet = document.createElement('div'); // overlay first: no banner flash between sheets sheet.className = 'bgw'; sheet.setAttribute('role', 'dialog');
+    banner.overlay(true); close(); css(); // overlay first: no banner flash between sheets
+    sheet = document.createElement('div'); sheet.className = 'bgw'; sheet.setAttribute('role', 'dialog');
     sheet.innerHTML = '<div class="bgw-c">' + html + '</div>'; document.body.appendChild(sheet);
     var q = function (s) { return sheet.querySelector(s); };
     sheet.querySelectorAll('[data-x]').forEach(function (b) { b.onclick = close; });
@@ -173,7 +178,13 @@
   function adsInit() {
     var plat = O.platform;
     ad.unit = O.native && O.admob ? adUnit(O.ads, O.game, plat) : null;
-    bn.unit = O.native ? bannerUnit(O.banner, plat) : null;
+    var bcfg = O.banner;
+    // banner {network:'admob', mode:'ads'}: the banner unit comes from ads.json (test unit while the game is in test)
+    if (bcfg && bcfg.network === 'admob' && bcfg.mode === 'ads') {
+      bcfg = ad.unit && ad.unit.banner ? Object.assign({}, bcfg, { mode: ad.unit.isTest ? 'test' : 'on' }) : null;
+      if (bcfg) bcfg[plat] = ad.unit.banner;
+    }
+    bn.unit = O.native ? bannerUnit(bcfg, plat) : null;
     if (O.kids && bn.unit && bn.unit.network !== 'kidoz') bn.unit = null; // kids games: kids-only ad network or nothing
     bannerNetInit();
     if (!ad.unit && !(bn.unit && bn.unit.network === 'admob')) return;
@@ -195,7 +206,7 @@
       if (plat === 'ios' && c.requestTracking && !c.childDirected) {
         return A.trackingAuthorizationStatus().then(function (s) { if (s && s.status === 'notDetermined') return A.requestTrackingAuthorization(); }).catch(function () {});
       }
-    }).then(function () { if (bn.unit && bn.unit.network === 'admob') { bn.ready = ad.canRequest; bannerApply(); } return ad.unit ? preload() : null; }).catch(function (e) { ad.err = String(e && (e.message || e)); });
+    }).then(function () { if (bn.unit && bn.unit.network === 'admob') { bn.ready = ad.canRequest; bannerApply(); } return ad.unit ? Promise.all([preload(), preloadBetween()]) : null; }).catch(function (e) { ad.err = String(e && (e.message || e)); });
     return p;
   }
   function preload() {
@@ -206,11 +217,30 @@
       .then(function () { ad.ready = true; }).catch(function (e) { ad.err = String(e && (e.message || e)); })
       .then(function () { ad.loading = false; });
   }
+  // Between-rounds ad (AdMob interstitial), only for games whose ads.json lists an interstitial unit.
+  function preloadBetween() {
+    if (!ad.unit || !ad.unit.interstitial || !ad.inited || it.loading || it.ready || !ad.canRequest || owned()) return Promise.resolve();
+    it.loading = true;
+    var c = ad.unit.cfg;
+    return O.admob.prepareInterstitial({ adId: ad.unit.interstitial, isTesting: ad.unit.isTest, npa: !!(c.childDirected || !c.requestTracking) })
+      .then(function () { it.ready = true; }).catch(function (e) { ad.err = String(e && (e.message || e)); })
+      .then(function () { it.loading = false; });
+  }
   var ads = {
+    // Between rounds (after a result is saved, never during play, never for Full Game owners). The game does the pacing.
+    // -> true only when an ad was shown; false = no ad ready, so the game may show BIRCO's own card instead.
+    between: function () {
+      if (playing || owned() || !ad.unit || !ad.unit.interstitial) return Promise.resolve(false);
+      if (!it.ready) { preloadBetween(); return Promise.resolve(false); }
+      it.ready = false; banner.overlay(true);
+      return Promise.resolve(O.admob.showInterstitial()).then(function () { return true; }, function (e) { ad.err = String(e && (e.message || e)); return false; })
+        .then(function (shown) { banner.overlay(false); preloadBetween(); return shown; });
+    },
+    betweenReady: function () { return !!it.ready; },
     // true when a "watch a video" button makes sense right now (Full Game owners get the reward with no video)
     canOffer: function () { if (playing) return false; if (owned()) return true; return !!(ad.unit && ad.ready); },
     isFree: function () { return owned(); },
-    status: function () { return { unit: ad.unit && { rewarded: ad.unit.rewarded, isTest: ad.unit.isTest }, ready: ad.ready, inited: ad.inited, err: ad.err }; },
+    status: function () { return { unit: ad.unit && { rewarded: ad.unit.rewarded, interstitial: ad.unit.interstitial, banner: ad.unit.banner, isTest: ad.unit.isTest }, ready: ad.ready, betweenReady: it.ready, inited: ad.inited, err: ad.err }; },
     watch: function (reason) {
       if (playing) return Promise.resolve({ rewarded: false, free: false, why: 'playing' });
       if (owned()) return Promise.resolve({ rewarded: true, free: true });
@@ -218,10 +248,10 @@
       var A = O.admob, got = false, h = null;
       ad.ready = false;
       return Promise.resolve(A.addListener ? A.addListener('onRewardedVideoAdReward', function () { got = true; }) : null)
-        .then(function (handle) { h = handle; return A.showRewardVideoAd(); })
+        .then(function (handle) { h = handle; banner.overlay(true); return A.showRewardVideoAd(); })
         .then(function (item) { if (item && item.amount != null) got = true; })
         .catch(function (e) { ad.err = String(e && (e.message || e)); })
-        .then(function () { if (h && h.remove) h.remove(); preload(); return { rewarded: got, free: false, reason: reason }; });
+        .then(function () { banner.overlay(false); if (h && h.remove) h.remove(); preload(); return { rewarded: got, free: false, reason: reason }; });
     },
   };
 
@@ -294,7 +324,7 @@
   };
 
   var BG = {
-    version: 2,
+    version: 3,
     init: function (opts) {
       O = Object.assign({ platform: 'web', native: false, kids: false, parentalGate: true, label: {} }, opts || {});
       if (O.platform !== 'android' && O.platform !== 'ios') O.platform = 'web';
@@ -337,7 +367,7 @@
     close: close,
     ads: ads,
     banner: banner,
-    _t: { tiles: tiles, tag: tag, itemLink: itemLink, adUnit: adUnit, bannerUnit: bannerUnit, bannerAllowed: bannerAllowed, BANNER_TEST: BANNER_TEST, state: function () { return { playing: playing, promoShown: promoShown, resultCount: resultCount }; } },
+    _t: { tiles: tiles, tag: tag, itemLink: itemLink, adUnit: adUnit, bannerInfo: function () { return bn.unit; }, bannerUnit: bannerUnit, bannerAllowed: bannerAllowed, BANNER_TEST: BANNER_TEST, state: function () { return { playing: playing, promoShown: promoShown, resultCount: resultCount }; } },
   };
   root.BircoGrowth = BG;
   if (typeof module !== 'undefined' && module.exports) module.exports = BG;
