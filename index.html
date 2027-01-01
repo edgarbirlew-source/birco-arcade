@@ -11,8 +11,8 @@
   <link rel="canonical" href="https://stuntworldgame.com/">
   <link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="icon" href="/icons/stunt-tab-96.png" type="image/png" sizes="96x96">
   <link rel="apple-touch-icon" href="/icons/stunt-apple-180.png"><link rel="manifest" href="/site.webmanifest">
-  <script type="module" crossorigin src="/assets/index-BCVrrpqT.js"></script>
-  <link rel="stylesheet" crossorigin href="/assets/index-CO8mjj3s.css">
+  <script type="module" crossorigin src="/assets/index-Bh8jyvCF.js"></script>
+  <link rel="stylesheet" crossorigin href="/assets/index-uni4taRE.css">
 </head>
 <body data-screen="load">
   <canvas id="view" aria-label="The stunt track"></canvas>
@@ -72,8 +72,15 @@
   </section>
 
   <section id="panel" class="screen" hidden role="dialog" aria-labelledby="panel-h">
-    <div class="card"><h2 id="panel-h"></h2><ul id="panel-stars"></ul><ol id="panel-race" hidden></ol><p id="panel-text"></p><button id="panel-rank" hidden></button><div class="steer" role="group" aria-label="Steering" hidden><button data-steer="drag">Drag</button><button data-steer="tilt">Tilt</button></div><div class="stack"><button id="panel-main" class="big"></button><button id="panel-alt" class="plain"></button><button id="panel-third" class="plain"></button></div></div>
+    <div class="card"><h2 id="panel-h"></h2><p id="panel-won" class="stars" role="img" hidden></p><ul id="panel-stars"></ul><ol id="panel-race" hidden></ol><p id="panel-text"></p><button id="panel-rank" hidden></button><div class="steer" role="group" aria-label="Steering" hidden><button data-steer="drag">Drag</button><button data-steer="tilt">Tilt</button></div><div class="stack"><button id="panel-main" class="big"></button><button id="panel-alt" class="plain"></button><button id="panel-third" class="plain"></button></div></div>
   </section>
+
+  <dialog id="card" aria-labelledby="card-h">
+    <div class="tag"><span>Ad &middot; From BIRCO</span><button data-card="close" class="icon" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M5 5l14 14M19 5 5 19" stroke="currentColor" stroke-width="3.4" stroke-linecap="round"/></svg></button></div>
+    <img data-card="icon" alt="" width="192" height="192"><div class="says"><h2 id="card-h" data-card="name"></h2><p data-card="line"></p></div>
+    <div class="does"><a data-card="go" class="big" target="_blank" rel="noopener"></a><span data-card="site"></span></div>
+    <div class="report"><button data-card="report">Report this ad</button><span data-card="mail" hidden>Write to support@bircoinc.com</span></div>
+  </dialog>
 
   <button id="sound" class="icon" aria-label="Sound"><svg><use href="#i-sound"/></svg></button>
   <div id="loading"><img src="/logo.webp" alt="" width="1000" height="878"><p id="load-text" role="status">Loading</p></div>
