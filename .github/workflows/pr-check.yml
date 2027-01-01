@@ -52,3 +52,5 @@ jobs:
           else
             echo "birco/native/test-monetize.mjs not on this branch yet; skipped"
           fi
+      - name: House card tests (rules and links of the card between runs)
+        run: node birco/test-house-card.mjs

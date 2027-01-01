@@ -20,6 +20,20 @@ Used by every BIRCO game (Game Monetization and Growth Standard, 2026-11-15). Fi
 - Kids games (under 13): `BircoPromo.init({ game, kids: true })` shows only `kidsSafe` tiles and no outside links.
 - Links get `utm_source=<game>&utm_campaign=crosspromo` (plus the Play install `referrer` and the App Store `ct` token).
 
+## 1b. Card between runs, levels or races: `house-card.js` + `house-card.css` + `house-ads.json` + `cards/`
+
+One card for one BIRCO product, by the rules in birco-ads `cross-promo/BUILD-REQUEST.md`. `house-ads.json` is the list from there, word for word. Nothing is loaded from the internet, so each game carries the files: copy them with a script (birco-stunt-arena `tools/copy-house-card.mjs`), never edit a copy.
+
+```js
+const house = createHouseCard({ game: 'stunt-arena', cards, icons, support: 'support@bircoinc.com', platform: BircoStore.platform, native: true });
+// after a run, when an ad is due and the player does not own No ads: Google first, the card only if Google has none
+if (!(await BircoStore.ads.between())) await house.show(); // true once closed, false if there was no card to show
+```
+
+- Kids games: `kids: true, grownUp: (then) => …, appleAge: '9+'` shows only `kidSafe` cards, no websites, nothing rated older on iPhone, and asks a grown-up before the store opens.
+- Android's back button: call `house.close()` while `house.open` is true. Without `platform` it goes by the browser; on a computer the button opens the product's website.
+- Test: `node birco/test-house-card.mjs`.
+
 ## 2. Store apps: `native/monetize.js`
 
 Capacitor bridge, bundled with esbuild into each app (`import { installBircoStore } from '…/birco/native/monetize.js'`).
