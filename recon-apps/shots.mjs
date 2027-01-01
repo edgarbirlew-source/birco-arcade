@@ -30,12 +30,23 @@ for (const app of JSON.parse(readFileSync('apps.json')).filter((a) => a.key === 
       const locked = pg.locator('.map.locked:visible').first();
       if (await locked.count()) { await locked.click(); await pg.waitForTimeout(1500); await shot('paywall'); await pg.reload(); await pg.waitForTimeout(3000); }
       await pg.locator('.map:visible').first().click();
-      for (let n = 2; n <= 3; n++) {
-        await pg.waitForTimeout(6000);
+      await pg.waitForTimeout(25000);
+      await shot(2);
+      // the game is in a frame: press its start button, then play on for a while
+      const press = async () => {
+        for (const f of pg.frames()) {
+          const b = f.locator('button:visible, [role=button]:visible').filter({ hasText: /^\s*(play|start|let.s|continue|begin|go\b|next|skip)/i }).first();
+          if (await b.count()) { await b.click({ timeout: 5000, force: true }).catch(() => {}); return; }
+        }
+        for (const f of pg.frames()) {
+          const b = f.locator('[aria-label*="Play" i]:visible, #play:visible, #startBtn:visible, .play:visible').first();
+          if (await b.count()) { await b.click({ timeout: 5000, force: true }).catch(() => {}); return; }
+        }
+      };
+      for (let n = 3; n <= 4; n++) {
+        await press();
+        await pg.waitForTimeout(n === 3 ? 20000 : 12000);
         await shot(n);
-        const next = pg.locator('button:visible, [role=button]:visible').filter({ hasText: /play|start|go|begin|let.s|next|skip|ok/i }).first();
-        if (await next.count()) await next.click({ timeout: 3000 }).catch(() => {});
-        else await pg.mouse.click(w / 2, h / 2);
       }
     } catch (e) { console.log(app.key, size, String(e).slice(0, 300)); }
     await c.close();
