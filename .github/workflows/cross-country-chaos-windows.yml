@@ -29,9 +29,14 @@ jobs:
             resourceLanguage: "en-us", allowSigning: true, classicPackage: { generate: true, version: "1.0.0.0" },
             images: { baseImage: ($site + "/icons/icon-512.png"), backgroundColor: "#000000", padding: 0 }
           }' > request.json
-          code=$(curl -sS -m 600 -o package.zip -w '%{http_code}' -H 'Content-Type: application/json' -H 'platform-identifier: birco-ci' \
-            --data-binary @request.json https://pwabuilder-windows-docker.azurewebsites.net/msix/generatezip)
-          echo "HTTP $code"
+          # The packaging service sometimes answers 202/409 while it warms up, so try again for a while.
+          for i in $(seq 1 30); do
+            code=$(curl -sS -m 600 -o package.zip -w '%{http_code}' -H 'Content-Type: application/json' -H 'platform-identifier: birco-ci' \
+              --data-binary @request.json https://pwabuilder-windows-docker.azurewebsites.net/msix/generatezip)
+            echo "HTTP $code"
+            [ "$code" = 200 ] && break
+            sleep 40
+          done
           [ "$code" = 200 ] || { head -c 3000 package.zip; exit 1; }
           unzip -l package.zip
       - name: Check the identity inside the package
