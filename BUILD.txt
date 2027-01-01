@@ -1,0 +1,3 @@
+Cross Country Chaos 1.0.1.0
+--app-id=knapiddjchlgblaafhgeckhihllcbejn --ip-edge-aumid=Microsoft.MicrosoftEdge.Stable_8wekyb3d8bbwe!MSEDGE --app-fallback-url=https://cross-country-chaos.pages.dev/?app=windows --display-mode=fullscreen --windows-store-app
+start https://cross-country-chaos.pages.dev/?app=windows
