@@ -60,7 +60,7 @@ if (app.slug === 'recon-ruins') {
 }
 
 await build({ entryPoints: ['src/native.js'], bundle: true, format: 'iife', minify: true, outfile: 'www/native.js', target: 'es2020', nodePaths: ['node_modules'] });
-const cfg = { name: app.name, ages: app.ages, adventure: app.adventure, products: { year: `${app.p}_yearly`, month: `${app.p}_monthly` } };
+const cfg = { name: app.name, ages: app.ages, adventure: app.adventure, products: { unlock: `${app.p}_unlock` } };
 const head = `<script>window.RECON_APP=${JSON.stringify(cfg)}</script><script src="/native.js"></script>`;
 for (const page of ['recon/index.html', 'recon/privacy.html', 'recon/terms.html', 'recon/support.html']) {
   const html = readFileSync('www/' + page, 'utf8');
