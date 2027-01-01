@@ -19,18 +19,18 @@ async function open(app, w, h, s) {
   return [c, pg];
 }
 
-for (const app of JSON.parse(readFileSync('apps.json'))) {
+for (const app of JSON.parse(readFileSync('apps.json')).filter((a) => a.key === process.env.APP)) {
   const out = `out/${app.key}`;
   mkdirSync(out, { recursive: true });
   for (const [size, [w, h, s]] of Object.entries(sizes)) {
     const [c, pg] = await open(app, w, h, s);
-    const shot = async (n) => { await pg.screenshot({ path: `${out}/${size}-${n}.jpg`, type: 'jpeg', quality: 90 }); };
+    const shot = async (n) => { const t = Date.now(); await pg.screenshot({ path: `${out}/${size}-${n}.jpg`, type: 'jpeg', quality: 90, timeout: 120000 }); console.log(app.key, size, n, Date.now() - t, 'ms'); };
     try {
       await shot(1);
       const locked = pg.locator('.map.locked:visible').first();
       if (await locked.count()) { await locked.click(); await pg.waitForTimeout(1500); await shot('paywall'); await pg.reload(); await pg.waitForTimeout(3000); }
       await pg.locator('.map:visible').first().click();
-      for (let n = 2; n <= 5; n++) {
+      for (let n = 2; n <= 3; n++) {
         await pg.waitForTimeout(6000);
         await shot(n);
         const next = pg.locator('button:visible, [role=button]:visible').filter({ hasText: /play|start|go|begin|let.s|next|skip|ok/i }).first();
