@@ -102,7 +102,7 @@ if (mode === 'basics') {
     const ard = (await api('GET', `/v1/appInfos/${info.id}/ageRatingDeclaration`)).data;
     await patch('ageRatingDeclarations', ard.id, AGE);
   });
-  await step('content rights', () => patch('apps', app.id, { contentRightsDeclaration: 'DOES_NOT_USE_THIRD_PARTY_CONTENT' }));
+  await step('content rights', () => patch('apps', app.id, { contentRightsDeclaration: 'USES_THIRD_PARTY_CONTENT' }));
 } else if (mode === 'build') {
   await step('attach newest build', async () => {
     const builds = (await api('GET', `/v1/builds?filter[app]=${app.id}&filter[processingState]=VALID&sort=-uploadedDate&limit=5`)).data;
