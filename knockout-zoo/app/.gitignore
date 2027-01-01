@@ -5,3 +5,4 @@ icons/
 *.keystore
 android/keystore.properties
 birco-shared/
+birco-between/

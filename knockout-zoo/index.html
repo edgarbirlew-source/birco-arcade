@@ -12,6 +12,8 @@
 <title>Knockout Zoo</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <script async id="bircoGrowthJs" src="https://cdn.jsdelivr.net/gh/edgarbirlew-source/birco-arcade@birco-shared/birco-growth.js" onload="window.kzGrowthInit&&kzGrowthInit()"></script>
+<script defer id="bircoCardsJs" src="https://cdn.jsdelivr.net/gh/edgarbirlew-source/birco-arcade@main/birco/between/cards.js"></script>
+<script defer id="bircoBetweenJs" src="https://cdn.jsdelivr.net/gh/edgarbirlew-source/birco-arcade@main/birco/between/between.js"></script>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bangers&family=Teko:wght@600;700&family=Rubik:wght@500;800&display=swap">
 <style>
 :root{
@@ -143,6 +145,8 @@ body.hasInvite #bHost{display:none}
 .kzlink{background:none;border:0;color:var(--accent2);font:inherit;text-decoration:underline;cursor:pointer;padding:4px}.kzmsg{color:var(--bad);min-height:1em}
 .lvl .card.kzlock .opp{color:var(--gold)}
 .btn.kzad{background:linear-gradient(#3ddc84,#1e9e5a);color:#000}.btn.kzad small{display:block;font-family:var(--body);font-size:12px;letter-spacing:0}
+/* BIRCO between-fights card (shared birco/between): keep the game's heading and button styles off it */
+[data-birco-between] h2{text-shadow:none!important;letter-spacing:normal!important}[data-birco-between] button,[data-birco-between] a{box-shadow:none!important;text-shadow:none!important;outline-offset:2px}[data-birco-between] button[aria-label]{border:0!important}
 </style>
 </head>
 <body>
@@ -955,7 +959,7 @@ function finishFight(win,decision){
   document.getElementById('bResNext').textContent=win&&li===LEVELS.length-1?'YOU ARE THE CHAMPION!':'CONTINUE';
   banner(win?'WINNER':'K.O.',win?'':G.o.name+' wins',2.5);
   G.result={win,money};kzRewardOffer(null);
-  clearTimeout(finishFight._t);finishFight._t=setTimeout(()=>{show('sResult');G=null;kzRewardOffer({money});if(window.BircoGrowth&&kzGrowthOn)BircoGrowth.maybePromo('gameover');},2200);
+  clearTimeout(finishFight._t);finishFight._t=setTimeout(()=>{show('sResult');G=null;kzRewardOffer({money});kzBetween().then(s=>{if(!s&&window.BircoGrowth&&kzGrowthOn)BircoGrowth.maybePromo('gameover');});},2200);
 }
 function render(){
   const c=cx,p=G.p,o=G.o;c.save();
@@ -1243,20 +1247,21 @@ function startLevel(i){if(KZF.wall(i)){buildMap();show('sMap');KZF.offer(i);retu
 const _startVs=startVs;startVs=function(a,b){lastLevel=-1;lastVs=[a,b];_startVs(a,b);};
 
 // ========================= FULL GAME (store apps) =========================
-// BIRCO rule: buy the game (ads are optional rewarded videos; the Full Game removes them). In the App Store / Google Play apps (window.KZN, set by app/src/native.js)
+// BIRCO rule: buy the game (the free game has child-safe AdMob ads on menus and between fights; the Full Game removes them all). In the App Store / Google Play apps (window.KZN, set by app/src/native.js)
 // fights 1-5 and both 2-player modes are free; one Apple / Google purchase unlocks fights 6-17.
 // The web game has no store, so everything stays open there.
 const KZF=(()=>{
   const store=!!(window.KZN&&KZN.native),FREE=5;let PRICE='$3.99';
   const full=()=>{try{return localStorage.getItem('koz_full')==='1';}catch(e){return false;}};
-  const grant=()=>{try{localStorage.setItem('koz_full','1');}catch(e){}if(document.getElementById('sMap').classList.contains('on'))buildMap();};
+  const grant=()=>{try{localStorage.setItem('koz_full','1');}catch(e){}if(document.getElementById('sMap').classList.contains('on'))buildMap();if(window.BircoGrowth&&BircoGrowth.banner)BircoGrowth.banner.refresh();};
   let sheet=null;
-  function close(){if(sheet){sheet.remove();sheet=null;}}
-  function sh(html,wire){close();sheet=document.createElement('div');sheet.className='kzsheet';sheet.innerHTML='<div class="kzcard">'+html+'</div>';document.body.appendChild(sheet);
+  const bnr=on=>{if(window.BircoGrowth&&BircoGrowth.banner)BircoGrowth.banner.overlay(on);};
+  function close(){if(sheet){sheet.remove();sheet=null;bnr(false);}}
+  function sh(html,wire){bnr(true);close();sheet=document.createElement('div');sheet.className='kzsheet';sheet.innerHTML='<div class="kzcard">'+html+'</div>';document.body.appendChild(sheet);
     const q=x=>sheet.querySelector(x);const x=q('[data-x]');if(x)x.onclick=close;if(wire)wire(q);}
   function offer(i,head){if(!store)return;
     if(full()){sh('<h2>FULL GAME</h2><p>All 17 fights are unlocked. Thanks for supporting Knockout Zoo!</p><p style="font-size:13px;color:var(--muted)">New phone? Sign in to the same '+KZN.store+' account and tap Restore purchase.</p><button class="btn gold" data-x>BACK</button>');return;}
-    sh('<h2>'+(head||'GET THE FULL GAME')+'</h2><ul><li>Fights 6 to 17, all the way to the Championship Ring</li><li>Lava Pit, Orbital Station, Deep Sea Dome and more</li><li>Keep every glove and outfit you earn</li><li>No ads: every bonus, no videos</li></ul>'
+    sh('<h2>'+(head||'GET THE FULL GAME')+'</h2><ul><li>Fights 6 to 17, all the way to the Championship Ring</li><li>Lava Pit, Orbital Station, Deep Sea Dome and more</li><li>Keep every glove and outfit you earn</li><li>No ads at all, and every bonus is free</li></ul>'
       +'<div class="kzprice">'+PRICE+' ONE TIME<small>Real money. No subscription. A grown-up pays.</small></div>'
       +'<button class="btn gold" data-buy>ASK A GROWN-UP</button><button class="kzlink" data-restore>Restore purchase</button>'+(KZN.store==='Google Play'?'<button class="kzlink" data-code>Have a review code?</button>':'')+'<button class="btn small grey" data-x>KEEP PLAYING FREE</button>',
       q=>{q('[data-buy]').onclick=gate;q('[data-restore]').onclick=restore;const c=q('[data-code]');if(c)c.onclick=code;});}
@@ -1286,21 +1291,38 @@ const KZF=(()=>{
   return {store,FREE,full,wall:i=>store&&!full()&&i>=FREE,offer};
 })();
 
-// ========================= BIRCO GROWTH (v48) =========================
+// ========================= BIRCO GROWTH + ADS (v50) =========================
 // Shared BIRCO module (birco-arcade branch birco-shared): "More from BIRCO" cross-promo, one promo pop-up per session
-// on the result screen only, and optional rewarded videos (AdMob, app only). Full Game owners: no videos, no pop-ups,
-// and the bonus is free. Nothing here runs during a fight (show('sFight') marks play time). Ads never unlock fights.
+// on the result screen only, and (app only) Google AdMob ads, child-directed, non-personalized, G-rated, no tracking
+// (Edgar approved 2027-01-01): a bottom banner on menu + result screens, an ad between circuit fights, and the optional
+// "watch a video" bonus. When AdMob has no ad, BIRCO's own card (birco/between on main) takes the between-fights turn.
+// Nothing here runs during a fight (show('sFight') marks play time). Full Game owners: no ads, no cards, free bonus.
 let kzGrowthOn=false;
+const KZ_BANNER_SCREENS=['sTitle','sChar','sMap','sResult']; // never: fight, glove shop, tournament + online lobbies, sheets
 function kzGrowthInit(){if(kzGrowthOn||!window.BircoGrowth)return;kzGrowthOn=true;
   const N=window.KZN&&KZN.native,sh=window.BIRCO_SHARED||{};
   BircoGrowth.init({game:'knockout-zoo',platform:N?KZN.platform:'web',native:!!N,kids:false,parentalGate:true,
-    isFullGame:()=>KZF.store&&KZF.full(),admob:N?KZN.admob:null,promo:sh.promo,ads:sh.ads});
+    isFullGame:()=>KZF.store&&KZF.full(),admob:N?KZN.admob:null,promo:sh.promo,ads:sh.ads,
+    banner:Object.assign({network:'admob',mode:'ads',screens:KZ_BANNER_SCREENS,forOwners:false},sh.banner||{})});
   BircoGrowth.setPlaying(document.getElementById('sFight').classList.contains('on'));
+  if(BircoGrowth.banner)BircoGrowth.banner.screen((document.querySelector('.screen.on')||{}).id);
   for(const id of['bMore','bResMore'])document.getElementById(id).hidden=false;
   if(kzReward)kzRewardOffer(kzReward);}
 document.getElementById('bMore').addEventListener('click',()=>{ac();if(window.BircoGrowth)BircoGrowth.openMore();});
 document.getElementById('bResMore').addEventListener('click',()=>{ac();if(window.BircoGrowth)BircoGrowth.openMore();});
-{const _show=show;show=function(id){if(window.BircoGrowth&&kzGrowthOn)BircoGrowth.setPlaying(id==='sFight');_show(id);};}
+{const _show=show;show=function(id){if(window.BircoGrowth&&kzGrowthOn){BircoGrowth.setPlaying(id==='sFight');if(BircoGrowth.banner)BircoGrowth.banner.screen(id);}_show(id);};}
+// Between circuit fights (birco-ads PR 5): after the result is saved and the result screen is up. Not before the 2nd
+// result of a session, then at most once every 150 s. AdMob first; BIRCO's card only when AdMob has no ad.
+// Kids mode for the card: kid-safe products only, Apple rating cap, grown-up question before any store opens.
+const KZB={n:0,last:0,card:null,GAP:150000};
+function kzBetween(){
+  if(!kzGrowthOn||(KZF.store&&KZF.full()))return Promise.resolve(false);
+  KZB.n++;const now=Date.now();if(KZB.n<2||(KZB.last&&now-KZB.last<KZB.GAP))return Promise.resolve(false);
+  if(!KZB.card&&window.BircoBetween)KZB.card=BircoBetween.create(Object.assign({game:'knockout-zoo',email:'edgarb@bircoinc.com',kids:true,appleAge:12,ask:go=>BircoGrowth.gate(go)},window.KZN&&KZN.native?{platform:KZN.platform}:{}));
+  const admob=window.KZN&&KZN.native?()=>BircoGrowth.ads.between():null;
+  if(!KZB.card)return admob?admob().then(s=>{if(s)KZB.last=Date.now();return s;}):Promise.resolve(false);
+  if(BircoGrowth.banner)BircoGrowth.banner.overlay(true);
+  return KZB.card.show(admob).then(s=>{if(BircoGrowth.banner)BircoGrowth.banner.overlay(false);if(s)KZB.last=Date.now();return s;},()=>{if(BircoGrowth.banner)BircoGrowth.banner.overlay(false);return false;});}
 // rewarded video on the result screen: double what this fight paid, once
 let kzReward=null;
 function kzRewardOffer(r){kzReward=r&&r.money>0?{money:r.money,used:false}:null;const b=document.getElementById('bResAd');

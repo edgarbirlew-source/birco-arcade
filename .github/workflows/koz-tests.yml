@@ -1,0 +1,21 @@
+name: Knockout Zoo browser tests
+on:
+  push:
+    branches: ['claude/koz-1.0.6-tests', 'claude/koz-admob']
+permissions:
+  contents: write
+jobs:
+  t:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '22' }
+      - run: npm i -g playwright && npx playwright install --with-deps chromium
+      - name: Tests
+        shell: bash
+        run: |
+          export NODE_PATH=$(npm root -g) SCR=$RUNNER_TEMP/s; mkdir -p $SCR/e2e; ln -s $GITHUB_WORKSPACE $SCR/birco-arcade
+          git clone -q --depth 1 -b birco-shared https://github.com/$GITHUB_REPOSITORY $SCR/shared
+          cd knockout-zoo/app && npm ci && BIRCO_SHARED_DIR=$SCR/shared npm run build && node test/koz-e2e.cjs

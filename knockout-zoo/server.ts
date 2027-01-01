@@ -80,6 +80,8 @@ Bun.serve({
     }
     if (u.pathname === "/room.js") return new Response(SHIM, { headers: { "content-type": "application/javascript", "cache-control": "no-cache" } });
     if (u.pathname === "/health") return new Response("ok");
+    // AdMob app-ads.txt: this host is the developer website on the Play / App Store listings (same line as bircoinc.com/app-ads.txt)
+    if (u.pathname === "/app-ads.txt") return new Response("google.com, pub-5250558350593664, DIRECT, f08c47fec0942fa0\n", { headers: { "content-type": "text/plain; charset=utf-8", "cache-control": "max-age=3600" } });
     const path = u.pathname === "/" || u.pathname === "/index.html" ? "index.html" : u.pathname === "/privacy" || u.pathname === "/support" ? u.pathname.slice(1) + ".html" : u.pathname.slice(1);
     if (!/^(index\.html|privacy\.html|support\.html|assets\/[a-z0-9_]+\.(png|jpg))$/.test(path)) return new Response("Not found", { status: 404 });
     const f = await getFile(path);
