@@ -59,12 +59,12 @@
           + 'padding:calc(env(safe-area-inset-top, 0px) + 12px) 12px calc(env(safe-area-inset-bottom, 0px) + 12px);font-family:system-ui,sans-serif;touch-action:manipulation');
         back.setAttribute('role', 'dialog'); back.setAttribute('aria-modal', 'true'); back.setAttribute('aria-label', 'Ad from BIRCO');
         back.dataset.bircoBetween = card.id;
-        const box_ = el('div', '', 'position:relative;margin:auto;width:min(100%,340px);box-sizing:border-box;padding:16px 20px 12px;border-radius:18px;background:#fff;color:#111827;text-align:center;text-transform:none;letter-spacing:normal;text-shadow:none');
-        const tag = el('p', 'Ad · From BIRCO', 'margin:0 48px 10px 0;text-align:left;font-size:13px;line-height:32px;color:#4b5563');
+        const box_ = el('div', '', 'position:relative;margin:auto;width:min(100%,420px);box-sizing:border-box;padding:min(16px,3vh) 20px min(12px,2vh);border-radius:18px;background:#fff;color:#111827;text-align:center;text-transform:none;letter-spacing:normal;text-shadow:none');
+        const tag = el('p', 'Ad · From BIRCO', 'margin:0 48px min(10px,1vh) 0;text-align:left;font-size:13px;line-height:32px;color:#4b5563');
         const x = el('button', '×', 'position:absolute;top:8px;right:8px;width:48px;height:48px;border:0;border-radius:50%;background:#e5e7eb;color:#111827;font:400 30px/48px system-ui,sans-serif;padding:0;cursor:pointer');
         x.type = 'button'; x.setAttribute('aria-label', 'Close');
-        const icon = el('img', '', 'width:96px;height:96px;border-radius:22px;display:block;margin:6px auto 10px'); icon.src = card.icon; icon.alt = '';
-        box_.append(tag, x, icon, el('h2', card.name, 'margin:0 0 4px;font:700 24px/1.15 system-ui,sans-serif;color:#111827;text-transform:none'), el('p', card.line, 'margin:0 0 14px;font-size:16px;line-height:1.35'));
+        const icon = el('img', '', 'width:min(96px,16vh);height:min(96px,16vh);border-radius:22%;display:block;margin:min(6px,1vh) auto min(10px,2vh)'); icon.src = card.icon; icon.alt = '';
+        box_.append(tag, x, icon, el('h2', card.name, 'margin:0 0 4px;font:700 24px/1.15 system-ui,sans-serif;color:#111827;text-transform:none'), el('p', card.line, 'margin:0 0 min(14px,2.5vh);font-size:16px;line-height:1.35'));
 
         const link = linkFor(card, platform, game);
         if (link) {
