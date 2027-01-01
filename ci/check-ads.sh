@@ -8,7 +8,7 @@ echo "${lines:-no BircoAds lines in the log}"
 warn(){ echo "::warning title=Ads::$1"; }
 last=$(grep -E "BircoAds: (start failed|consent)" <<<"$lines" | tail -1)
 if [ -z "$lines" ]; then warn "The app never tried to start ads."
-elif [[ $last == *"start failed"* ]]; then warn "No ads: Google's ad start failed (${last##* s: }). Check that this app has a privacy message in AdMob."
+elif [[ $last == *"start failed"* ]]; then warn "No ads: Google's ad start failed (${last##* s: }). If it says no form is configured, this app needs a privacy message in AdMob."
 elif [[ $last == *"no ads allowed"* ]]; then warn "No ads: Google's consent check did not allow them."
 else
   for kind in "rewarded" "between-levels"; do
