@@ -134,7 +134,7 @@ for (const [kind, period, price, label] of [['yearly', 'ONE_YEAR', '19.99', 'Yea
     while (next && !point) { const j = await api('GET', next); point = j.data.find((x) => x.attributes.customerPrice === price) || null; next = j.links?.next || null; }
     if (!point) throw new Error('no price point');
     const others = await all(`/v1/subscriptionPricePoints/${point.id}/equalizations?include=territory&limit=200`);
-    const points = [{ id: point.id, t: 'USA' }, ...others.map((p) => ({ id: p.id, t: p.relationships?.territory?.data?.id }))].filter((p) => p.t !== 'CHN' && !have.includes(p.t));
+    const points = [{ id: point.id, t: 'USA' }, ...others.map((p) => ({ id: p.id, t: p.relationships?.territory?.data?.id }))].filter((p) => !have.includes(p.t)); // Apple keeps a subscription at MISSING_METADATA until every territory has a price, China included
     let failed = 0, last = '';
     for (const p of points) {
       try { await create('subscriptionPrices', { preserveCurrentPrice: false, startDate: null }, { subscription: one('subscriptions', sub.id), subscriptionPricePoint: one('subscriptionPricePoints', p.id) }); }
