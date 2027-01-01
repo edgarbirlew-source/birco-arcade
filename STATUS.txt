@@ -1,0 +1,5 @@
+result success
+status uploaded 1.0.0 (118) to TestFlight
+bundle com.birco.reconexpedition
+app 6855232513
+run 53212768643
