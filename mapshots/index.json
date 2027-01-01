@@ -1,0 +1,618 @@
+{
+ "alpine_pass": {
+  "hash": "3262f41ae437",
+  "view": {
+   "f": 0.8,
+   "side": -1
+  },
+  "score": 94.21
+ },
+ "arena_big_city": {
+  "hash": "c4bc86ba94f1",
+  "view": {
+   "f": 0.42,
+   "side": "in"
+  },
+  "score": 89.3
+ },
+ "arena_big_coral": {
+  "hash": "cb67cf25d060",
+  "view": {
+   "f": 0.75,
+   "side": "road"
+  },
+  "score": 69.93
+ },
+ "arena_big_delta": {
+  "hash": "d29d26537bec",
+  "view": {
+   "f": 0.08,
+   "side": "in"
+  },
+  "score": 78.96
+ },
+ "arena_big_forge": {
+  "hash": "6596878097f4",
+  "view": {
+   "f": 0.42,
+   "side": "road"
+  },
+  "score": 85.7
+ },
+ "arena_big_temple": {
+  "hash": "1b8436e567b1",
+  "view": {
+   "f": 0.58,
+   "side": "road"
+  },
+  "score": 79.95
+ },
+ "arena_chaos_coast": {
+  "hash": "a00dd060f528",
+  "view": {
+   "f": 0.92,
+   "side": "air"
+  },
+  "score": 68.01
+ },
+ "arena_city": {
+  "hash": "493e4d3d7b50",
+  "view": {
+   "f": 0.25,
+   "side": "road"
+  },
+  "score": 78.23
+ },
+ "arena_desert": {
+  "hash": "7191d989bb7e",
+  "view": {
+   "f": 0.92,
+   "side": "road"
+  },
+  "score": 68.25
+ },
+ "arena_ember_ridge": {
+  "hash": "030b76d57d5b",
+  "view": {
+   "f": 0.08,
+   "side": "road"
+  },
+  "score": 85.82
+ },
+ "arena_forest": {
+  "hash": "a395fdc2b356",
+  "view": {
+   "f": 0.58,
+   "side": "road"
+  },
+  "score": 73.82
+ },
+ "arena_frozen_harbor": {
+  "hash": "5763a32893d9",
+  "view": {
+   "f": 0.58,
+   "side": "air"
+  },
+  "score": 83.35
+ },
+ "arena_island": {
+  "hash": "707fc63c8d61",
+  "view": {
+   "f": 0.08,
+   "side": "road"
+  },
+  "score": 83.68
+ },
+ "arena_jungle": {
+  "hash": "9b360b97d9ad",
+  "view": {
+   "f": 0.25,
+   "side": "road"
+  },
+  "score": 85.51
+ },
+ "arena_plains": {
+  "hash": "03a6cf803c13",
+  "view": {
+   "f": 0.75,
+   "side": "road"
+  },
+  "score": 70.09
+ },
+ "arena_red_canyon": {
+  "hash": "17f20d8ad881",
+  "view": {
+   "f": 0.25,
+   "side": "road"
+  },
+  "score": 75.73
+ },
+ "arena_sky_citadel": {
+  "hash": "cc04afa938be",
+  "view": {
+   "f": 0.92,
+   "side": "road"
+  },
+  "score": 82.25
+ },
+ "arena_sky_islands": {
+  "hash": "d326c8762059",
+  "view": {
+   "f": 0.25,
+   "side": "road"
+  },
+  "score": 74.16
+ },
+ "arena_snow": {
+  "hash": "78ae9a99ae00",
+  "view": {
+   "f": 0.58,
+   "side": "road"
+  },
+  "score": 69.59
+ },
+ "arena_sunken_bay": {
+  "hash": "f9fea71c2bec",
+  "view": {
+   "f": 0.75,
+   "side": "road"
+  },
+  "score": 76.07
+ },
+ "arena_temple_lagoon": {
+  "hash": "5554272c38cd",
+  "view": {
+   "f": 0.25,
+   "side": "road"
+  },
+  "score": 81.14
+ },
+ "arena_volcano": {
+  "hash": "a6207348bdd8",
+  "view": {
+   "f": 0.25,
+   "side": "in"
+  },
+  "score": 92.45
+ },
+ "badlands_yard": {
+  "hash": "961060815442",
+  "view": {
+   "f": 0.8,
+   "side": 1
+  },
+  "score": 73.5
+ },
+ "bayou_run": {
+  "hash": "e48b5eec07f1",
+  "view": {
+   "f": 0.02,
+   "side": 1
+  },
+  "score": 80.18
+ },
+ "ca_alberta": {
+  "hash": "32be12a8bf4f",
+  "view": {
+   "f": 0.6,
+   "side": 1
+  },
+  "score": 76.82
+ },
+ "ca_coquihalla": {
+  "hash": "c70c2571dcf2",
+  "view": {
+   "f": 0.6,
+   "side": 1
+  },
+  "score": 81.25
+ },
+ "ca_icefields": {
+  "hash": "9877275cb9cb",
+  "view": {
+   "f": 0.02,
+   "side": 1
+  },
+  "score": 82.15
+ },
+ "ca_kicking": {
+  "hash": "c1068927ddd9",
+  "view": {
+   "f": 0.4,
+   "side": 1
+  },
+  "score": 91.56
+ },
+ "ca_pacific": {
+  "hash": "cf7709b67382",
+  "view": {
+   "f": 0.025,
+   "side": 1
+  },
+  "score": 77.29
+ },
+ "ca_prairie": {
+  "hash": "2111d4f0a976",
+  "view": {
+   "f": 0.6,
+   "side": 1
+  },
+  "score": 86.33
+ },
+ "ca_quebec": {
+  "hash": "a39d8b93236b",
+  "view": {
+   "f": 0.4,
+   "side": 1
+  },
+  "score": 90.71
+ },
+ "ca_rogers": {
+  "hash": "b802587daf95",
+  "view": {
+   "f": 0.6,
+   "side": 1
+  },
+  "score": 81.89
+ },
+ "ca_shield": {
+  "hash": "b18e78624122",
+  "view": {
+   "f": 0.4,
+   "side": 1
+  },
+  "score": 81.53
+ },
+ "ca_superior": {
+  "hash": "1ee3aba3abef",
+  "view": {
+   "f": 0.8,
+   "side": 1
+  },
+  "score": 84.62
+ },
+ "city_blocks": {
+  "hash": "20c5cb069d7f",
+  "view": {
+   "f": 0.6,
+   "side": -1
+  },
+  "score": 93.77
+ },
+ "cosmic_cross": {
+  "hash": "456d54bf6dc4",
+  "view": {
+   "f": 0.02,
+   "side": 1
+  },
+  "score": 89.93
+ },
+ "derby_bowl": {
+  "hash": "a692793ee152",
+  "view": {
+   "f": 0.02,
+   "side": -1
+  },
+  "score": 87.24
+ },
+ "dino_jungle": {
+  "hash": "6ab119a35f8d",
+  "view": {
+   "f": 0.6,
+   "side": -1
+  },
+  "score": 90.87
+ },
+ "dune_oval": {
+  "hash": "93c440367673",
+  "view": {
+   "f": 0.1,
+   "side": 1
+  },
+  "score": 69.96
+ },
+ "frost_loop": {
+  "hash": "37cceec22050",
+  "view": {
+   "f": 0.8,
+   "side": -1
+  },
+  "score": 95.29
+ },
+ "frozen_rift": {
+  "hash": "396e48b2ad02",
+  "view": {
+   "f": 0.2,
+   "side": -1
+  },
+  "score": 86.45
+ },
+ "harbor_channel": {
+  "hash": "631511b948a0",
+  "view": {
+   "f": 0.02,
+   "side": -1
+  },
+  "score": 77.62
+ },
+ "heartland_hwy": {
+  "hash": "b3112e71463f",
+  "view": {
+   "f": 0.6,
+   "side": -1
+  },
+  "score": 75.2
+ },
+ "hollow_cavern": {
+  "hash": "a7a809da8333",
+  "view": {
+   "f": 0.02,
+   "side": -1
+  },
+  "score": 72.64
+ },
+ "hollow_earth": {
+  "hash": "c58c217db235",
+  "view": {
+   "f": 0.02,
+   "side": -1
+  },
+  "score": 70.7
+ },
+ "home_circuit": {
+  "hash": "5ceadce6bef8",
+  "view": {
+   "f": 0.02,
+   "side": 1
+  },
+  "score": 95.22
+ },
+ "lakeside_test": {
+  "hash": "2a5ea7c0def7",
+  "view": {
+   "f": 0.2,
+   "side": -1
+  },
+  "score": 71.21
+ },
+ "mx_monterrey": {
+  "hash": "b8c3fe5cb291",
+  "view": {
+   "f": 0.6,
+   "side": 1
+  },
+  "score": 69.29
+ },
+ "neon_city": {
+  "hash": "71924cffb1c2",
+  "view": {
+   "f": 0.2,
+   "side": 1
+  },
+  "score": 105.82
+ },
+ "off_alpine_rocks": {
+  "hash": "d2f0719aa912",
+  "view": {
+   "f": 0.46,
+   "side": 1
+  },
+  "score": 89.16
+ },
+ "off_bayou_bog": {
+  "hash": "e32c95141f87",
+  "view": {
+   "f": 0.07,
+   "side": 1
+  },
+  "score": 79.81
+ },
+ "off_moab_rocks": {
+  "hash": "902283e627c5",
+  "view": {
+   "f": 0.07,
+   "side": 1
+  },
+  "score": 67.41
+ },
+ "off_scrapyard_pit": {
+  "hash": "47bbb81c02d6",
+  "view": {
+   "f": 0.28,
+   "side": 1
+  },
+  "score": 80.16
+ },
+ "ruins_bay": {
+  "hash": "e7238e69aefe",
+  "view": {
+   "f": 0.02,
+   "side": 1
+  },
+  "score": 76.36
+ },
+ "sky_circuit": {
+  "hash": "1a5f994b883b",
+  "view": {
+   "f": 0.8,
+   "side": 1
+  },
+  "score": 77.18
+ },
+ "sky_isles": {
+  "hash": "5e42a2ab255d",
+  "view": {
+   "f": 0.02,
+   "side": 1
+  },
+  "score": 83.38
+ },
+ "tour_agra": {
+  "hash": "609c3a2a22c2",
+  "view": {
+   "f": 0.035,
+   "side": 1
+  },
+  "score": 74.46
+ },
+ "tour_greatwall": {
+  "hash": "79cca1380437",
+  "view": {
+   "f": 0.47,
+   "side": 1
+  },
+  "score": 73.15
+ },
+ "tour_moab": {
+  "hash": "0f3fd68536a9",
+  "view": {
+   "f": 0.8,
+   "side": -1
+  },
+  "score": 72.25
+ },
+ "tour_outback": {
+  "hash": "dbd54317d3f0",
+  "view": {
+   "f": 0.55,
+   "side": -1
+  },
+  "score": 67.81
+ },
+ "tour_paris": {
+  "hash": "ed889464ab23",
+  "view": {
+   "f": 0.4,
+   "side": -1
+  },
+  "score": 108.79
+ },
+ "tour_rome": {
+  "hash": "cb823fd328f7",
+  "view": {
+   "f": 0.985,
+   "side": -1
+  },
+  "score": 84.09
+ },
+ "us_allegheny": {
+  "hash": "07cb3f8bcda9",
+  "view": {
+   "f": 0.4,
+   "side": 1
+  },
+  "score": 88.35
+ },
+ "us_bigsky": {
+  "hash": "b9ecd1541402",
+  "view": {
+   "f": 0.4,
+   "side": 1
+  },
+  "score": 75.03
+ },
+ "us_cornbelt": {
+  "hash": "c8e301254b4a",
+  "view": {
+   "f": 0.6,
+   "side": 1
+  },
+  "score": 81.4
+ },
+ "us_eastcoast": {
+  "hash": "25ccfed7b715",
+  "view": {
+   "f": 0.8,
+   "side": -1
+  },
+  "score": 92.29
+ },
+ "us_mojave": {
+  "hash": "5f8e128ba582",
+  "view": {
+   "f": 0.8,
+   "side": -1
+  },
+  "score": 77.87
+ },
+ "us_newmexico": {
+  "hash": "db4477b1f6d1",
+  "view": {
+   "f": 0.8,
+   "side": 1
+  },
+  "score": 76.92
+ },
+ "us_ozarks": {
+  "hash": "4bd6c0b9e541",
+  "view": {
+   "f": 0.6,
+   "side": 1
+  },
+  "score": 90.25
+ },
+ "us_pacific": {
+  "hash": "c6e177526cc8",
+  "view": {
+   "f": 0.11,
+   "side": 0
+  },
+  "score": 85.66
+ },
+ "us_painted": {
+  "hash": "66740df22bc3",
+  "view": {
+   "f": 0.02,
+   "side": 1
+  },
+  "score": 82.6
+ },
+ "us_panhandle": {
+  "hash": "0bf134d2dc49",
+  "view": {
+   "f": 0.4,
+   "side": 1
+  },
+  "score": 68.31
+ },
+ "us_rockies": {
+  "hash": "d8844b6cbf83",
+  "view": {
+   "f": 0.2,
+   "side": 1
+  },
+  "score": 84.72
+ },
+ "us_texas": {
+  "hash": "9f1f12aedf06",
+  "view": {
+   "f": 0.02,
+   "side": -1
+  },
+  "score": 64.02
+ },
+ "volcano_forge": {
+  "hash": "832b73c96397",
+  "view": {
+   "f": 0.2,
+   "side": -1
+  },
+  "score": 91
+ },
+ "volcano_summit": {
+  "hash": "1c01b9f14204",
+  "view": {
+   "f": 0.6,
+   "side": -1
+  },
+  "score": 89.09
+ },
+ "worlds_jungle": {
+  "hash": "acdadbe7efb6",
+  "view": {
+   "f": 0.02,
+   "side": -1
+  },
+  "score": 86.04
+ }
+}

@@ -1,0 +1,20 @@
+# Cloudflare Pages response headers (copied to dist/_headers by build.sh).
+# The page, the update check and the service worker must always be re-checked with the server,
+# so a phone never keeps running an old build while it is online (Edgar 2026-11-18).
+/
+  Cache-Control: no-cache
+/index.html
+  Cache-Control: no-cache
+/version.json
+  Cache-Control: no-store
+/sw.js
+  Cache-Control: no-cache
+# Android app link check (docs/PHONE_APP.md) and the phone app download page
+/.well-known/assetlinks.json
+  Content-Type: application/json
+  Access-Control-Allow-Origin: *
+/app/*
+  Cache-Control: no-cache
+/app/cross-country-chaos.apk
+  Content-Type: application/vnd.android.package-archive
+  Content-Disposition: attachment; filename="cross-country-chaos.apk"
