@@ -365,6 +365,7 @@
       return true;
     },
     close: close,
+    gate: function (then) { gate(then); }, // the grown-up question, for a game's own outside links (e.g. BIRCO's card)
     ads: ads,
     banner: banner,
     _t: { tiles: tiles, tag: tag, itemLink: itemLink, adUnit: adUnit, bannerInfo: function () { return bn.unit; }, bannerUnit: bannerUnit, bannerAllowed: bannerAllowed, BANNER_TEST: BANNER_TEST, state: function () { return { playing: playing, promoShown: promoShown, resultCount: resultCount }; } },
