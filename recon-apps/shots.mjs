@@ -9,8 +9,8 @@ const browser = await chromium.launch({ args: ['--autoplay-policy=no-user-gestur
 
 async function open(app, w, h, s) {
   const c = await browser.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: s, hasTouch: true, isMobile: true, serviceWorkers: 'block' });
-  const cfg = { name: app.name, ages: app.ages, adventure: app.adventure, products: { year: `${app.p}_yearly`, month: `${app.p}_monthly` } };
-  await c.addInitScript(`window.RECON_APP=${JSON.stringify(cfg)};window.ReconNative={subscribe:async()=>({active:false}),restore:async()=>({active:false}),prices:async()=>({${app.p}_yearly:'$19.99',${app.p}_monthly:'$2.99'})};
+  const cfg = { name: app.name, ages: app.ages, adventure: app.adventure, products: { unlock: `${app.p}_unlock` } };
+  await c.addInitScript(`window.RECON_APP=${JSON.stringify(cfg)};window.ReconNative={subscribe:async()=>({active:false}),restore:async()=>({active:false}),prices:async()=>({${app.p}_unlock:'$4.99'})};
     if(!localStorage.getItem('reconapp_profiles')){localStorage.setItem('reconapp_profiles',JSON.stringify([{id:'p1',name:'Sam',age:'${app.ages[0]}',avatar:'recon',seen:{},prog:{},hero:'recon'}]));localStorage.setItem('reconapp_active','p1')}`);
   const pg = await c.newPage();
   pg.on('pageerror', (e) => console.log(app.key, 'page error', String(e)));

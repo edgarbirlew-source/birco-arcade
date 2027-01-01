@@ -1,4 +1,4 @@
-// Store-app bridge for the Recon apps: the subscription, the store's prices, a grown-up check on links that
+// Store-app bridge for the Recon apps: the one-time unlock, the store's prices, a grown-up check on links that
 // leave the app, and the Android back button. No ads, analytics, tracking or accounts.
 // The game's side is games/recon/app.js (window.RECON_APP and window.ReconNative).
 import { Capacitor } from '@capacitor/core';
@@ -9,20 +9,16 @@ import { NativePurchases, PURCHASE_TYPE } from '@capgo/native-purchases';
 const cfg = window.RECON_APP;
 if (cfg && Capacitor.isNativePlatform()) {
   const android = Capacitor.getPlatform() === 'android';
-  const SUBS = PURCHASE_TYPE.SUBS;
-  const ids = [cfg.products.year, cfg.products.month];
-  const good = (p) => ids.includes(p.productIdentifier) && (android ? p.purchaseState === '1' || p.purchaseState == null : p.isActive !== false);
-  const result = (p) => (p ? { active: true, product: p.productIdentifier, expires: (!android && Date.parse(p.expirationDate)) || 0 } : { active: false });
-  const current = async () => result((await NativePurchases.getPurchases({ productType: SUBS })).purchases.find(good));
+  const INAPP = PURCHASE_TYPE.INAPP;
+  const ids = [cfg.products.unlock];
+  const good = (p) => ids.includes(p.productIdentifier) && (android ? p.purchaseState === '1' || p.purchaseState == null : p.isActive !== false && !p.revocationDate); // a refunded purchase is revoked
+  const result = (p) => (p ? { active: true, product: p.productIdentifier, expires: 0 } : { active: false });
+  const current = async () => result((await NativePurchases.getPurchases({ productType: INAPP })).purchases.find(good));
 
   let asked = false; // the first call is the app's own check at start; later ones are the Restore button
   window.ReconNative = {
     async subscribe(id) {
-      await NativePurchases.purchaseProduct({
-        productIdentifier: id, productType: SUBS, quantity: 1,
-        // Android: the base plan in Play Console is named "yearly" or "monthly"
-        ...(android ? { planIdentifier: id === cfg.products.year ? 'yearly' : 'monthly' } : {}),
-      });
+      await NativePurchases.purchaseProduct({ productIdentifier: id, productType: INAPP, quantity: 1, isConsumable: false });
       return current();
     },
     async restore() {
@@ -31,10 +27,10 @@ if (cfg && Capacitor.isNativePlatform()) {
       return current();
     },
     async prices() {
-      const { products } = await NativePurchases.getProducts({ productIdentifiers: ids, productType: SUBS });
+      const { products } = await NativePurchases.getProducts({ productIdentifiers: ids, productType: INAPP });
       const out = {};
       for (const p of products) {
-        const id = ids.find((i) => i === p.identifier || i === p.planIdentifier);
+        const id = ids.find((i) => i === p.identifier);
         if (id && p.priceString) out[id] = p.priceString;
       }
       return out;

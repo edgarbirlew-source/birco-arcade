@@ -2,9 +2,9 @@
  "common": {
   "privacy": "https://recon-the-raccoon.com/recon/privacy.html",
   "support": "https://recon-the-raccoon.com/recon/support.html",
-  "footer": "HOW THE SUBSCRIPTION WORKS\nThe first part of the game is free. A subscription opens everything else in this app: $19.99 a year or $2.99 a month (prices vary by country). It renews automatically until cancelled at least 24 hours before the period ends. Manage or cancel it in your Apple account settings. A grown-up check comes before any purchase.\n\nMADE FOR FAMILIES\nNo ads. No accounts. No data collected. Names and progress stay on your device.\n\nTerms of use: https://www.apple.com/legal/internet-services/itunes/dev/stdeula/\nPrivacy policy: https://recon-the-raccoon.com/recon/privacy.html",
-  "notes": "No login or account. Add a player (a first name and age) if asked; if a grown-up check appears, solve the multiplication shown. The first part of the game is free. To see the subscription, tap a map or chapter marked Subscribers, choose Yearly or Monthly, then solve the grown-up multiplication. 'Restore purchase' is on the same card. The app has no ads, no analytics and collects no data. All game files are inside the app. Made by BIRCO, Inc.",
-  "subNote": "Tap a map or chapter marked Subscribers, choose the plan, then solve the grown-up multiplication. Restore purchase is on the same card."
+  "footer": "HOW IT WORKS\nThe first part of the game is free. One purchase of $4.99 (prices vary by country) opens everything else in this app. It is not a subscription. A grown-up check comes before any purchase.\n\nMADE FOR FAMILIES\nNo ads. No accounts. No data collected. Names and progress stay on your device.\n\nTerms of use: https://www.apple.com/legal/internet-services/itunes/dev/stdeula/\nPrivacy policy: https://recon-the-raccoon.com/recon/privacy.html",
+  "notes": "No login or account. Add a player (a first name and age) if asked; if a grown-up check appears, solve the multiplication shown. The first part of the game is free. There is no subscription. To see the one-time in-app purchase, tap a map or chapter marked Full game, tap Full game on the card, then solve the grown-up multiplication. 'Restore purchase' is on the same card. The app has no ads, no analytics and collects no data. All game files are inside the app. Made by BIRCO, Inc.",
+  "iapNote": "Tap a map or chapter marked Full game, tap the Full game button, then solve the grown-up multiplication. Restore purchase is on the same card."
  },
  "jr": {
   "subtitle": "Trail games for ages 3-6",
