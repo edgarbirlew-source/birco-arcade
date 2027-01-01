@@ -1,0 +1,22 @@
+{
+  "name": "cross-country-chaos-app",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Cross Country Chaos iPhone app for BIRCO, Inc. Capacitor shell around the Cross Country Chaos web game.",
+  "scripts": {
+    "build": "node build-native.mjs",
+    "assets": "capacitor-assets generate --iconBackgroundColor '#000000' --iconBackgroundColorDark '#000000' --splashBackgroundColor '#000000' --splashBackgroundColorDark '#000000'"
+  },
+  "dependencies": {
+    "@capacitor-community/admob": "8.5.1",
+    "@capacitor/core": "8.5.3",
+    "@capacitor/ios": "8.5.3",
+    "@capacitor/splash-screen": "8.0.2",
+    "@capacitor/status-bar": "8.0.4"
+  },
+  "devDependencies": {
+    "@capacitor/assets": "3.0.5",
+    "@capacitor/cli": "8.5.3",
+    "esbuild": "0.25.10"
+  }
+}

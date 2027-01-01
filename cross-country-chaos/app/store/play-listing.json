@@ -1,0 +1,26 @@
+{
+  "language": "en-US",
+  "contactEmail": "support@bircoinc.com",
+  "contactWebsite": "https://cross-country-chaos.pages.dev",
+  "title": "Cross Country Chaos",
+  "shortDescription": "3D vehicle-combat racing: race, fight and refuel your way across the country.",
+  "fullDescription": "Race, fight and refuel your way across the country. Cross Country Chaos is 3D vehicle-combat racing with cars, trucks, bikes, boats and aircraft.\n\n- Circuit, Cross-Country, Tournament, Derby, Battle and Story modes\n- 38 vehicles on land, water and air\n- Guns, missiles, bombs, oil and nitro\n- Fantasy worlds plus a World Tour of real landscapes\n- Upgrade, tune and paint your ride\n- Play online in rooms with friends\n- Build your own worlds in Create mode\n\nFree to play, with ads. Credits are earned by playing and never sold. For players 13 and older.\n\nPrivacy policy: https://cross-country-chaos.pages.dev/privacy.html",
+  "images": {
+    "icon": [
+      "play/icon.png"
+    ],
+    "featureGraphic": [
+      "play/feature.png"
+    ],
+    "phoneScreenshots": [
+      "play-phone/*.png"
+    ],
+    "sevenInchScreenshots": [
+      "play-tab7/*.png"
+    ],
+    "tenInchScreenshots": [
+      "play-tab10/*.png"
+    ]
+  },
+  "subscriptions": []
+}
