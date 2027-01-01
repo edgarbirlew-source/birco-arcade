@@ -1,0 +1,145 @@
+{
+ "checked": "2027-01-01",
+ "cards": [
+  {
+   "id": "stunt-world",
+   "name": "Stunt World",
+   "line": "3D car stunts: ramps, loops and 60 levels.",
+   "play": "https://play.google.com/store/apps/details?id=com.birco.stuntworld",
+   "appStore": null,
+   "website": "stuntworldgame.com",
+   "kidSafe": true,
+   "appleAge": null
+  },
+  {
+   "id": "stunt-arena",
+   "name": "Stunt Arena",
+   "line": "Flip your truck across 12 stunt arenas.",
+   "play": "https://play.google.com/store/apps/details?id=com.birco.stuntarena",
+   "appStore": null,
+   "website": "stuntarenagame.com",
+   "kidSafe": true,
+   "appleAge": null
+  },
+  {
+   "id": "freestyle-shred",
+   "name": "Freestyle Shred",
+   "line": "Skate, snow and surf tricks in 3D.",
+   "play": "https://play.google.com/store/apps/details?id=com.birco.freestyleshred",
+   "appStore": null,
+   "website": "freestyleshred.com",
+   "kidSafe": true,
+   "appleAge": null
+  },
+  {
+   "id": "throttle-send",
+   "name": "Throttle Send",
+   "line": "Freestyle motocross in 12 arenas.",
+   "play": "https://play.google.com/store/apps/details?id=com.birco.throttlesend",
+   "appStore": null,
+   "website": null,
+   "kidSafe": true,
+   "appleAge": null
+  },
+  {
+   "id": "shred-world",
+   "name": "Shred World",
+   "line": "Surf, snowboard and skate on a trip round the world.",
+   "play": "https://play.google.com/store/apps/details?id=com.birco.shredworld",
+   "appStore": null,
+   "website": "shredworldgame.com",
+   "kidSafe": true,
+   "appleAge": null
+  },
+  {
+   "id": "chains-and-treads",
+   "name": "Chains and Treads",
+   "line": "3D mountain bike trails, 60 levels.",
+   "play": "https://play.google.com/store/apps/details?id=com.birco.chainsandtreads",
+   "appStore": null,
+   "website": "chainsandtreads.com",
+   "kidSafe": false,
+   "appleAge": null
+  },
+  {
+   "id": "cash-diamond",
+   "name": "Cash Diamond",
+   "line": "Cartoon baseball. Every hit earns game cash.",
+   "play": "https://play.google.com/store/apps/details?id=com.birco.cashdiamond",
+   "appStore": "https://apps.apple.com/us/app/cash-diamond/id6828503020",
+   "website": null,
+   "kidSafe": true,
+   "appleAge": "4+"
+  },
+  {
+   "id": "smash-yard",
+   "name": "Smash Yard",
+   "line": "Backyard brawler: fight bots or a friend.",
+   "play": "https://play.google.com/store/apps/details?id=com.birco.smashyard",
+   "appStore": "https://apps.apple.com/us/app/smash-yard-backyard-brawl/id6835434236",
+   "website": null,
+   "kidSafe": true,
+   "appleAge": "9+"
+  },
+  {
+   "id": "knockout-zoo",
+   "name": "Knockout Zoo",
+   "line": "Humans vs. beasts arcade boxing.",
+   "play": "https://play.google.com/store/apps/details?id=com.birco.knockoutzoo",
+   "appStore": "https://apps.apple.com/us/app/knockout-zoo-arcade-boxing/id6828700996",
+   "website": null,
+   "kidSafe": false,
+   "appleAge": "12+"
+  },
+  {
+   "id": "arcade-drive",
+   "name": "Blast Buggies",
+   "line": "Car combat down desert highways.",
+   "play": "https://play.google.com/store/apps/details?id=com.birco.arcade.drive",
+   "appStore": "https://apps.apple.com/us/app/blast-buggies/id6835275232",
+   "website": null,
+   "kidSafe": false,
+   "appleAge": "12+"
+  },
+  {
+   "id": "fampilio",
+   "name": "Fampilio",
+   "line": "Your family's week in one calendar.",
+   "play": "https://play.google.com/store/apps/details?id=com.birco.fampilio",
+   "appStore": "https://apps.apple.com/us/app/fampilio-family-organizer/id6822983632",
+   "website": "fampilio.com",
+   "kidSafe": false,
+   "appleAge": "4+"
+  },
+  {
+   "id": "shopnav",
+   "name": "ShopNav",
+   "line": "See what your grocery list costs at nearby stores.",
+   "play": "https://play.google.com/store/apps/details?id=com.birco.shopnav",
+   "appStore": "https://apps.apple.com/us/app/shopnav/id6821639576",
+   "website": "shopnavapp.com",
+   "kidSafe": false,
+   "appleAge": "4+"
+  },
+  {
+   "id": "sword-of-the-spirit",
+   "name": "Sword of the Spirit",
+   "line": "Bible adventure for kids: verses and trivia.",
+   "play": "https://play.google.com/store/apps/details?id=com.birco.swordofthespirit",
+   "appStore": "https://apps.apple.com/us/app/sword-of-the-spirit-kids/id6829037798",
+   "website": null,
+   "kidSafe": true,
+   "appleAge": "9+"
+  },
+  {
+   "id": "robo-recess",
+   "name": "Robo Recess",
+   "line": "Math adventure for kindergarten to grade 4.",
+   "play": "https://play.google.com/store/apps/details?id=com.birco.roborecess",
+   "appStore": "https://apps.apple.com/us/app/robo-recess-math-adventure/id6842779955",
+   "website": null,
+   "kidSafe": true,
+   "appleAge": "9+"
+  }
+ ]
+}
