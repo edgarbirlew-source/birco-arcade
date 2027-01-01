@@ -15,11 +15,13 @@ async function page(browser, root, opts = {}) {
       if (!fs.existsSync(f)) return r.fulfill({ status: 404, body: '' });
       return r.fulfill({ body: fs.readFileSync(f), contentType: mime(f) });
     }
+    if (u.hostname === 'cdn.jsdelivr.net' && /\/birco\/between\/(cards|between)\.js$/.test(u.pathname)) return r.fulfill({ body: fs.readFileSync(WWW + '/birco-' + u.pathname.split('/').pop()), contentType: 'application/javascript' });
     if (u.hostname === 'cdn.jsdelivr.net' && u.pathname.endsWith('/birco-growth.js')) return r.fulfill({ body: fs.readFileSync(SHARED + '/birco-growth.js'), contentType: 'application/javascript' });
     if (u.hostname === 'raw.githubusercontent.com' && u.pathname.endsWith('/promo.json')) return r.fulfill({ body: fs.readFileSync(SHARED + '/promo.json'), contentType: 'application/json' });
     return r.fulfill({ status: 404, body: '' }); // everything else offline
   });
   const p = await ctx.newPage(); const errs = []; p.on('pageerror', e => errs.push(String(e)));
+  if (opts.nofill) await p.addInitScript(() => { window.__nofill = true; });
   if (opts.full) await p.addInitScript(() => localStorage.setItem('koz_full', '1'));
   await p.goto('https://game.test/'); await p.waitForFunction(() => window.KZ && KZ.ready, null, { timeout: 30000 });
   return { p, errs, ctx };
@@ -38,10 +40,12 @@ const vis = (p, sel) => p.$eval(sel, e => !e.hidden && e.offsetParent !== null).
   let { p, errs, ctx } = await page(browser, WWW, { mock: true, platform: 'android' });
   await p.waitForTimeout(800);
   let log = await p.evaluate(() => window.__admob);
-  ok('AdMob initialized child-directed, G-rated, test mode', log.init && log.init.tagForChildDirectedTreatment === true && log.init.tagForUnderAgeOfConsent === true && log.init.maxAdContentRating === 'General' && log.init.initializeForTesting === true);
+  ok('AdMob initialized child-directed, under age of consent, G-rated, real mode', log.init && log.init.tagForChildDirectedTreatment === true && log.init.tagForUnderAgeOfConsent === true && log.init.maxAdContentRating === 'General' && log.init.initializeForTesting === false);
   ok('UMP consent info requested', log.consent === 1);
   ok('no ATT prompt (child-directed)', !log.att);
-  ok('rewarded preloaded with Google TEST unit (Android)', log.prepare[0] && log.prepare[0].adId === 'ca-app-pub-3940256099942544/5224354917' && log.prepare[0].isTesting === true && log.prepare[0].npa === true);
+  ok('rewarded preloaded with the real Android unit, non-personalized', log.prepare[0] && log.prepare[0].adId === 'ca-app-pub-5250558350593664/9373063024' && log.prepare[0].isTesting === false && log.prepare[0].npa === true);
+  ok('between-fights ad preloaded with the real Android unit, non-personalized', log.inter[0] && log.inter[0].adId === 'ca-app-pub-5250558350593664/6153728111' && log.inter[0].npa === true);
+  ok('banner on the title screen, real unit, non-personalized', log.banner[0] && log.banner[0].name === 'show' && log.banner[0].screen === 'sTitle' && log.banner[0].adId === 'ca-app-pub-5250558350593664/6161466976' && log.banner[0].npa === true);
   ok('MORE FROM BIRCO on main menu', await vis(p, '#bMore'));
   await p.click('#bMore'); await p.waitForSelector('.bgw');
   const names = await p.$$eval('.bgw-t b', a => a.map(x => x.textContent));
@@ -64,18 +68,37 @@ const vis = (p, sel) => p.$eval(sel, e => !e.hidden && e.offsetParent !== null).
   const cash1 = await p.evaluate(() => KZ.S.cash); log = await p.evaluate(() => window.__admob);
   ok('rewarded video shown on tap and cash doubled (' + btn.trim() + ': ' + cash0 + ' -> ' + cash1 + ')', log.show === 1 && cash1 - cash0 === +btn.match(/\+\$(\d+)/)[1] && !(await vis(p, '#bResAd')));
   d = await fightAndResult(p, false);
-  ok('second result: one promo pop-up', await p.$eval('.bgw h2', e => e.textContent) === 'ALSO FROM BIRCO');
-  await p.screenshot({ path: SCR + '/e2e/3-one-promo-per-session.png' });
-  await p.click('.bgw [data-x]');
+  log = await p.evaluate(() => window.__admob);
+  ok('second result: one AdMob ad between fights, on the result screen, banner hidden under it', log.interShown === 1 && log.interScreen === 'sResult' && log.interBanner === 'hide');
+  ok('second result: no BIRCO card and no promo pop-up when AdMob had an ad', !(await p.$('[data-birco-between]')) && !(await p.$('.bgw')));
   await fightAndResult(p, false); await fightAndResult(p, true);
-  ok('no second promo pop-up in the same session', !(await p.$('.bgw')));
+  log = await p.evaluate(() => window.__admob);
+  ok('150 s pacing: no second between-fights ad right away', log.interShown === 1);
+  ok('banner: every show/resume on a menu or result screen with no sheet open, hidden in fights (' + log.banner.map(b => b.name + ':' + b.screen).join(' ') + ')',
+    log.banner.filter(b => b.name !== 'hide').every(b => ['sTitle', 'sChar', 'sMap', 'sResult'].includes(b.screen) && !b.sheet) && log.banner.filter(b => b.name === 'show').length === 1 && log.banner.some(b => b.name === 'hide'));
   ok('ads never unlock locked fights', await p.evaluate(() => KZF.wall(5) === true));
   ok('no page errors (android)', errs.length === 0 || (console.log(errs), false));
+  await ctx.close();
+  // ---------- Android, AdMob has no ad: BIRCO's card takes the turn ----------
+  ({ p, errs, ctx } = await page(browser, WWW, { mock: true, platform: 'android', nofill: true })); await p.waitForTimeout(800);
+  await fightAndResult(p, true); ok('no card after the first result', !(await p.$('[data-birco-between]')));
+  await fightAndResult(p, false); await p.waitForSelector('[data-birco-between]', { timeout: 3000 });
+  const card = await p.$eval('[data-birco-between]', e => ({ id: e.dataset.bircoBetween, t: e.textContent }));
+  ok('no fill: BIRCO card, marked "Ad · From BIRCO", kid-safe product, Play button, no website (' + card.id + ')',
+    /Ad · From BIRCO/.test(card.t) && /Get it on Google Play/.test(card.t) && !/App Store/.test(card.t) && !/\.com/.test(card.t) && card.id !== 'knockout-zoo' && !['chains-and-treads', 'fampilio', 'shopnav', 'arcade-drive'].includes(card.id));
+  log = await p.evaluate(() => window.__admob);
+  ok('no fill: banner hidden while the card is up', log.banner.length && log.banner[log.banner.length - 1].name === 'hide');
+  await p.screenshot({ path: SCR + '/e2e/3-birco-card-no-fill.png' });
+  await p.click('[data-birco-between] button:not([aria-label])'); await p.waitForSelector('.bgw [data-a]');
+  ok('card store button asks the grown-up question first', !(await p.$('[data-birco-between]')));
+  await p.click('.bgw [data-x]');
+  ok('no page errors (no fill)', errs.length === 0 || (console.log(errs), false));
   await ctx.close();
   // ---------- iPhone app build ----------
   ({ p, errs, ctx } = await page(browser, WWW, { mock: true, platform: 'ios' })); await p.waitForTimeout(800);
   log = await p.evaluate(() => window.__admob);
-  ok('iOS rewarded TEST unit', log.prepare[0].adId === 'ca-app-pub-3940256099942544/1712485313');
+  ok('iOS real units: rewarded, between-fights, banner', log.prepare[0].adId === 'ca-app-pub-5250558350593664/5433818018' && log.inter[0].adId === 'ca-app-pub-5250558350593664/3503514048' && log.banner[0].adId === 'ca-app-pub-5250558350593664/4816595711');
+  ok('iOS: no tracking prompt', !log.att);
   await p.click('#bMore'); await p.waitForSelector('.bgw');
   const inames = await p.$$eval('.bgw-t b', a => a.map(x => x.textContent));
   ok('iPhone sheet uses App Store tiles (' + inames.join(', ') + ')', inames.includes('Sword of the Spirit Kids') && !inames.includes('Cash Diamond Baseball') && !inames.includes('Knockout Zoo'));
@@ -90,6 +113,8 @@ const vis = (p, sel) => p.$eval(sel, e => !e.hidden && e.offsetParent !== null).
   ok('Full Game: bonus without a video (' + fb.trim() + ')', /FULL GAME BONUS/.test(fb) && log.show === 0 && c1 > c0);
   await fightAndResult(p, false); await fightAndResult(p, true);
   ok('Full Game: no promo pop-ups', !(await p.$('.bgw')));
+  log = await p.evaluate(() => window.__admob);
+  ok('Full Game: no banner, no between-fights ad, no BIRCO card', log.banner.filter(b => b.name !== 'hide').length === 0 && log.inter.length === 0 && log.interShown === 0 && !(await p.$('[data-birco-between]')));
   ok('Full Game: all fights open', await p.evaluate(() => KZF.wall(5) === false));
   ok('no page errors (full game)', errs.length === 0 || (console.log(errs), false));
   await ctx.close();

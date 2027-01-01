@@ -1,7 +1,7 @@
 {
   "name": "knockout-zoo-app",
   "private": true,
-  "version": "1.0.6",
+  "version": "1.0.7",
   "description": "Knockout Zoo store apps (Android and iOS) for BIRCO, Inc.",
   "scripts": {
     "build": "node build-native.mjs",

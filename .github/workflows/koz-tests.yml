@@ -1,7 +1,7 @@
 name: Knockout Zoo browser tests
 on:
   push:
-    branches: ['claude/koz-1.0.6-tests']
+    branches: ['claude/koz-1.0.6-tests', 'claude/koz-admob']
 permissions:
   contents: write
 jobs:

@@ -1,5 +1,6 @@
 // Store-app bridge: Apple / Google in-app purchase for the Full Game, native share sheet, full-screen status bar,
-// and the AdMob plugin handed to the shared BIRCO growth module (rewarded videos only; see birco-shared/ads.json).
+// and the AdMob plugin handed to the shared BIRCO growth module (banner on menus, between-fights ad, rewarded bonus video;
+// child-directed, non-personalized, G-rated; IDs in birco-shared/ads.json).
 import { Capacitor } from '@capacitor/core';
 import { NativePurchases, PURCHASE_TYPE } from '@capgo/native-purchases';
 import { StatusBar } from '@capacitor/status-bar';
