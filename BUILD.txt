@@ -1,0 +1,18 @@
+version 1.1.0-105
+commit b6030ff6cbbf74b503c6b56e23d45a1cce67706d
+branch main
+run 53189538674
+package: name='com.birco.freestyleshred' versionCode='105' versionName='1.1.0' platformBuildVersionName='16' platformBuildVersionCode='36' compileSdkVersion='36' compileSdkVersionCodename='16'
+minSdkVersion:'24'
+targetSdkVersion:'36'
+uses-permission: name='android.permission.INTERNET'
+uses-permission: name='android.permission.VIBRATE'
+uses-permission: name='android.permission.ACCESS_NETWORK_STATE'
+uses-permission: name='com.android.vending.BILLING'
+uses-permission: name='android.permission.WAKE_LOCK'
+uses-permission: name='android.permission.FOREGROUND_SERVICE'
+uses-permission: name='com.birco.freestyleshred.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION'
+application-label:'Freestyle Shred'
+native-code: 'arm64-v8a' 'armeabi-v7a' 'x86' 'x86_64'
+ead3d9c48b323f03912e72b3601d97fabd9797f8e91912f2f5d4901fc3784b1b  freestyle-shred.aab
+949a8be3673bc465eca3836dff55a04c7fe245ad0c5a1e7ad6c52e28ecb02367  freestyle-shred-test.apk
