@@ -41,6 +41,7 @@ Needs `@capgo/native-purchases` and `@capacitor-community/admob` in the app. Giv
 
 - `full.price() / buy() / owned() / restore()` for the one non-consumable Full Game product.
 - `ads.start()` (Google consent form where required, then Apple's tracking prompt, then AdMob), `ads.available()`, `ads.show()` -> `true` only when the reward was earned. No banners.
+- If Google's consent check fails (no connection, or no privacy message set up in AdMob) it is asked again after 5 s, 20 s, 60 s, then every 5 minutes. No ad is requested until Google answers `canRequestAds: true`, so an app with no privacy message in AdMob can stay without ads. Every step is logged as `BircoAds: ...`; the Android builds run `ci/check-ads.sh` on that log and warn when no ad loaded.
 - `ads.between()` shows an ad between levels, only in a game whose `monetization.json` names an `interstitial` unit. Call it after a level has ended, never as one begins.
 - `childDirected: true` or `noTracking: true` in `monetization.json`: ads that are not personalized, and no Apple tracking prompt.
 - `ads.privacyRequired() / privacyOptions()` for the "Privacy choices" button Google requires in the EEA/UK.

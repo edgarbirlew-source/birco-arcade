@@ -14,6 +14,7 @@ import { NativePurchases, PURCHASE_TYPE } from '@capgo/native-purchases';
 import { AdMob, InterstitialAdPluginEvents, RewardAdPluginEvents, AdmobConsentStatus, MaxAdContentRating } from '@capacitor-community/admob';
 
 const TEST_PUB = 'ca-app-pub-3940256099942544/'; // Google's official test ad units
+const RETRY = [5000, 20000, 60000, 300000]; // ms until a failed ad start is tried again; the last one repeats
 
 export function installBircoStore(cfg) {
   const platform = Capacitor.getPlatform();
@@ -25,22 +26,40 @@ export function installBircoStore(cfg) {
   const betweenUnit = (cfg.admob && cfg.admob[platform] && cfg.admob[platform].interstitial) || '';
   const testing = unit.startsWith(TEST_PUB);
 
-  let adsState = 'off'; // off -> starting -> ready | none (no consent / no fill)
+  let adsState = 'off'; // off -> starting -> ready | none (Google says no ads) | retry (the check failed and is asked again)
   let privacyRequired = false;
   let loaded = null;
   let between = false; // an ad between levels is loaded
+  let tries = 0, retryTimer = 0;
 
-  async function startAds() {
-    if (!unit || adsState !== 'off') return;
+  // One line per step in the phone's log. ci/check-ads.sh reads these, so keep the words the same in both.
+  const log = (m) => console.log('BircoAds: ' + m);
+  const why = (e) => String((e && (e.message || e.errorMessage)) || e || 'no reason given');
+
+  // A failed check is not a "no": it is asked again, soon at first and then every 5 minutes. No ad is requested until Google says canRequestAds.
+  function retryLater(e) {
+    adsState = 'retry';
+    const wait = RETRY[Math.min(tries++, RETRY.length - 1)];
+    log('start failed, next try in ' + wait / 1000 + ' s: ' + why(e));
+    retryTimer = setTimeout(() => begin(false), wait);
+  }
+  // The game calls this as it opens; calling it again asks at once if an earlier try failed.
+  const startAds = () => begin(true);
+
+  // opening: the game is opening, so a form or prompt may cover the screen. A later try never puts one over a game being played.
+  async function begin(opening) {
+    if (!unit || (adsState !== 'off' && adsState !== 'retry')) return;
+    clearTimeout(retryTimer);
     adsState = 'starting';
     try {
       // Google's consent form first (shows only where the law needs it, such as the EEA and UK) ...
       let info = await AdMob.requestConsentInfo({ tagForUnderAgeOfConsent: !!cfg.childDirected });
-      if (info.isConsentFormAvailable && info.status === AdmobConsentStatus.REQUIRED) info = await AdMob.showConsentForm();
+      if (opening && info.isConsentFormAvailable && info.status === AdmobConsentStatus.REQUIRED) info = await AdMob.showConsentForm();
       privacyRequired = info.privacyOptionsRequirementStatus === 'REQUIRED';
-      if (!info.canRequestAds) { adsState = 'none'; return; }
+      if (!info.canRequestAds) { adsState = 'none'; log('consent ' + info.status + ', no ads allowed'); return; }
+      log('consent ' + info.status + ', ads allowed');
       // ... then Apple's App Tracking Transparency prompt (iPhone only, asked once).
-      if (platform === 'ios' && !cfg.childDirected && !cfg.noTracking) {
+      if (opening && platform === 'ios' && !cfg.childDirected && !cfg.noTracking) {
         const t = await AdMob.trackingAuthorizationStatus().catch(() => null);
         if (t && t.status === 'notDetermined') await AdMob.requestTrackingAuthorization().catch(() => {});
       }
@@ -50,20 +69,22 @@ export function installBircoStore(cfg) {
         maxAdContentRating: MaxAdContentRating[cfg.maxAdContentRating || 'General'] || MaxAdContentRating.General,
       });
       adsState = 'ready';
+      tries = 0;
       preload();
       preloadBetween();
     } catch (e) {
-      adsState = 'none';
+      retryLater(e);
     }
   }
   function preload() {
     if (adsState !== 'ready' || loaded) return;
-    loaded = AdMob.prepareRewardVideoAd({ adId: unit, isTesting: testing, npa: !!cfg.childDirected || !!cfg.noTracking }).then(() => true, () => { loaded = null; return false; });
+    loaded = AdMob.prepareRewardVideoAd({ adId: unit, isTesting: testing, npa: !!cfg.childDirected || !!cfg.noTracking })
+      .then(() => { log('rewarded ad loaded'); return true; }, (e) => { log('rewarded ad failed to load: ' + why(e)); loaded = null; return false; });
   }
   function preloadBetween() {
     if (adsState !== 'ready' || between || !betweenUnit) return;
     AdMob.prepareInterstitial({ adId: betweenUnit, isTesting: betweenUnit.startsWith(TEST_PUB), npa: !!cfg.childDirected || !!cfg.noTracking })
-      .then(() => { between = true; }, () => { setTimeout(preloadBetween, 60000); });
+      .then(() => { between = true; log('between-levels ad loaded'); }, (e) => { log('between-levels ad failed to load: ' + why(e)); setTimeout(preloadBetween, 60000); });
   }
 
   window.BircoStore = {
