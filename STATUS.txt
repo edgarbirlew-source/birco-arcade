@@ -1,0 +1,5 @@
+result success
+status uploaded 1.0.0 (118) to TestFlight
+bundle com.birco.reconjungleruins
+app 6855232779
+run 53212768643
