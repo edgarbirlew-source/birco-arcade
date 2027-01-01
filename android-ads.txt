@@ -1,0 +1,6 @@
+BircoAds: start failed, next try in 5 s: Error making request.
+BircoAds: consent NOT_REQUIRED, ads allowed
+BircoAds: between-levels ad loaded
+BircoAds: rewarded ad loaded
+OK: a rewarded ad loaded
+OK: a between-levels ad loaded

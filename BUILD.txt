@@ -1,0 +1,18 @@
+version 1.0.1-108
+commit 6b452e93a98ea79b48ece3b26d2feca8a4d74a8e
+branch claude/stunt-world-1.0.1
+run 53188570924
+package: name='com.birco.stuntworld' versionCode='108' versionName='1.0.1' platformBuildVersionName='16' platformBuildVersionCode='36' compileSdkVersion='36' compileSdkVersionCodename='16'
+minSdkVersion:'24'
+targetSdkVersion:'36'
+uses-permission: name='android.permission.INTERNET'
+uses-permission: name='android.permission.VIBRATE'
+uses-permission: name='android.permission.ACCESS_NETWORK_STATE'
+uses-permission: name='com.android.vending.BILLING'
+uses-permission: name='android.permission.WAKE_LOCK'
+uses-permission: name='android.permission.FOREGROUND_SERVICE'
+uses-permission: name='com.birco.stuntworld.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION'
+application-label:'Stunt World'
+native-code: 'arm64-v8a' 'armeabi-v7a' 'x86' 'x86_64'
+769b6505e6909f0e24f62da1f1a59667425bcd94cebfce7721ac44f2897d4f26  stunt-world.aab
+6cc71f4a21678dce8a7947a64c72ef064716e3f5190f9081bfd6c1259c9e8c3c  stunt-world-test.apk
