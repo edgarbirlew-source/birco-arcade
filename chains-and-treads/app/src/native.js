@@ -7,13 +7,13 @@ import { StatusBar } from '@capacitor/status-bar';
 import { SplashScreen } from '@capacitor/splash-screen';
 import { installBircoStore } from '../../../birco/native/monetize.js';
 import cfg from '../monetization.json';
-import { createHouse } from '../../../birco/house/house.js';
-import { cards, icons } from '../../../birco/house/data.js';
+import '../../../birco/between/cards.js';
+import '../../../birco/between/between.js';
 
 if (Capacitor.isNativePlatform()) {
   installBircoStore(cfg);
   // BIRCO's own ad between rides, for when AdMob has none. The game's src/money.js says when.
-  window.BircoHouse = createHouse({ game: 'chains-and-treads', platform: Capacitor.getPlatform(), cards, icons, support: 'support@bircoinc.com' });
+  window.BircoHouse = window.BircoBetween.create({ game: 'chains-and-treads', email: 'support@bircoinc.com' });
   StatusBar.hide().catch(() => {});
   addEventListener('load', () => setTimeout(() => SplashScreen.hide().catch(() => {}), 300));
 
