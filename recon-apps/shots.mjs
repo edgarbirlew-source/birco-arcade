@@ -34,15 +34,19 @@ for (const app of JSON.parse(readFileSync('apps.json')).filter((a) => a.key === 
       await shot(2);
       // the game is in a frame: press its start button, then play on for a while
       const press = async () => {
-        for (const f of pg.frames()) {
-          const b = f.locator('button:visible, [role=button]:visible').filter({ hasText: /^\s*(play|start|let.s|continue|begin|go\b|next|skip)/i }).first();
-          if (await b.count()) { await b.click({ timeout: 5000, force: true }).catch(() => {}); return; }
-        }
-        for (const f of pg.frames()) {
-          const b = f.locator('[aria-label*="Play" i]:visible, #play:visible, #startBtn:visible, .play:visible').first();
-          if (await b.count()) { await b.click({ timeout: 5000, force: true }).catch(() => {}); return; }
+        for (const sel of ['#play:not(.wait)', '#startBtn', 'button:has-text("Start expedition")', 'button:has-text("Got it")', 'button:has-text("Continue")']) {
+          for (const f of pg.frames()) {
+            const btn = f.locator(sel).first();
+            if (await btn.isVisible().catch(() => false)) { console.log(app.key, size, 'press', sel); await btn.evaluate((el) => el.click()).catch(() => {}); return; }
+          }
         }
       };
+      // heavy 3D worlds and the little ones' boards load slowly without a graphics card
+      if (app.key === 'jr' || app.key === 'expedition') {
+        for (const f of pg.frames()) await f.locator('#play:not(.wait), #startBtn').first().waitFor({ timeout: 60000 }).catch(() => {});
+        await press();
+        await pg.waitForTimeout(45000);
+      }
       for (let n = 3; n <= 4; n++) {
         await press();
         await pg.waitForTimeout(n === 3 ? 20000 : 12000);
