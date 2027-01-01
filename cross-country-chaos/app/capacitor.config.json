@@ -1,0 +1,12 @@
+{
+  "appId": "com.bircoinc.crosscountrychaos",
+  "appName": "Cross Country Chaos",
+  "webDir": "www",
+  "backgroundColor": "#000000",
+  "ios": { "backgroundColor": "#000000", "contentInset": "never", "scrollEnabled": false },
+  "plugins": {
+    "SplashScreen": { "launchAutoHide": true, "launchShowDuration": 3000, "backgroundColor": "#000000", "showSpinner": false },
+    "StatusBar": { "overlaysWebView": true },
+    "SystemBars": { "insetsHandling": "css" }
+  }
+}

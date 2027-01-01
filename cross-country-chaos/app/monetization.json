@@ -1,0 +1,9 @@
+{
+  "_note": "AdMob ids of Cross Country Chaos on iPhone (car-game docs/ADS.md). Not secret. Never tap real ads yourself.",
+  "admob": { "ios": {
+    "appId": "ca-app-pub-5250558350593664~2616082980",
+    "banner": "ca-app-pub-5250558350593664/5938105699",
+    "interstitial": "ca-app-pub-5250558350593664/4625024026",
+    "rewarded": "ca-app-pub-5250558350593664/9140506617"
+  } }
+}
