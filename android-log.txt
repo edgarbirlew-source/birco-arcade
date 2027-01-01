@@ -1,0 +1,60 @@
+01-01 19:52:19.765  5381  5381 I Capacitor/Console: File:  - Line 349 - Msg: [object Object]
+01-01 19:52:19.782  5381  5381 I Capacitor/Console: File:  - Line 333 - Msg: undefined
+01-01 19:52:19.782  5381  5381 I Capacitor/Console: File:  - Line 349 - Msg: [object Object]
+01-01 19:52:19.941  5381  5381 I Capacitor/Console: File:  - Line 333 - Msg: undefined
+01-01 19:52:20.117  5381  5587 I Ads     : This request is sent from a test device.
+01-01 19:52:20.162  5381  5587 I Ads     : This request is sent from a test device.
+01-01 19:52:20.174  5381  6332 W Ads     : Not retrying to fetch app settings
+01-01 19:52:21.502  5381  5381 I Ads     : Received log message: <Google:HTML> You are currently using version 262180000.262180000.0 of the SDK, which is out of date. Please consider updating your SDK to the most recent SDK version to get the latest features and bug fixes. The latest SDK can be installed from https://goo.gle/android-install-instructions. More information about the SDK deprecation schedule is available at https://developers.google.com/admob/android/deprecation.
+01-01 19:52:21.507  5381  6343 I Ads     : SDK version: afma-sdk-a-v262180000.262180000.0
+01-01 19:52:21.507  5381  6343 I Ads     : HTTP timeout: 60000 milliseconds.
+01-01 19:52:21.536  5381  6352 I Ads     : SDK version: afma-sdk-a-v262180000.262180000.0
+01-01 19:52:21.537  5381  6352 I Ads     : HTTP timeout: 60000 milliseconds.
+01-01 19:52:23.047  5381  5381 I Capacitor/Console: File:  - Line 349 - Msg: [object Object]
+01-01 19:52:24.096  5381  5381 I Capacitor/Console: File:  - Line 333 - Msg: undefined
+01-01 19:52:24.460  5381  5381 I Capacitor/Console: File:  - Line 333 - Msg: {"adUnitId":"ca-app-pub-3940256099942544/1033173712"}
+01-01 19:52:44.058  5381  5381 E Capacitor/Console: File: https://localhost/assets/index-BT9n1pnX.js - Line 4432 - Msg: Blocked call to navigator.vibrate because user hasn't tapped on the frame or any embedded frame yet: https://www.chromestatus.com/feature/5644273861001216.
+01-01 19:52:52.281  5381  5381 E Capacitor/Console: File: https://localhost/assets/index-BT9n1pnX.js - Line 4432 - Msg: Blocked call to navigator.vibrate because user hasn't tapped on the frame or any embedded frame yet: https://www.chromestatus.com/feature/5644273861001216.
+01-01 19:53:05.832  5381  5381 E Capacitor/Console: File: https://localhost/assets/index-BT9n1pnX.js - Line 4432 - Msg: Blocked call to navigator.vibrate because user hasn't tapped on the frame or any embedded frame yet: https://www.chromestatus.com/feature/5644273861001216.
+01-01 19:53:12.134  5381  5381 I Capacitor/Console: File:  - Line 349 - Msg: [object Object]
+01-01 19:53:12.585  5381  5381 I Capacitor/Console: File:  - Line 333 - Msg: undefined
+01-01 19:53:12.585  5381  5381 I Capacitor/Console: File:  - Line 349 - Msg: [object Object]
+01-01 19:53:13.236  5381  5381 I Capacitor/Console: File:  - Line 333 - Msg: undefined
+01-01 19:53:13.238  5381  5587 I Ads     : This request is sent from a test device.
+01-01 19:53:14.432  5381  5381 I Capacitor/Console: File:  - Line 349 - Msg: [object Object]
+01-01 19:53:14.509  5381  6462 I Ads     : SDK version: afma-sdk-a-v262180000.262180000.0
+01-01 19:53:14.509  5381  6462 I Ads     : HTTP timeout: 60000 milliseconds.
+01-01 19:53:14.685  5381  5381 I Capacitor/Console: File:  - Line 333 - Msg: undefined
+01-01 19:53:35.062  5381  5381 E Capacitor/Console: File: https://localhost/assets/index-BT9n1pnX.js - Line 4432 - Msg: Blocked call to navigator.vibrate because user hasn't tapped on the frame or any embedded frame yet: https://www.chromestatus.com/feature/5644273861001216.
+01-01 19:53:43.529  5381  5381 E Capacitor/Console: File: https://localhost/assets/index-BT9n1pnX.js - Line 4432 - Msg: Blocked call to navigator.vibrate because user hasn't tapped on the frame or any embedded frame yet: https://www.chromestatus.com/feature/5644273861001216.
+01-01 19:53:57.189  5381  5381 E Capacitor/Console: File: https://localhost/assets/index-BT9n1pnX.js - Line 4432 - Msg: Blocked call to navigator.vibrate because user hasn't tapped on the frame or any embedded frame yet: https://www.chromestatus.com/feature/5644273861001216.
+01-01 19:54:03.213  5381  5381 I Capacitor/Console: File:  - Line 349 - Msg: [object Object]
+01-01 19:54:03.467  5381  5381 I Capacitor/Console: File:  - Line 333 - Msg: undefined
+01-01 19:54:03.467  5381  5381 I Capacitor/Console: File:  - Line 349 - Msg: [object Object]
+01-01 19:54:03.931  5381  5587 I Ads     : This request is sent from a test device.
+01-01 19:54:04.348  5381  5381 I Capacitor/Console: File:  - Line 333 - Msg: undefined
+01-01 19:54:04.541  5381  5381 I Capacitor/Console: File:  - Line 349 - Msg: [object Object]
+01-01 19:54:05.053  5381  5381 I Capacitor/Console: File:  - Line 333 - Msg: undefined
+01-01 19:54:05.104  5381  5381 I Ads     : Received log message: <Google:HTML> You are currently using version 262180000.262180000.0 of the SDK, which is out of date. Please consider updating your SDK to the most recent SDK version to get the latest features and bug fixes. The latest SDK can be installed from https://goo.gle/android-install-instructions. More information about the SDK deprecation schedule is available at https://developers.google.com/admob/android/deprecation.
+01-01 19:54:05.209  5381  6579 I Ads     : SDK version: afma-sdk-a-v262180000.262180000.0
+01-01 19:54:05.210  5381  6579 I Ads     : HTTP timeout: 60000 milliseconds.
+01-01 19:54:24.858  5381  5381 E Capacitor/Console: File: https://localhost/assets/index-BT9n1pnX.js - Line 4432 - Msg: Blocked call to navigator.vibrate because user hasn't tapped on the frame or any embedded frame yet: https://www.chromestatus.com/feature/5644273861001216.
+01-01 19:54:33.637  5381  5381 E Capacitor/Console: File: https://localhost/assets/index-BT9n1pnX.js - Line 4432 - Msg: Blocked call to navigator.vibrate because user hasn't tapped on the frame or any embedded frame yet: https://www.chromestatus.com/feature/5644273861001216.
+01-01 19:54:47.275  5381  5381 E Capacitor/Console: File: https://localhost/assets/index-BT9n1pnX.js - Line 4432 - Msg: Blocked call to navigator.vibrate because user hasn't tapped on the frame or any embedded frame yet: https://www.chromestatus.com/feature/5644273861001216.
+01-01 19:55:02.818  5381  5381 I Capacitor/Console: File:  - Line 349 - Msg: [object Object]
+01-01 19:55:02.922  5381  5381 I Capacitor/Console: File:  - Line 333 - Msg: undefined
+01-01 19:55:02.922  5381  5381 I Capacitor/Console: File:  - Line 349 - Msg: [object Object]
+01-01 19:55:03.647  5381  5587 I Ads     : This request is sent from a test device.
+01-01 19:55:03.659  5381  5381 I Capacitor/Console: File:  - Line 333 - Msg: undefined
+01-01 19:55:05.667  5381  6695 I Ads     : SDK version: afma-sdk-a-v262180000.262180000.0
+01-01 19:55:05.668  5381  6695 I Ads     : HTTP timeout: 60000 milliseconds.
+01-01 19:55:25.694  1148  1148 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+01-01 19:55:25.996  6744  6744 E Capacitor/Console: File:  - Line 6 - Msg: Error injecting safe area CSS: TypeError: Cannot read properties of null (reading 'style')
+01-01 19:55:25.996  6744  6744 E Capacitor/Console: File:  - Line 6 - Msg: Error injecting safe area CSS: TypeError: Cannot read properties of null (reading 'style')
+01-01 19:55:26.077  6744  6744 I Capacitor/Console: File:  - Line 349 - Msg: [object Object]
+01-01 19:55:26.077  6744  6744 I Capacitor/Console: File:  - Line 349 - Msg: [object Object]
+01-01 19:55:26.109  6744  6744 I Capacitor/Console: File:  - Line 333 - Msg: undefined
+01-01 19:55:31.928  6744  6744 I Capacitor/Console: File:  - Line 349 - Msg: [object Object]
+01-01 19:55:35.068  6744  6744 E Capacitor/Console: File:  - Line 330 - Msg: [object Object]
+01-01 19:55:35.068  6744  6744 I Capacitor/Console: File:  - Line 349 - Msg: [object Object]
+01-01 19:55:35.500  6744  6744 I Capacitor/Console: File:  - Line 333 - Msg: undefined

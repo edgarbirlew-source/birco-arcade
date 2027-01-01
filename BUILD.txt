@@ -1,0 +1,17 @@
+result success
+version 1.1.0-110
+commit 2139c40bb2f346fc60335c762846ccfcb762f0d7
+branch claude/shred-world-ads
+run 53189448669
+package: name='com.birco.shredworld' versionCode='110' versionName='1.1.0' platformBuildVersionName='16' platformBuildVersionCode='36' compileSdkVersion='36' compileSdkVersionCodename='16'
+minSdkVersion:'24'
+targetSdkVersion:'36'
+uses-permission: name='android.permission.INTERNET'
+uses-permission: name='android.permission.VIBRATE'
+uses-permission: name='android.permission.ACCESS_NETWORK_STATE'
+uses-permission: name='android.permission.WAKE_LOCK'
+uses-permission: name='android.permission.FOREGROUND_SERVICE'
+uses-permission: name='com.birco.shredworld.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION'
+application-label:'Shred World'
+native-code: 'arm64-v8a' 'armeabi-v7a' 'x86' 'x86_64'
+16f42f0aa6f95ed431c7d49b0b29c92e1e0a0d063ebf72cb14ebc532731bdf80  shred-world-test.apk
