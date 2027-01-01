@@ -25,7 +25,7 @@ secret. AdMob has no child-directed switch per app: the app itself asks for chil
 (src/ads.js). Category blocks are for the whole account: alcohol and gambling are blocked there.
 `monetization.json` has Google's test ids, for every test app. "Shred World Android" with `release` packs the real ones and signs. "Shred World iPhone"
 has no such step yet and refuses to upload with test ids.
-Between rides AdMob takes turns with a card for another BIRCO game (birco/cards, spec: birco-ads, cross-promo/BUILD-REQUEST.md).
+Between rides AdMob always goes first; a card for another BIRCO game shows only when AdMob has no ad (birco/cards, spec: birco-ads, cross-promo/BUILD-REQUEST.md).
 https://shredworldgame.com/app-ads.txt is live since 2026-12-31. AdMob checks it once a store listing is public.
 
 ## Upload (main BIRCO chat)

@@ -8,7 +8,7 @@ const LOAD = 10000, OPEN = 180000; // ms: longest wait for an ad the player aske
 
 /** units: { banner, interstitial, rewarded }. cards: BIRCO's own cards between rides (birco/cards/between.js). admob is only given by the test. */
 export function createStore(units, cards = null, admob = AdMob) {
-  let ours = false, state = 'off', privacy = false, reward = null, between = false, want = null, turn = Promise.resolve();
+  let state = 'off', privacy = false, reward = null, between = false, want = null, turn = Promise.resolve();
   const ask = (adId) => ({ adId, isTesting: adId.startsWith(TEST), npa: true });
   const later = (f, ms) => setTimeout(f, ms);
 
@@ -58,12 +58,8 @@ export function createStore(units, cards = null, admob = AdMob) {
       });
       return turn;
     },
-    /** One ad between levels: AdMob and a BIRCO card in turn, AdMob first, and the card when AdMob has none. Never keeps the player waiting. */
-    async between() {
-      const card = Boolean(cards?.ready());
-      if (!(ours && card) && await this.google()) { ours = true; return true; }
-      ours = false; return card ? cards.show() : false;
-    },
+    /** One ad between levels: always AdMob's if one has loaded, and a BIRCO card only when AdMob has none. Never keeps the player waiting. */
+    async between() { return await this.google() || (cards?.ready() ? cards.show() : false); },
     async google() {
       if (state !== 'ready' || !between) return false;
       between = false;

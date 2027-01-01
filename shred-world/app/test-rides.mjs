@@ -1,5 +1,5 @@
 // node test-rides.mjs <adb> <folder for pictures>: rides in the real app on an emulator and checks what comes after each ride:
-// nothing after the first, AdMob's test ad after the second, a BIRCO card after the next one that is due. Needs a build with web debugging on.
+// nothing after the first, AdMob's test ad after the second, and a BIRCO card once AdMob has none. Needs a build with web debugging on.
 import { execFileSync } from 'node:child_process';
 import { writeFileSync } from 'node:fs';
 const [adb, out] = process.argv.slice(2), APP = 'com.birco.shredworld', wait = (s) => new Promise((r) => setTimeout(r, s * 1000));
@@ -27,6 +27,7 @@ try {
   must(await ride('map-ride'), 'results'); await wait(3); picture('android-results');
   must(await ride('panel-main'), 'google'); const shown = Date.now(); await wait(12); picture('android-between');
   await until('the ad to close', async () => { sh('shell', 'input', 'keyevent', '4'); await wait(4); return !google(); }, 90); await screen('panel'); log('back at the results');
+  await js('window.BircoStore.ads.google = async () => false'); // from here on AdMob has no ad to give
   let end; do end = await ride('panel-main'); while (end === 'results' && Date.now() - shown < 400000);
   must(end, 'card'); await wait(2); picture('android-card');
   await js("document.querySelector('.bc .go').click()"); await wait(2); picture('android-grownup'); must(await js("document.querySelector('.bc h2').textContent"), 'Ask a grown-up');

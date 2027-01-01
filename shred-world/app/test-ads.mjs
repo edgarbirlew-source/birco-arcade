@@ -31,10 +31,10 @@ function phone({ consent = {}, reward = true, load = true, opens = true } = {}) 
   const p = phone(), { ads } = createStore(units, null, p.admob); ads.banner('BANNER'); ads.banner(null); ads.banner('BANNER'); await ads.banner(null); assert.equal(p.did.at(-1)[0], 'remove'); assert.ok(!p.did.some((d) => d[0] === 'banner'));
   await ads.banner('LEADERBOARD'); assert.deepEqual(p.did.at(-1), ['banner', 'LEADERBOARD']);
 }
-{ // AdMob first, then a BIRCO card, in turn; the card steps in when AdMob has none, and nothing shows without either
+{ // AdMob always comes first; a BIRCO card steps in only when AdMob has none, and nothing shows without either
   const p = phone(), seen = [], cards = { ready: () => true, show: async () => { seen.push('card'); return true; } }, { ads } = createStore(units, cards, p.admob);
-  await ads.start(); await settle(); assert.equal(await ads.between(), true); assert.equal(seen.length, 0); assert.equal(await ads.between(), true); assert.equal(seen.length, 1);
-  await new Promise((r) => setTimeout(r, 600)); await ads.between(); assert.equal(seen.length, 1); // AdMob's turn again
+  await ads.start(); await settle(); for (let i = 0; i < 3; i++) { assert.equal(await ads.between(), true); assert.equal(seen.length, 0); await new Promise((r) => setTimeout(r, 600)); } // a new one has loaded each time
+  await ads.between(); await ads.between(); assert.equal(seen.length, 1); // the next one has not loaded yet
   const q = phone({ load: false }), b = createStore(units, cards, q.admob).ads; await b.start(); await settle(); assert.equal(await b.between(), true); assert.equal(seen.length, 2);
   assert.equal(await createStore(units, { ready: () => false }, q.admob).ads.between(), false);
 }

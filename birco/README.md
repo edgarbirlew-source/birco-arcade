@@ -38,4 +38,4 @@ Keep every ID in the app's `monetization.json` (see `app/monetization.json`): Go
 
 One full-screen card for another BIRCO game, in turn, packed in the app: no request, no tracking. List: `cards/house-ads.json` (copied from birco-ads, `cross-promo/`),
 icons: `cards/<id>.webp`; a card without an icon here is not shown. Kids mode shows only `kidSafe` cards and asks a grown-up sum before the store opens.
-The head of `between.js` shows how to call it; `shred-world/app/src/native.js` and `ads.js` take turns with AdMob. Not for games in Apple's Kids Category.
+The head of `between.js` shows how to call it; `shred-world/app/src/native.js` and `ads.js` show it only when AdMob has no ad. Not for games in Apple's Kids Category.
