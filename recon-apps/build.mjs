@@ -59,7 +59,7 @@ if (app.slug === 'recon-ruins') {
   writeFileSync(f, readFileSync(f, 'utf8').replace(/<link[^>]*fonts\.(googleapis|gstatic)\.com[^>]*>/g, ''));
 }
 
-await build({ entryPoints: ['src/native.js'], bundle: true, format: 'iife', minify: true, outfile: 'www/native.js', target: 'es2020', nodePaths: ['node_modules'] });
+await build({ entryPoints: ['src/native.js'], bundle: true, format: 'iife', define: { REVIEW_HASH: JSON.stringify(process.env.PLATFORM === 'android' ? '72eb517a64955c5091d993f9821d8000036e294bd6dc81b82f63eb6c3832f25f' : '') }, minify: true, outfile: 'www/native.js', target: 'es2020', nodePaths: ['node_modules'] });
 const cfg = { name: app.name, ages: app.ages, adventure: app.adventure, products: { unlock: `${app.p}_unlock` } };
 const head = `<script>window.RECON_APP=${JSON.stringify(cfg)}</script><script src="/native.js"></script>`;
 for (const page of ['recon/index.html', 'recon/privacy.html', 'recon/terms.html', 'recon/support.html']) {
