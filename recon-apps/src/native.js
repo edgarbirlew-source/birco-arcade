@@ -13,7 +13,29 @@ if (cfg && Capacitor.isNativePlatform()) {
   const ids = [cfg.products.unlock];
   const good = (p) => ids.includes(p.productIdentifier) && (android ? p.purchaseState === '1' || p.purchaseState == null : p.isActive !== false && !p.revocationDate); // a refunded purchase is revoked
   const result = (p) => (p ? { active: true, product: p.productIdentifier, expires: 0 } : { active: false });
-  const current = async () => result((await NativePurchases.getPurchases({ productType: INAPP })).purchases.find(good));
+  // Google Play reviewers can't buy, so the Android build takes a code that opens the full game. Only the code's
+  // SHA-256 is here (REVIEW_HASH, put in by build.mjs); iPhone builds have none and none of this is in them.
+  const reviewer = () => !!REVIEW_HASH && localStorage.getItem('reconapp_review') === REVIEW_HASH;
+  const current = async () => (reviewer() ? { active: true, product: cfg.products.unlock, expires: 0 }
+    : result((await NativePurchases.getPurchases({ productType: INAPP })).purchases.find(good)));
+  if (REVIEW_HASH) {
+    const enter = async () => {
+      const typed = (prompt('Enter your code') || '').trim().toLowerCase();
+      if (!typed) return;
+      const sum = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(typed));
+      if (Array.from(new Uint8Array(sum), (x) => x.toString(16).padStart(2, '0')).join('') !== REVIEW_HASH) return alert('That code is not right.');
+      localStorage.setItem('reconapp_review', REVIEW_HASH);
+      location.reload();
+    };
+    // a button under "Restore purchase", each time the purchase card is shown
+    new MutationObserver(() => {
+      const row = document.querySelector('#ov #pR');
+      if (!row || document.getElementById('pCode')) return;
+      const btn = document.createElement('button');
+      btn.id = 'pCode'; btn.className = 'btn ghost'; btn.textContent = 'Enter a code'; btn.onclick = enter;
+      row.parentNode.appendChild(btn);
+    }).observe(document.documentElement, { childList: true, subtree: true });
+  }
 
   let asked = false; // the first call is the app's own check at start; later ones are the Restore button
   window.ReconNative = {

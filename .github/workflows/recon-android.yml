@@ -23,6 +23,7 @@ jobs:
         app: [jr, trail, expedition, ruins]
     env:
       APP: ${{ matrix.app }}
+      PLATFORM: android
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
